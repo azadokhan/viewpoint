@@ -800,7 +800,7 @@ class Car {
     this.launch(rand(6, 9) / Math.sqrt(Math.max(1, this.T.mass * 0.7)), rand(-2, 2), rand(-3.6, 3.6), rand(-2, 2));
     if (typeof Destruct !== 'undefined') {
       Destruct.carExplode(this);
-      if (!this.T.bike && Math.random() < 0.7) { const w = pick(this.wheels); if (w.visible) { w.visible = false; Destruct.wheelOff(this, w); } }
+      if (!this.T.bike && Math.random() < 0.7) { const w = pick(this.wheels); if (w && w.visible) { w.visible = false; Destruct.wheelOff(this, w); } }
       if (!this.detached.bumperF && Math.random() < 0.5) this.detach('bumperF', 0, 0, 12);
     }
     OW.blast(p, 7, 280, byPlayer || this.lastHitByPlayer, this);

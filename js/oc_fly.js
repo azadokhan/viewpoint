@@ -497,7 +497,7 @@ const Fly = {
 {
   const KEYS = { heli: 'W/S fly · A/D turn · Space up · Shift down · E get out', plane: 'W/S throttle · A/D bank · Space climb · Shift dive · E get out', boat: 'W/S throttle · A/D steer · Shift boost · E hop off' };
   const dr = OWHud.driving; OWHud.driving = function (c) { const r = dr.apply(this, arguments); if (c && c.isCraft) { const k = this.speedEl && $('.keys', this.speedEl); if (k) k.textContent = KEYS[c.S.craft]; } return r; };
-  const du = OpenWorld.driveUpdate; OpenWorld.driveUpdate = function (dt) { if (this.car && this.car.isCraft) { Fly.drive(dt); Fly.audioTick(); return; } return du.apply(this, arguments); };
+  const du = OpenWorld.driveUpdate; OpenWorld.driveUpdate = function (dt) { if (this.car && this.car.isCraft) { if (typeof TS !== 'undefined' && TS.frozen && !TS.mover()) return; Fly.drive(dt); Fly.audioTick(); return; } return du.apply(this, arguments); };
   const ex = OpenWorld.exitCar; OpenWorld.exitCar = function (force) { if (this.car && this.car.isCraft) { if (force) { const c = this.car; if (Fly.cur === c && c.y - FlyEnv.surf(c.x, c.z, c.y).y > 6) Fly.leave('bail', true); else Fly.leave('land', true); } else Fly.tryLeave(); return; } return ex.apply(this, arguments); };
   const fo = OpenWorld.footOptions; OpenWorld.footOptions = function () { if (!Player.enabled || Fly.chute) return fo.apply(this, arguments); const c = Fly.near(Player.pos); if (c) return { id: 'fly' + c.id, text: (c.S.craft === 'boat' ? 'Hop on the ' : 'Fly the ') + c.spec.name, fn: () => Fly.enter(c) }; return fo.apply(this, arguments); };
   const co = OpenWorld.carOptions; OpenWorld.carOptions = function () { if (this.car && this.car.isCraft) return null; return co.apply(this, arguments); };

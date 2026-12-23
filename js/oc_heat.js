@@ -84,7 +84,7 @@ const OCHeat = {
   /* ---------- tanks ---------- */
   muzzle(c, out = V3()) { const t = c.root.userData.turret; t.g.updateWorldMatrix(true, true); return out.set(0, 0, 5.1).applyMatrix4(t.gun.matrixWorld); },
   shoot(c, to, o) { const t = c.root.userData.turret, m = this.muzzle(c); t.kick = 1; c._cd = o.cd; this.fire(m, to, 92, o.r, o.dmg, { byMe: o.byMe, src: c, over: 1.04 }); FX.explosion(m.clone(), 1.5); FX.puff(m.clone(), '#b9b2a4', 1.6, 1.1); Sfx.boom(m); Sfx.noise({ type: 'lowpass', freq: 240, gain: 0.8 * Sfx.distGain(m), dur: 0.4 }); if (o.byMe) OpenWorld.shake(0.5); const f = V3(to.x - m.x, 0, to.z - m.z).normalize(); c.vel.addScaledVector(f, -0.9); c.pitchV = (c.pitchV || 0) - 0.25; },
-  aim(c, yaw, pitch, rate, dt) { const t = c.root.userData.turret, want = wrapPi(yaw - c.yaw), d = wrapPi(want - t.g.rotation.y); t.g.rotation.y = wrapPi(t.g.rotation.y + clamp(d, -rate * dt, rate * dt)); t.gun.rotation.x = damp(t.gun.rotation.x, clamp(-pitch, -0.42, 0.12), 6, dt); return Math.abs(d); },
+  aim(c, yaw, pitch, rate, dt) { const t = c.root.userData.turret, want = wrapPi(yaw - c.yaw), d = wrapPi(want - t.g.rotation.y); t.g.rotation.y = wrapPi(t.g.rotation.y + clamp(d, -rate * dt, rate * dt)); t.gun.rotation.x = damp(t.gun.rotation.x, clamp(-pitch, -0.6, 0.14), 6, dt); return Math.abs(d); },
   tankTick(dt) {
     const me = this.me(), mv = this.vel(), S = Wanted.stars;
     for (const c of Traffic.cars) {
@@ -101,6 +101,8 @@ const OCHeat = {
   crush(c, dt) { if (c.speed < 1.2) return; for (const o of Traffic.cars) { if (o === c || o.disposed || o.T.tank || Math.hypot(o.pos.x - c.pos.x, o.pos.z - c.pos.z) > (c.T.len + o.T.len) * 0.5) continue; const l = c.local(o.pos), reach = o.T.len * 0.42; if (Math.abs(l.x) > c.T.w / 2 + reach || Math.abs(l.z) > c.T.len / 2 + reach) continue; o._sq = Math.max(0.42, (o._sq || 1) - dt * 0.9); o.baseG.scale.y = o._sq; o.baseG.position.y = -o.T.h / 2; if (!o.wreck) { o.shatter && !o.shattered && o.shatter(); o.hit(1500 * dt, null, { byPlayer: c.driver === 'player' }); } if (Math.random() < dt * 8) Sfx.noise({ type: 'bandpass', freq: 700, q: 0.8, gain: 0.35 * Sfx.distGain(c.pos), dur: 0.16 }); } },
   /* you at the gun: the turret follows the camera, left click fires */
   drive(c, dt) {
+    // the camera tips up so the middle of the screen is where the shell goes
+    if (Player.enabled) this.tp = clamp((this.tp || 0) - Input.mouse.dy * 0.0021 * (Save.data.settings.sens || 1), -0.2, 0.5); R.camera.rotateX(0.2 + (this.tp || 0)); R.camera.updateMatrixWorld();
     const d = R.camera.getWorldDirection(this._v), o = R.camera.position, start = o.clone().addScaledVector(d, c.T.cam + 1.5); let L = 160; const nb = c.box.noBullet; c.box.noBullet = true; const r = Combat.raycast(start, d, 160); c.box.noBullet = nb; L = r.t; if (d.y < -0.01) L = Math.min(L, (start.y - 0.2) / -d.y); const p = start.addScaledVector(d, L), m = this._w.set(c.pos.x, c.y + 1.9, c.pos.z); this.aimP = p;
     this.aim(c, Math.atan2(p.x - m.x, p.z - m.z), Math.atan2(p.y - m.y, Math.hypot(p.x - m.x, p.z - m.z)), 2.6, dt); this.reticle(true, c);
     if (Input.mouse.l && Player.enabled && !(c._cd > 0) && !UI.menuOpen) { const t = c.root.userData.turret; t.g.updateWorldMatrix(true, true); const mz = this.muzzle(c), f = V3(0, 0, 1).transformDirection(t.gun.matrixWorld), D = Math.max(8, mz.distanceTo(p)); this.shoot(c, mz.clone().addScaledVector(f, D), { r: 7, dmg: 420, cd: 1.5, byMe: true }); }
@@ -112,6 +114,8 @@ const OCHeat = {
     const S = Wanted.stars; if (S !== this.last) { if (S > this.last && this.TIERS[S]) UI.banner(...this.TIERS[S]); this.last = S; if (S >= 10) this.jetT = 3; }
     const c = OpenWorld.car; if (!(c && c.T.tank)) this.reticle(false);
     const want = S >= 9 ? 2 : S >= 7 ? 1 : 0; if (want && !this.hidden() && !OpenWorld.downing && this.helis.filter(h => !h.dead).length < want && (this.hT = (this.hT == null ? 2 : this.hT) - dt) <= 0) { this.hT = 14; this.spawnHeli(S >= 8); } if (!want) this.hT = 2;
+    // stopped time stops all of this too: shells hang in the air
+    if (typeof TS !== 'undefined' && TS.frozen) { if (c && c.T.tank && TS.mover()) this.drive(c, 0); return; }
     this.heliTick(dt); this.jetTick(dt); this.tankTick(dt); this.shellTick(dt);
   },
   clear() { for (const h of this.helis) h.m.group.parent && h.m.group.parent.remove(h.m.group); for (const j of this.jets) j.m.group.parent && j.m.group.parent.remove(j.m.group); for (const s of this.shells) s.g.parent && s.g.parent.remove(s.g); this.helis = []; this.jets = []; this.shells = []; this.last = 0; this.hT = 2; this.reticle(false); },

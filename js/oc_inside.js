@@ -95,7 +95,7 @@ const OCRooms = (() => {
     };
     // floor, walls, ceiling, skirting
     const metres = (g, su, sv) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * su, u.getY(i) * sv); return g; };
-    const R0 = at(); R0.add(metres(new THREE.PlaneGeometry(W, D), W, D), M('#ffffff', { map: o.floor, uv: o.fuv, roughness: o.frough || 0.6 }), 0, 0, 0, [-Math.PI / 2]);
+    const R0 = at(); R0.add(metres(new THREE.PlaneGeometry(W, D), W, D), M('#ffffff', { map: o.floor, uv: o.fuv, roughness: o.frough || 0.6, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 24 }), 0, 0, 0, [-Math.PI / 2]);
     const wallM = M(o.wall, { map: o.block ? T.block() : T.plaster(), uv: o.block ? 0.62 : 0.5, roughness: 0.94 });
     R0.add(metres(new THREE.PlaneGeometry(W, H), W, H), o.back ? M(o.back, { map: T.plaster(), uv: 0.5, roughness: 0.94 }) : wallM, 0, H / 2, D / 2, [0, Math.PI]); R0.add(metres(new THREE.PlaneGeometry(W, H), W, H), wallM, 0, H / 2, -D / 2);
     for (const s of [-1, 1]) R0.add(metres(new THREE.PlaneGeometry(D, H), D, H), wallM, s * W / 2, H / 2, 0, [0, -s * Math.PI / 2]);
@@ -211,7 +211,7 @@ const OCRooms = (() => {
     // kitchen on the front right
     const zw = apt ? 0.75 : 1.0, kd = pick([['#f1efe9', '#3a3d42', '#e8eceb'], ['#3f5a5e', '#efe9dc', '#f3f0e8'], ['#c8a57a', '#e9e6df', '#dfe8ea'], ['#7b8f7a', '#f0ebdf', '#f3f0e8']], rnd);
     K.doorGap('x', px, F, zw, apt ? -2.6 : -3.1, apt ? -0.7 : -0.9, wm, cs); K.doorGap('x', px, zw, B, apt ? 1.35 : 1.9, apt ? 2.25 : 2.8, wm, cs); K.doorGap('z', zw, px, W / 2, 0, 0, wm);
-    at((px + W / 2) / 2 + 0.03, (F + zw) / 2).b(W / 2 - px - 0.06, 0.01, zw - F - 0.08, 0, 0, 0, M('#ffffff', { map: T.tile(pick(['#b9b2a3', '#93a3a1', '#a8957f'], rnd)), uv: 0.8, roughness: 0.35 }), null, 0.003);
+    at((px + W / 2) / 2 + 0.03, (F + zw) / 2).b(W / 2 - px - 0.06, 0.01, zw - F - 0.08, 0, 0, 0, M('#ffffff', { map: T.tile(pick(['#b9b2a3', '#93a3a1', '#a8957f'], rnd)), uv: 0.8, roughness: 0.35, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 10 }), null, 0.003);
     const run = apt ? ['fridge', 'cab', 'stove', 'cab', 'sink', 'drawers'] : ['fridge', 'cab', 'drawers', 'stove', 'cab', 'sink', 'drawers', 'cab'], kz = F + 0.16 + run.length * 0.31; kitchen(K, W / 2 - 0.33, kz, -Math.PI / 2, run, H, { door: kd[0], top: kd[1], splash: kd[2] }); K.win(W / 2, kz + (apt ? 0.93 : 0.93), -Math.PI / 2, 0.95, 0.9, 1.2, 'none');
     const tx = px + (apt ? 1.35 : 1.75), tz = apt ? -3.35 : -4.1; table(K, tx, tz, apt ? 0.85 : 1.15, 0.8, '#8a6040'); K.chair(tx - (apt ? 0.62 : 0.8), tz, Math.PI / 2, '#6d4a31', sc2); K.chair(tx + (apt ? 0.62 : 0.8), tz, -Math.PI / 2, '#6d4a31', sc2); if (!apt) K.chair(tx, tz + 0.62, Math.PI, '#6d4a31', sc2); pendant(K, tx, tz, H); flush(K, (px + W / 2) / 2, zw - 1.3, H);
     // bedroom on the back right
