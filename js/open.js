@@ -1118,7 +1118,7 @@ const OpenWorld = {
       const from = dir > 0 ? e.a : e.b, to = dir > 0 ? e.b : e.a, ux = Math.sign(to.x - from.x), uz = Math.sign(to.z - from.z);
       const x = from.x + ux * s - uz * OAHU.LANE, z = from.z + uz * s + ux * OAHU.LANE, d = Math.hypot(x - P.x, z - P.z);
       if (d < minD || d > maxD || !Traffic.clearAt(x, z, 10)) continue;
-      let ty = type; if (!ty) { const r = Math.random(); ty = r < 0.5 ? 'compact' : r < 0.71 ? 'suv' : r < 0.83 ? 'truck' : r < 0.94 ? 'moto' : 'cruiser'; }
+      let ty = type; if (!ty) { const r = Math.random(); ty = r < 0.18 ? 'hatch' : r < 0.24 ? 'coupe' : r < 0.29 ? 'muscle' : r < 0.5 ? 'compact' : r < 0.71 ? 'suv' : r < 0.83 ? 'truck' : r < 0.94 ? 'moto' : 'cruiser'; }
       const c = Traffic.spawnOnEdge(e, dir, s, ty, { driver: ty === 'cruiser' ? 'cop' : driver });
       c.ai = new TrafficAI(c, e, dir); this.syncAI(c);
       return c;
@@ -1149,7 +1149,7 @@ const OpenWorld = {
     for (const s of this.spots) { if (s.car || s.used) continue; const d = Math.hypot(s.x - P.x, s.z - P.z); if (d < 62) near.push([d, s]); }
     near.sort((a, b) => a[0] - b[0]);
     for (const [, s] of near.slice(0, room)) {
-      const r = Math.random(), type = s.type || (s.types ? pick(s.types) : r < 0.56 ? 'compact' : r < 0.82 ? 'suv' : r < 0.9 && s.kind !== 'street' ? 'truck' : 'moto');
+      const r = Math.random(), type = s.type || (s.types ? pick(s.types) : r < 0.16 ? 'hatch' : r < 0.23 ? 'coupe' : r < 0.29 ? 'muscle' : r < 0.31 ? 'super' : r < 0.56 ? 'compact' : r < 0.82 ? 'suv' : r < 0.9 && s.kind !== 'street' ? 'truck' : 'moto');
       const fam = s.fixed && s.type === 'compact';
       s.car = Traffic.add(new Car(type, { x: s.x, z: s.z, yaw: s.yaw, color: s.color, driver: null, spot: s, locked: fam ? false : undefined }));
       if (fam) s.car.family = true;
