@@ -509,7 +509,7 @@ class Car {
     const T = this.T = CAR_TYPES[type]; this.type = type; this.id = CAR_SEQ++;
     this.color = o.color || pick(T.colors);
     const m = buildCar(type, this.color);
-    this.root = m.root; this.tiltG = m.tilt; this.baseG = m.base; this.body = m.susp; this.wheels = m.wheels; this.steerP = m.steer; this.bar = m.bar; this.dummy = m.dummy; this.meshes = m.meshes; this.own = m.own; this.tp = m.tp;
+    this.root = m.root; this.tiltG = m.tilt; this.baseG = m.base; this.body = m.susp; this.wheels = m.wheels; this.steerP = m.steer; this.bar = m.bar; this.dummy = m.dummy; this.meshes = m.meshes; this.own = m.own; this.tp = m.tp; this.em = m.em;
     this.ka = m.tp.zf; this.kb = -m.tp.zr; this.kI = (this.ka * this.ka + this.kb * this.kb) * 0.55 + 0.25;
     this.pos = V3(o.x || 0, 0, o.z || 0); this.yaw = o.yaw || 0; this.vel = V3(); this.vf = 0; this.vr = 0; this.yawRate = 0; this.steer = 0; this.delta = 0; this.y = 0; this.hop = 0;
     this.air = false; this.vy = 0; this.pitch = 0; this.roll = 0; this.pitchV = 0; this.rollV = 0; this.flipped = false; this.flipT = 0;

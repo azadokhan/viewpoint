@@ -1201,7 +1201,7 @@ const OpenWorld = {
       else if (c.police && c.ai instanceof TrafficAI && d > 170) removeIf.push(c);
     }
     for (const c of removeIf) Traffic.remove(c);
-    if (ai < (S >= 6 ? 5 : S >= 3 ? 8 : 13)) this.spawnTraffic(P, 60, 150);
+    { const mx = S >= 6 ? 5 : S >= 3 ? 8 : (typeof VPBikes !== 'undefined' && !SL_TOUCH ? 20 : 12) * (Realism.hour > 22 || Realism.hour < 5.5 ? 0.45 : 1); if (ai < mx) this.spawnTraffic(P, ai < mx * 0.4 ? 40 : 60, 150); }
     if (!S && !Traffic.cars.some(c => c.police && c.driver === 'cop' && !c.wreck) && Math.random() < 0.05) this.spawnTraffic(P, 70, 150, 'cruiser', 'cop');
     this.parkedTick(P);
     // police units on wheels
