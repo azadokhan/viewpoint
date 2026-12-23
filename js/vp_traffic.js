@@ -39,3 +39,6 @@ const VPBikes = {
   const up = OpenWorld.update; OpenWorld.update = function (dt) { const r = up.apply(this, arguments); if (Game.mode === this && this.W && this.W.sora) { try { VPBikes.tick(dt * (VPFight.ts || 1)); } catch (e) { if (!VPBikes._w) { VPBikes._w = 1; console.error(e); } } const t = performance.now() / 1000; for (const c of Traffic.cars) if (c.em) { const E = c.em, on = c.emOn, k = Math.sin(t * 15) > 0; E[0].color.setRGB(on && k ? 5 : 0.12, 0.02, 0.02); E[1].color.setRGB(0.02, on && !k ? 0.5 : 0.05, on && !k ? 5 : 0.14); } } return r; };
   const ls = VPLife.setup; VPLife.setup = function (W) { VPBikes.L = []; return ls.apply(this, arguments); };
 }
+
+/* the colours people actually buy */
+{ const C = ['#8d9196', '#c2c5c7', '#dddcd8', '#17191c', '#17191c', '#2b2f35', '#3c444d', '#27364a', '#4e2226', '#2c3a33', '#77706a', '#9d9789', '#5d6871'], B = { muscle: ['#6b2420', '#17191c', '#27364a', '#8d9196', '#3a3f35'], super: ['#17191c', '#dddcd8', '#7a2a22', '#5d6871'], coupe: C.concat(['#6b2420', '#8a6a35']), truck: ['#dddcd8', '#8d9196', '#3f5568', '#7a3a30'], moto: ['#17191c', '#4e2226', '#3c444d', '#77706a'] }; for (const k of ['compact', 'suv', 'hatch', 'coupe', 'muscle', 'super', 'truck', 'moto', 'pickup', 'wagon', 'van2', 'classic']) if (CAR_TYPES[k] && !CAR_TYPES[k].police) CAR_TYPES[k].colors = B[k] || C; }

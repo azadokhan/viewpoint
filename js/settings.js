@@ -19,7 +19,7 @@ const Gfx = {
   _scene: null,
   apply() {
     const P = this.preset(), dpr = window.devicePixelRatio || 1;
-    const pr = P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr);
+    const pr = (P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr)) * (this.dyn || 1);
     if (R.renderer && Math.abs(R.renderer.getPixelRatio() - pr) > 0.01) { R.renderer.setPixelRatio(pr); R.renderer.setSize(innerWidth, innerHeight); }
     Post.enabled = P.post; Post.bloomOn = P.bloom; Post.samples = P.msaa; Post.resize();
     if (R.scene) this.applyScene(R.scene);

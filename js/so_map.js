@@ -99,9 +99,11 @@ function soNet() {
 
 /* ---------- mesh building straight into arrays: one bucket per material and patch of city ---------- */
 const _soC = new Map(), soCol = c => { if (Array.isArray(c)) return c; let q = _soC.get(c); if (!q) { const k = new THREE.Color(c).convertSRGBToLinear ? new THREE.Color(c) : new THREE.Color(c); _soC.set(c, q = [k.r, k.g, k.b]); } return q; };
+/* light geometry in lots of materials goes in bigger tiles: far fewer draw calls */
+const SO_BIG = { curtain: 2.4, ribbon: 2.4, prewar: 2.4, deco: 2.4, stucco: 2.4, row: 2.4, siding: 2.4, hotel: 2.4, works: 2.4, store: 2, roof: 2, sign: 1.6, board: 2, road: 2, walk: 1.6 };
 class SoMesh {
   constructor(cs = 160) { this.cs = cs; this.m = new Map(); }
-  b(mat, x, z, far) { const k = mat + '|' + Math.floor(x / this.cs) + ',' + Math.floor(z / this.cs) + (far ? '|f' : ''); let q = this.m.get(k); if (!q) this.m.set(k, q = { mat, far: !!far, p: [], n: [], u: [], c: [], s: [], i: [] }); return q; }
+  b(mat, x, z, far) { const cs = this.cs * (SO_BIG[mat] || 1), k = mat + '|' + Math.floor(x / cs) + ',' + Math.floor(z / cs) + (far ? '|f' : ''); let q = this.m.get(k); if (!q) this.m.set(k, q = { mat, far: !!far, p: [], n: [], u: [], c: [], s: [], i: [] }); return q; }
   quad(q, a, b, c, d, n, uv, col, s = 0) { const k = q.p.length / 3; col = soCol(col); q.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); for (let i = 0; i < 4; i++) { q.n.push(n[0], n[1], n[2]); q.c.push(col[0], col[1], col[2]); q.s.push(s); } if (uv) q.u.push(uv[0], uv[1], uv[2], uv[1], uv[2], uv[3], uv[0], uv[3]); else q.u.push(0, 0, 1, 0, 1, 1, 0, 1); q.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   /* a box standing on y; f picks faces: 1 sides, 2 top, 4 bottom */
   box(mat, x, y, z, w, h, d, col, ry = 0, f = 3, far = false) { const q = this.b(mat, x, z, far), c = Math.cos(ry), s = Math.sin(ry), X = w / 2, Z = d / 2, P = (a, e, b) => [x + a * c + b * s, e, z - a * s + b * c]; const A = P(-X, y, Z), B = P(X, y, Z), C = P(X, y, -Z), D = P(-X, y, -Z), T = y + h, up = v => [v[0], T, v[2]]; if (f & 1) { this.quad(q, A, B, up(B), up(A), [s, 0, c], [0, 0, w, h], col); this.quad(q, B, C, up(C), up(B), [c, 0, -s], [0, 0, d, h], col); this.quad(q, C, D, up(D), up(C), [-s, 0, -c], [0, 0, w, h], col); this.quad(q, D, A, up(A), up(D), [-c, 0, s], [0, 0, d, h], col); } if (f & 2) this.quad(q, up(A), up(B), up(C), up(D), [0, 1, 0], [0, 0, w, d], col); if (f & 4) this.quad(q, D, C, B, A, [0, -1, 0], [0, 0, w, d], col); }
