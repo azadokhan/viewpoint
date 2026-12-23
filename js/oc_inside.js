@@ -353,7 +353,7 @@ const Inside = {
     if (this.busy || this.cur) return; this.busy = true; const locked = this.shut(d), W = World.cur; Player.enabled = false; HUD.interact(null); await UI.fade(true, 240);
     let I; try { I = this.room(d); } catch (e) { console.error(e); this.busy = false; Player.enabled = Input.locked; UI.fade(false, 240); return; }
     if (Game.mode !== OpenWorld || World.cur !== W) { this.busy = false; return; }
-    this.cur = I; W.scene.add(I.root); for (const b of I.boxes) { W.boxes.push(b); W.grid.dyn.push(b); }
+    this.cur = I; W.scene.add(I.root); for (const b of I.boxes) { W.boxes.push(b); W.grid.add(b); }
     Player.pos.set(d.ox, this.Y + 0.01, d.oz - I.D / 2 + 1.15); Player.vel.set(0, 0, 0); Player.yaw = Math.PI; Player.pitch = -0.04; Player.onGround = true;
     this.loc = { name: d.label.toUpperCase(), sub: { office: 'Office', warehouse: 'Warehouse', house: 'Private home', apartment: 'Private home' }[d.kind], x0: d.ox - I.W / 2, x1: d.ox + I.W / 2, z0: d.oz - I.D / 2, z1: d.oz + I.D / 2, inside: true }; W.locs.unshift(this.loc);
     this._far = R.camera.far; R.camera.far = 70; R.camera.updateProjectionMatrix(); I.inT = 0; I.wantT = 0; I.raidN = 0; I.alarm = locked && !I.private ? 9 : 0; I.called = false; I.known = Wanted.stars > 0 && !Wanted.searching; I.warned = false; this.people(I); this.doorSound();
@@ -372,7 +372,7 @@ const Inside = {
     const I = this.cur; if (!I) return 0; this.cur = null; const W = World.cur; let n = 0;
     for (const e of Enemies.list.slice()) if (e._in || e._inCop) { if (e._inCop && !e.dead) n++; if (e._in && !e.dead && (e.ps === 'call' || e.pendingCall)) { const c = e.crime || e.pendingCall; if (c) OpenWorld.later(3, () => OpenWorld.callIn(null, c)); } Enemies.remove(e); }
     I.root.parent && I.root.parent.remove(I.root); if (this._far) { R.camera.far = this._far; R.camera.updateProjectionMatrix(); this._far = 0; }
-    if (W && W.boxes) { for (const b of I.boxes) { let i = W.boxes.indexOf(b); if (i >= 0) W.boxes.splice(i, 1); i = W.grid.dyn.indexOf(b); if (i >= 0) W.grid.dyn.splice(i, 1); } const i = W.locs.indexOf(this.loc); if (i >= 0) W.locs.splice(i, 1); if (W.shopLight) { W.shopLight.intensity = 0; W.shopLight.distance = 14; W.shopLight.position.set(0, -40, 0); } }
+    if (W && W.boxes) { for (const b of I.boxes) { const i = W.boxes.indexOf(b); if (i >= 0) W.boxes.splice(i, 1); W.grid.remove(b); } const i = W.locs.indexOf(this.loc); if (i >= 0) W.locs.splice(i, 1); if (W.shopLight) { W.shopLight.intensity = 0; W.shopLight.distance = 14; W.shopLight.position.set(0, -40, 0); } }
     return Math.min(n, 3);
   },
   /* the people in the room: real ones, so everything you can do to people outside works in here */

@@ -92,18 +92,21 @@ class Batch {
 /* the static colliders sorted into 16 m cells so physics only looks at what is nearby */
 function buildBoxGrid(boxes, cell = 16) {
   const map = new Map(), key = (i, k) => i * 4096 + k;
-  for (const b of boxes) {
-    const i0 = Math.floor(b.min.x / cell), i1 = Math.floor(b.max.x / cell), k0 = Math.floor(b.min.z / cell), k1 = Math.floor(b.max.z / cell);
-    for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { let a = map.get(key(i, k)); if (!a) map.set(key(i, k), a = []); a.push(b); }
-  }
+  const cells = (b, fn) => { const i0 = Math.floor(b.min.x / cell), i1 = Math.floor(b.max.x / cell), k0 = Math.floor(b.min.z / cell), k1 = Math.floor(b.max.z / cell); for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) fn(key(i, k)); };
+  const put = b => cells(b, q => { const a = map.get(q); if (a) a.push(b); else map.set(q, [b]); });
+  for (const b of boxes) put(b);
   let stamp = 1;
   return {
     dyn: [],
+    /* colliders that arrive later but don't move */
+    add(b) { put(b); },
+    remove(b) { cells(b, q => { const a = map.get(q), i = a ? a.indexOf(b) : -1; if (i >= 0) a.splice(i, 1); }); },
     near(x, z, r = 2) {
       const out = []; stamp++;
       const i0 = Math.floor((x - r) / cell), i1 = Math.floor((x + r) / cell), k0 = Math.floor((z - r) / cell), k1 = Math.floor((z + r) / cell);
       for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const a = map.get(key(i, k)); if (a) for (const b of a) if (b._st !== stamp) { b._st = stamp; out.push(b); } }
-      for (const b of this.dyn) out.push(b);
+      const x0 = x - r - 1, x1 = x + r + 1, z0 = z - r - 1, z1 = z + r + 1;
+      for (const b of this.dyn) if (b.max.x > x0 && b.min.x < x1 && b.max.z > z0 && b.min.z < z1) out.push(b);
       return out;
     }
   };

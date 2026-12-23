@@ -1078,7 +1078,8 @@ const OpenWorld = {
   },
   bail(c) {
     c.ai = null; c.driver = null; c.setRider(null); c.locked = false; c.siren = false; c.vel.multiplyScalar(0.3);
-    const n = c.crew || 2, type = c.police === 'army' ? 'soldier' : c.type === 'swat' ? 'swatp' : c.type === 'van' ? 'dea' : 'cop';
+    let out = 0; for (const e of Enemies.list) if (e.ow === 'cop' && !e.dead) out++;
+    const n = Math.min(c.crew || 2, Math.max(1, 14 - out)), type = c.police === 'army' ? 'soldier' : c.type === 'swat' ? 'swatp' : c.type === 'van' ? 'dea' : 'cop';
     for (let i = 0; i < n; i++) {
       const side = i % 2 ? -1 : 1, lz = i < 2 ? 0.3 : -1.4, p = c.toWorld(side * (c.T.w / 2 + 0.6), lz, 0); p.y = c.y;
       Enemies.add(new Cop(type, p, { yaw: c.yaw, lethal: Wanted.stars >= 2, alert: true }));

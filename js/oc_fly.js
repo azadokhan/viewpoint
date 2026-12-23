@@ -205,6 +205,7 @@ class Craft {
     this.x = x; this.y = y; this.z = z; this.h = h; this.vx = this.vy = this.vz = 0; this.w = 0; this.steer = 0; this.nitro = 1; this.thr = 0; this.spd = 0; this.fpa = 0; this.rollA = 0; this.pitchT = 0; this.rollT = 0; this.pitchV = 0; this.rollV = 0; this.rotor = 0;
     this.pos = V3(x, y, z); this.vel = V3(); this.ctl = { up: false, down: false, steer: 0, hb: false, boost: false };
     this.wrecked = false; this.wreck = false; this.disposed = false; this.wt = 0;
+    Object.assign(this, { wheels: [], steerP: [], meshes: {}, detached: {}, blown: 0, hop: 0, air: false, flipped: false, shattered: false, touched: false, fireT: 0, vr: 0, yawRate: 0, pitch: 0, roll: 0, tp: {}, own: [], ai: null });
     // your avatar sits at the controls (the same seat system the cars use): x, y, z of the seat and how high the cabin roof is
     const st = { heli: [0.36, 1.3, 0.75, 2.4], plane: [0, 1.15, 0.3, 2.3], jet: [0, 1.25, 1.9, 2.45], boat: [0.5, 1.6, -0.45, 9], jetski: [0, 1.35, -0.3, 9] }[spec.shape];
     this.dummy = new THREE.Group(); this.dummy.position.set(st[0], st[1], st[2]); m.root.add(this.dummy);
@@ -353,6 +354,9 @@ const FlyPhys = {
     if (v.wt < 25 && Math.random() < dt * 5 && typeof FX !== 'undefined' && FX.puff) FX.puff(V3(v.x, v.y + 1, v.z), '#2a2725', 2, 1.8);
   }
 };
+/* debris, Stands and thrown things treat aircraft like cars: anything a car can do that they can't is simply ignored */
+Craft.prototype.circles = Car.prototype.circles; Craft.prototype.groundAt = Car.prototype.groundAt;
+for (const k of Object.getOwnPropertyNames(Car.prototype)) if (!(k in Craft.prototype) && typeof Object.getOwnPropertyDescriptor(Car.prototype, k).value === 'function') Craft.prototype[k] = function () { };
 /* ---------- flying it ---------- */
 const Fly = {
   MAXALT: 420, list: [], cur: null, chute: false, t: 0,
@@ -416,7 +420,7 @@ const Fly = {
       else { this.leave(water ? 'swim' : 'land'); UI.toast(why, water ? 'Your ride sank. Swim for it.' : 'You were thrown clear.', 3200); Player.damage(water ? 15 : 45, V3(v.x, v.y, v.z)); }
     }
     if (water) { v.sinkT = 0; if (typeof FX !== 'undefined') FX.particles(V3(v.x, SEA_Y + 0.5, v.z), 40, FX.geo.drop, FX.mat('#cfe8f0'), 1.2, 7, 6); Sfx.noise({ type: 'lowpass', freq: 500, gain: 0.4, dur: 1 }); }
-    else { this.boom(v, 11); v.burn(); }
+    else { const hp = Player.hp; this.boom(v, 11); v.burn(); if (mine && alt > 9 && Player.hp < hp) Player.hp = Math.max(Player.hp, hp - 15); }
   },
   /* ---------- every frame while you're at the controls ---------- */
   drive(dt) {
