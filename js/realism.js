@@ -450,7 +450,7 @@ const Realism = {
     sk.moon.position.copy(cam).addScaledVector(md, 2500); sk.moon.lookAt(cam); sk.moon.material.opacity = night * (1 - st * 0.85); sk.moon.visible = sk.moon.material.opacity > 0.01;
     sk.stars.position.copy(cam); sk.stars.material.opacity = night * night * (1 - st); sk.stars.visible = sk.stars.material.opacity > 0.01;
     // lamps glow at dusk and burn at night
-    const lampK = clamp((0.55 - day) / 0.4, 0, 1);
+    const lampK = (clamp((0.55 - day) / 0.4, 0, 1)) * (typeof SOU !== "undefined" ? SOU.uPow.value : 1);
     if (sk.base.emWarm) W.M.emWarm.color.copy(sk.base.emWarm).multiplyScalar(1 + lampK * 2.2);
     if (sk.lamps.length) {
       if ((sk.lampT -= dt) <= 0) {

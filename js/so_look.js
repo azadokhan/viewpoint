@@ -3,7 +3,7 @@
    air you can see the sun in, glass with rooms behind it), then a light comic-print finish: fine dots in the half-tones, a thin
    ink line close up, colour plates that slip a little at speed, motion blur, and neon only when you earn it. */
 const SL_TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches || /[?&]touch=1/.test(location.search);
-const SOU = { uFarS: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 }, uFarPx: { value: 1 / 2048 }, uDay: { value: 1 }, uEnvK: { value: 1 }, uSoT: { value: 0 }, uRimC: { value: new THREE.Color('#cfe0ff') }, uIns: { value: 0 }, uSunD: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uPow: { value: 1 } };
+const SOU = { uFarS: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 }, uFarPx: { value: 1 / 2048 }, uDay: { value: 1 }, uEnvK: { value: 1 }, uSoT: { value: 0 }, uRimC: { value: new THREE.Color('#cfe0ff') }, uIns: { value: 0 }, uSunD: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uPow: { value: 1 }, uKeyP: { value: new THREE.Vector4(0, -999, 0, 1) }, uKeyC: { value: new THREE.Color(0, 0, 0) } };
 /* ---------- shadows: a soft filter near you, the city-wide map beyond it ---------- */
 {
   const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', s = C[k], a = s.indexOf('float getShadow('), b = s.indexOf('vec2 cubeToUV(');
@@ -25,7 +25,7 @@ float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, floa
   C[k] = '#ifndef SO_PCF\n#define SO_PCF 6\n#endif\n' + C[k].replace(/#endif\s*$/, '#endif\n');
 }
 const SO_FARGL = `
-varying vec3 vSoW; uniform sampler2D uFarS; uniform mat4 uFarM; uniform float uFarOn, uFarPx, uDay, uEnvK, uSoT, uIns, uPow; uniform vec3 uRimC, uSunD;
+varying vec3 vSoW; uniform sampler2D uFarS; uniform mat4 uFarM; uniform float uFarOn, uFarPx, uDay, uEnvK, uSoT, uIns, uPow; uniform vec3 uRimC, uSunD, uKeyC; uniform vec4 uKeyP;
 #define SO_W
 float soFarS(vec3 wp, float bias){ if (uFarOn < 0.5) return 1.0; vec4 q = uFarM * vec4(wp, 1.0); vec3 p = q.xyz * 0.5 + 0.5; vec2 e = abs(p.xy - 0.5) * 2.0; if (max(e.x, e.y) > 0.995 || p.z > 1.0) return 1.0; vec2 g = p.xy / uFarPx - 0.5, f = fract(g); g = (floor(g) + 0.5) * uFarPx; float z = p.z - bias;
   float a = step(z, texture2D(uFarS, g).r), b = step(z, texture2D(uFarS, g + vec2(uFarPx, 0.0)).r), c = step(z, texture2D(uFarS, g + vec2(0.0, uFarPx)).r), d = step(z, texture2D(uFarS, g + vec2(uFarPx)).r); return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), 1.0, smoothstep(0.9, 0.995, max(e.x, e.y))); }
@@ -41,6 +41,7 @@ function soShade(sh, o = {}) {
 #if NUM_DIR_LIGHTS > 0 && !( defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 )
   reflectedLight.directDiffuse *= mix(1.0, soFar(), step(0.5, uFarOn)); reflectedLight.directSpecular *= soFar();
 #endif
+  { vec3 kd = uKeyP.xyz - vSoW; float kl = length(kd); if (kl < uKeyP.w) { float ka = 1.0 - kl / uKeyP.w; reflectedLight.directDiffuse += diffuseColor.rgb * uKeyC * ka * ka * (0.25 + 0.75 * clamp(dot(inverseTransformDirection(normal, viewMatrix), kd / kl), 0.0, 1.0)); } }
 ` + (o.soft ? `{ // skin, hair and cloth: light bleeds a little past the edge of shade, and the sky catches the outline
   vec3 V = normalize(vViewPosition); float fr = pow(1.0 - clamp(dot(V, normal), 0.0, 1.0), 3.2); vec3 wn = inverseTransformDirection(normal, viewMatrix);
   reflectedLight.indirectDiffuse += diffuseColor.rgb * uRimC * fr * (0.55 + 0.45 * wn.y) * uSoSoft; reflectedLight.directDiffuse += diffuseColor.rgb * vec3(0.10, 0.035, 0.02) * uSoSoft * uDay * smoothstep(-0.35, 0.1, dot(wn, uSunD)) * (1.0 - smoothstep(0.1, 0.45, dot(wn, uSunD)));
@@ -110,7 +111,7 @@ void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.0), s = max(dot(d, uSu
     const U = this.mat && this.mat.uniforms; if (!U || !W.sun) return; const Q = Realism, hr = Q.s.dayNight ? Q.hour : 13, el = Math.sin((hr - 6) / 12 * Math.PI), day = smooth(clamp((el + 0.1) / 0.36, 0, 1)), dusk = clamp(1 - Math.abs(el) / 0.34, 0, 1), st = Q.raining || 0;
     SOU.uDay.value = Inside && Inside.cur ? 1 : day; SOU.uIns.value = Inside && Inside.cur ? 1 : 0; SOU.uSoT.value = W.t; SOU.uSunD.value.copy(W.sunOff).normalize(); SOU.uEnvK.value = (Inside && Inside.cur ? 0.35 : lerp(0.2, 1.0, day)) * (1 - st * 0.35); U.uT.value = W.t; U.uDayS.value = day; U.uDusk.value = dusk * day; U.uStorm.value = st; U.uFlash.value = Q.flashK || 0; U.uStars.value = (1 - day) * (1 - st); this.day = day; this.dusk = dusk * day; this.storm = st;
     if (W.scene.fog) { const f = W.scene.fog; f.near = 1e6; f.far = 2e6; U.uHaze.value.set('#b9cfdd').lerp(SoSky._a.set('#e0a070'), dusk * 0.75 * day).lerp(SoSky._a.set('#0d1428'), (1 - day) * 0.95).lerp(SoSky._a.set('#7d868e'), st * 0.8 * (0.35 + 0.65 * day)); if (W.scene.background && W.scene.background.isColor) W.scene.background.copy(U.uHaze.value); }
-    if (!(Inside && Inside.cur)) { W.sun.intensity *= 1.02; if (W.hemi) { W.hemi.intensity *= lerp(3.4, 1.12, day); W.hemi.color.lerp(SoSky._a.set('#e9e6e0'), 0.45 * day); if (day < 0.5) W.sun.intensity *= 1.7; } } SOU.uRimC.value.set('#a9c4e8').lerp(SoSky._a.set('#ff9d6b'), dusk * day * 0.8).multiplyScalar(lerp(0.9, 0.85, day)); if (W.sunDisc) W.sunDisc.visible = false;
+    if (!(Inside && Inside.cur)) { W.sun.intensity *= 1.02; if (W.hemi) { W.hemi.intensity *= lerp(4.9, 1.12, day); W.hemi.color.lerp(SoSky._a.set('#e9e6e0'), 0.45 * day); W.hemi.groundColor.lerp(SoSky._a.set('#4a4c5c'), 0.75 * (1 - day)); if (day < 0.5) W.sun.intensity *= 1.7; } } SOU.uRimC.value.set('#a9c4e8').lerp(SoSky._a.set('#ff9d6b'), dusk * day * 0.8).multiplyScalar(lerp(0.9, 0.85, day)); if (W.sunDisc) W.sunDisc.visible = false;
   }, _a: new THREE.Color()
 };
 
