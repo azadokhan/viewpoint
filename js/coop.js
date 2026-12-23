@@ -10,7 +10,7 @@
    "pdmg" topic; the one who gets hit applies the damage.
    ========================================================= */
 const PVP_K = 0.6;          // player-vs-player damage scale, so fights last a few seconds
-const OAHU_ROOM = 'oahu';
+const OAHU_ROOM = 'sora';
 const Coop = {
   remotes: new Map(), cars: new Map(), on: false, sendT: 0, hitBy: null, act0: 0, barT: 0, punchAt: 0,
   room: null, joining: null, list: [], joinedAt: 0, newN: 0, gone: new Map(), STALE_MS: 5000,

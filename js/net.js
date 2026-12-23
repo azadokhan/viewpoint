@@ -2,7 +2,7 @@
 /* =========================================================
    net.js — saving (db + localStorage) and online play (room)
    ========================================================= */
-const SAVE_KEY = 'abh_save_v1';
+const SAVE_KEY = 'snapline_save_v1';
 function DEFAULT_SAVE() {
   return {
     v: 1, username: null, introDone: false, customDone: false, tutorialDone: false,
