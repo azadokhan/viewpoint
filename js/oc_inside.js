@@ -287,7 +287,7 @@ const OCRooms = (() => {
   }
   function buildRoom(door) { const rnd = mulberry32(door.seed), I = door.kind === 'office' ? office(door, rnd) : door.kind === 'warehouse' ? warehouse(door, rnd) : home(door, rnd, door.kind === 'apartment'); I.type = door.kind; I.door = door; return I; }
   function dispose(I) { I.geos.forEach(g => g.dispose()); I.mats.forEach(m => m.dispose()); I.root.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); I.root.parent && I.root.parent.remove(I.root); }
-  return { buildRoom, dispose, EMAILS };
+  return { buildRoom, dispose, EMAILS, K: { kit, sofa, tv, shelf, fan, flush, pendant, kitchen, table, bed, nightstand, wardrobe, entry, T } };
 })();
 CRIMES.trespass = { heat: 14, name: 'Break-in', cool: 20 };
 CRIMES.burglary = { heat: 14, name: 'Burglary', cool: 5 };
