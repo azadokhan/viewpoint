@@ -433,7 +433,7 @@ const Inside = {
   const fo = OpenWorld.footOptions; OpenWorld.footOptions = function () {
     if (Inside.cur) return Inside.busy ? null : Inside.options();
     const o = fo.apply(this, arguments); if (o) return o; const d = !Inside.busy && Inside.nearDoor(Player.pos); if (!d) return null;
-    const shut = Inside.shut(d); return { id: 'ocdoor' + d.i, text: (shut ? 'Break in · ' : 'Go inside · ') + d.label, hold: shut ? 1.1 : 0, at: V3(d.x + d.nx * 0.1, d.y + 1.05, d.z + d.nz * 0.1), fn: () => Inside.enter(d) };
+    const shut = Inside.shut(d); return { id: 'ocdoor' + d.i, text: (shut ? 'Break in · ' : 'Go inside · ') + d.label, hold: shut ? 1.1 : 0, at: V3(d.x + d.nx * 0.1, d.y + 1.5, d.z + d.nz * 0.1), fn: () => Inside.enter(d) };
   };
   const up = OpenWorld.update; OpenWorld.update = function (dt) { const r = up.apply(this, arguments); if (Game.mode === this && this.W) { try { if (Inside.W !== this.W) { Inside.clear(); Inside.W = this.W; Inside.plan(this.W); } Inside.tick(dt); } catch (e) { if (!Inside._w) { Inside._w = true; console.error(e); } } } return r; };
   const xt = OpenWorld.exit; OpenWorld.exit = function () { Inside.clear(); Inside.W = null; return xt.apply(this, arguments); };
