@@ -76,7 +76,7 @@ const Snap = {
     if (!I.mouse.r) this.held = false; if (this.gh && this.gh.length) { this.gh = this.gh.map(t => t - dt); while (this.gh.length && this.gh[0] <= 0) { this.gh.shift(); if (this.body) SoGhost.spawn(this.body.h, this.ghC); } }
     // hold on and it keeps you going: it lets go at the top of the arc and finds the next one
     if (this.st === 2 && this.help() > 1 && !P.onGround && this.t > 0.4 && I.mouse.r) { const C = this.chest(), dx = C.x - this.A.x, dz = C.z - this.A.z, dy = this.A.y - C.y, out = v.x * dx + v.z * dz, sp = v.length() || 1; if (out > 0 && ((v.y / sp > 0.5 && dy < this.len * 0.82) || (v.y > 0 && v.y < 3.5 && this.t > 1) || dy < this.len * 0.45)) { this.release(false); this.cd = 0.26; } else if (this.t > 5 && sp < 7) { this.release(false); this.cd = 0.3; } }
-    if (control && I.pressed('KeyQ')) this.core();
+    if (control && I.pressed('KeyX')) this.core();
     if (this.st === 1) { this.t += dt; const L = this.from.distanceTo(this.A), k = Math.min(1, this.t * 190 / Math.max(1, L)); this.tip.lerpVectors(this.from.copy(this.hand()), this.A, k); if (k >= 1) this.latch(); }
     const spd = (P.sprint ? 10 : 5.4) * P.speedMul * (P.slot === 1 && P.sprint ? 0.9 : 1);
     if (P.onGround && !jumped) { // on your feet: quick to start, and speed you brought with you bleeds off slowly
