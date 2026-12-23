@@ -331,11 +331,11 @@ const Wanted = {
     this.heat += heat;
     if (o.seen) { this.lastKnown.copy(Player.pos); this.seenT = 0; this.searching = false; }
     else { this.lastKnown.copy(o.pos || Player.pos); if (!this.stars || this.searching) this.beginSearch(); }
-    const s = Math.min(5, Math.max(this.stars, this.starsFor(this.heat)));
+    const s = Math.min(this.TH.length, Math.max(this.stars, this.starsFor(this.heat)));
     if (s > this.stars) this.setStars(s, why); else if (why && this.stars) OWHud.note(why);
   },
   setStars(s, why) {
-    const prev = this.stars; s = clamp(s, 0, 5); if (s === prev) return;
+    const prev = this.stars; s = clamp(s, 0, this.TH.length); if (s === prev) return;
     this.stars = s;
     if (s > prev) { this.heat = Math.max(this.heat, this.TH[s - 1]); if (this.searching) this.searchMax = 10 + 5 * s; OWHud.starsUp(s, why); }
     if (!s) { this.heat = 0; this.searching = false; }
@@ -460,7 +460,7 @@ body.owOn #objective{top:222px}
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#22302a'; g.fillRect(0, 0, sz, sz);
     g.translate(sz / 2, sz * 0.56); g.rotate(th); g.scale(k, k); g.translate(-px, -pz);
     g.drawImage(img.cv, img.x0, img.z0, img.cv.width / img.S, img.cv.height / img.S);
-    if (Wanted.stars && Wanted.searching) { g.beginPath(); g.arc(Wanted.lastKnown.x, Wanted.lastKnown.z, 32, 0, TAU); g.fillStyle = 'rgba(90,150,255,.2)'; g.fill(); g.strokeStyle = 'rgba(140,180,255,.6)'; g.lineWidth = 1.2; g.stroke(); }
+    if (Wanted.stars && Wanted.searching) { g.beginPath(); g.arc(Wanted.lastKnown.x, Wanted.lastKnown.z, OCCops.zone(), 0, TAU); g.fillStyle = 'rgba(90,150,255,.2)'; g.fill(); g.strokeStyle = 'rgba(140,180,255,.6)'; g.lineWidth = 1.2; g.stroke(); }
     const dot = (x, z, r, col, ring) => { g.beginPath(); g.arc(x, z, r / k, 0, TAU); g.fillStyle = col; g.fill(); if (ring) { g.lineWidth = 1.5 / k; g.strokeStyle = ring; g.stroke(); } };
     const blink = Math.floor(performance.now() / 250) % 2;
     for (const e of Enemies.list) {
@@ -469,7 +469,8 @@ body.owOn #objective{top:222px}
       else if (e.ow === 'assassin') dot(e.pos.x, e.pos.z, 4, '#b26bff', '#000');
       else if (e.ow === 'ped' && e.ps === 'call') dot(e.pos.x, e.pos.z, 2.6, blink ? '#ffd36b' : '#ff8a6b');
     }
-    for (const car of Traffic.cars) if (car.police && car.driver === 'cop' && !car.wreck) dot(car.pos.x, car.pos.z, 4.2, car.lightsOn ? (blink ? '#4a7dff' : '#ff4a4a') : '#6f8fe0', '#000');
+    for (const car of Traffic.cars) if (car.police && car.driver === 'cop' && !car.wreck) dot(car.pos.x, car.pos.z, car.T.tank ? 6 : 4.2, car.police === 'army' ? (blink ? '#8fae4a' : '#ff4a4a') : car.lightsOn ? (blink ? '#4a7dff' : '#ff4a4a') : '#6f8fe0', '#000');
+    for (const q of OCHeat.helis) if (!q.dead) dot(q.p.x, q.p.z, 5, blink ? '#ff4a4a' : q.mil ? '#c6d98a' : '#fff', '#000');
     if (OW.heli && OW.heli.alive) dot(OW.heli.pos.x, OW.heli.pos.z, 5, blink ? '#ff4a4a' : '#fff', '#000');
     for (const p of W.map.pois) {
       g.save(); g.translate(p.x, p.z); g.rotate(-th); g.scale(1 / k, 1 / k);
@@ -926,7 +927,7 @@ const OpenWorld = {
     for (const c of Traffic.cars) {
       if (!c.police || c.driver !== 'cop' || c.wreck || c.disposed) continue;
       const d = Math.hypot(P.x - c.pos.x, P.z - c.pos.z); if (d > 45 || (stand && !armed)) continue;
-      if (losClear(V3(c.pos.x, c.y + 1.3, c.pos.z), head)) return true;
+      if (losClear(V3(c.pos.x, c.y + c.T.h + 0.15, c.pos.z), head)) return true;
     }
     return !!(this.heli && this.heli.alive && this.heli.sees);
   },
@@ -1067,17 +1068,17 @@ const OpenWorld = {
       if (!c.police || c.driver !== 'cop' || c.wreck || c.disposed) continue;
       const d = Math.hypot(c.pos.x - P.x, c.pos.z - P.z);
       c.seeT = (c.seeT || 0) - dt;
-      if (c.seeT <= 0) { c.seeT = 0.4; c.sees = d < 60 && losClear(V3(c.pos.x, c.y + 1.3, c.pos.z), this.playerHead()); if (S && c.sees) Wanted.spot(); }
+      if (c.seeT <= 0) { c.seeT = 0.4; c.sees = d < 60 && losClear(V3(c.pos.x, c.y + c.T.h + 0.15, c.pos.z), this.playerHead()); if (S && c.sees) Wanted.spot(); }
       if (!(c.ai instanceof ChaseAI)) { if (S && d < 70 && c.sees) { c.ai = new ChaseAI(c); c.lightsOn = true; c.siren = true; } continue; }
       // on foot and close: everybody out
-      if (!this.car && c.sees && d < c.ai.bailAt + 3 && c.speed < 4) { this.bail(c); continue; }
+      if (!this.car && !c.T.tank && c.sees && d < c.ai.bailAt + 3 && c.speed < 4) { this.bail(c); continue; }
       // a passenger shoots at you while you drive
-      if (this.car && S >= 2 && c.sees && d < 32) { c.shootT = (c.shootT || rand(0.6, 1.2)) - dt; if (c.shootT <= 0) { c.shootT = rand(1.1, 1.8); const from = c.toWorld(-0.5, 0.5, 1.3), to = this.playerHead(), hit = Math.random() < 0.5; FX.tracer(from, hit ? to : to.clone().add(V3(rand(-1.5, 1.5), rand(-0.5, 1), rand(-1.5, 1.5))), '#ffcf8a'); Sfx.shot('pistol', from); if (hit) Combat.hurtTarget({ pos: Player.pos, local: true }, rand(3, 6), from); } }
+      if (this.car && !c.T.tank && S >= 2 && c.sees && d < 32) { c.shootT = (c.shootT || rand(0.6, 1.2)) - dt; if (c.shootT <= 0) { c.shootT = rand(1.1, 1.8); const from = c.toWorld(-0.5, 0.5, 1.3), to = this.playerHead(), hit = Math.random() < 0.5; FX.tracer(from, hit ? to : to.clone().add(V3(rand(-1.5, 1.5), rand(-0.5, 1), rand(-1.5, 1.5))), '#ffcf8a'); Sfx.shot('pistol', from); if (hit) Combat.hurtTarget({ pos: Player.pos, local: true }, rand(3, 6), from); } }
     }
   },
   bail(c) {
     c.ai = null; c.driver = null; c.setRider(null); c.locked = false; c.siren = false; c.vel.multiplyScalar(0.3);
-    const n = c.crew || 2, type = c.type === 'swat' ? 'swatp' : c.type === 'van' ? 'dea' : 'cop';
+    const n = c.crew || 2, type = c.police === 'army' ? 'soldier' : c.type === 'swat' ? 'swatp' : c.type === 'van' ? 'dea' : 'cop';
     for (let i = 0; i < n; i++) {
       const side = i % 2 ? -1 : 1, lz = i < 2 ? 0.3 : -1.4, p = c.toWorld(side * (c.T.w / 2 + 0.6), lz, 0); p.y = c.y;
       Enemies.add(new Cop(type, p, { yaw: c.yaw, lethal: Wanted.stars >= 2, alert: true }));
@@ -1132,7 +1133,7 @@ const OpenWorld = {
     const ux = Math.sign(o.x - n.x), uz = Math.sign(o.z - n.z), x = n.x + ux * 12 - uz * OAHU.LANE, z = n.z + uz * 12 + ux * OAHU.LANE;
     if (!Traffic.clearAt(x, z, 7)) return null;
     const c = Traffic.add(new Car(type, { x, z, yaw: Math.atan2(P.x - x, P.z - z), driver: 'cop', locked: true }));
-    c.ai = new ChaseAI(c, { bailAt: type === 'swat' ? 20 : 15 }); c.lightsOn = true; c.siren = true; c.crew = type === 'swat' ? 4 : 2;
+    c.ai = new ChaseAI(c, { bailAt: type === 'swat' ? 20 : type === 'tank' ? 24 : type === 'carrier' ? 22 : 15 }); c.lightsOn = true; c.siren = c.police !== 'army'; c.crew = type === 'swat' || type === 'carrier' ? 4 : 2;
     return c;
   },
   /* parked cars fill the nearest empty spots, at most 18 at a time */
@@ -1167,7 +1168,7 @@ const OpenWorld = {
       else if (e.ow === 'cop') { if (d > (S ? 140 : 100)) { Enemies.remove(e); continue; } cops++; }
       else if (e.ow === 'assassin' && d > 150) Enemies.remove(e);
     }
-    if (peds < (S >= 3 ? 7 : 12)) this.spawnPed(P);
+    if (peds < (S >= 6 ? 4 : S >= 3 ? 7 : 12)) this.spawnPed(P);
     // every shop near you has someone on shift (a clerk who was killed is replaced after a while)
     for (const sh of this.W.shops || []) {
       const d = Math.hypot(sh.center.x - P.x, sh.center.z - P.z);
@@ -1181,9 +1182,9 @@ const OpenWorld = {
     }
     // cops on foot
     this.copT -= 0.5;
-    const wantCops = [2, 3, 4, 6, 8, 10][S];
+    const wantCops = [2, 3, 4, 6, 8, 10, 11, 11, 12, 12, 12][S];
     if (cops < wantCops && this.copT <= 0) {
-      const type = S <= 2 ? 'cop' : S === 3 ? pick(['cop', 'cop', 'swatp', 'dea']) : pick(['swatp', 'swatp', 'dea', 'cop']);
+      const type = S <= 2 ? 'cop' : S === 3 ? pick(['cop', 'cop', 'swatp', 'dea']) : S >= 6 ? OCHeat.foot(S) : pick(['swatp', 'swatp', 'dea', 'cop']);
       this.spawnCop(P, S ? 45 : 50, S ? 75 : 95, type, { near: S ? Wanted.lastKnown : null });
       this.copT = S ? (S >= 4 ? 1.5 : 2.5) : 8;
     }
@@ -1199,16 +1200,16 @@ const OpenWorld = {
       else if (c.police && c.ai instanceof TrafficAI && d > 170) removeIf.push(c);
     }
     for (const c of removeIf) Traffic.remove(c);
-    if (ai < (S >= 3 ? 8 : 13)) this.spawnTraffic(P, 60, 150);
+    if (ai < (S >= 6 ? 5 : S >= 3 ? 8 : 13)) this.spawnTraffic(P, 60, 150);
     if (!S && !Traffic.cars.some(c => c.police && c.driver === 'cop' && !c.wreck) && Math.random() < 0.05) this.spawnTraffic(P, 70, 150, 'cruiser', 'cop');
     this.parkedTick(P);
     // police units on wheels
     this.carT -= 0.5;
     const chase = Traffic.cars.filter(c => c.ai instanceof ChaseAI && !c.wreck);
-    const wantCars = [0, 1, 2, 3, 3, 4][S];
+    const wantCars = [0, 1, 2, 3, 3, 4, 5, 5, 5, 6, 6][S];
     if (chase.length < wantCars && this.carT <= 0) {
       const hasVan = chase.some(c => c.type === 'van'), hasSwat = chase.some(c => c.type === 'swat');
-      this.spawnChase(S >= 4 && !hasSwat ? 'swat' : S >= 3 && !hasVan ? 'van' : 'cruiser');
+      this.spawnChase(OCHeat.unit(S, chase) || (S >= 4 && !hasSwat ? 'swat' : S >= 3 && !hasVan ? 'van' : 'cruiser'));
       this.carT = S >= 4 ? 3 : 5;
     }
     if (S >= 4 && !this.heli) this.spawnHeli();
@@ -1288,7 +1289,7 @@ const OpenWorld = {
         if (Math.random() < 0.4) FX.text(e.headPos().add(V3(0, 0.5, 0)), 'ゴゴゴ', '#c9a6ff', 0.4, 1);
       }
     }
-    if (S >= 4 && n < (S === 5 ? 2 : 1) && this.asT <= 0) {
+    if (S >= 4 && n < (S >= 5 ? 2 : 1) && this.asT <= 0) {
       this.asT = 22;
       const s = this.ringPoint(this.pos(), 30, 55); if (!s) return;
       const e = Enemies.add(new Enemy('brawler', V3(s.x, OAHU.SLAB, s.z), { hpMul: 2.8, dmgMul: 2.3, speedMul: 1.4, showBar: true }));
