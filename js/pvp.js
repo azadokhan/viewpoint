@@ -577,7 +577,7 @@ const CarPvp = {
     for (let k = 0; k < 14; k++) {
       const e = pick(W.net.edges); if (e.len < 30) continue;
       const dir = Math.random() < 0.5 ? 1 : -1, s = rand(12, e.len - 14);
-      const from = dir > 0 ? e.a : e.b, to = dir > 0 ? e.b : e.a, ux = Math.sign(to.x - from.x), uz = Math.sign(to.z - from.z);
+      const from = dir > 0 ? e.a : e.b, to = dir > 0 ? e.b : e.a, ux = (to.x - from.x) / e.len, uz = (to.z - from.z) / e.len;
       const x = from.x + ux * s - uz * OAHU.LANE, z = from.z + uz * s + ux * OAHU.LANE, d = Math.hypot(x - P.x, z - P.z);
       if (d < minD || d > maxD || !Traffic.clearAt(x, z, 10)) continue;
       // only where you can't see it appear (or far enough that it fades in out of the haze)

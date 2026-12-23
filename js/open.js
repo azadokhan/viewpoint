@@ -1117,7 +1117,7 @@ const OpenWorld = {
     for (let k = 0; k < 12; k++) {
       const e = pick(W.net.edges); if (e.len < 30) continue;
       const dir = Math.random() < 0.5 ? 1 : -1, s = rand(12, e.len - 14);
-      const from = dir > 0 ? e.a : e.b, to = dir > 0 ? e.b : e.a, ux = Math.sign(to.x - from.x), uz = Math.sign(to.z - from.z);
+      const from = dir > 0 ? e.a : e.b, to = dir > 0 ? e.b : e.a, ux = (to.x - from.x) / e.len, uz = (to.z - from.z) / e.len;
       const x = from.x + ux * s - uz * OAHU.LANE, z = from.z + uz * s + ux * OAHU.LANE, d = Math.hypot(x - P.x, z - P.z);
       if (d < minD || d > maxD || !Traffic.clearAt(x, z, 10)) continue;
       let ty = type; if (!ty) { const r = Math.random(); ty = r < 0.18 ? 'hatch' : r < 0.24 ? 'coupe' : r < 0.29 ? 'muscle' : r < 0.5 ? 'compact' : r < 0.71 ? 'suv' : r < 0.83 ? 'truck' : r < 0.94 ? 'moto' : 'cruiser'; }
@@ -1131,7 +1131,7 @@ const OpenWorld = {
     const P = this.pos(), W = this.W;
     const nodes = W.net.nodes.filter(n => { const d = Math.hypot(n.x - P.x, n.z - P.z); return d > 85 && d < 160; });
     const n = nodes.length ? pick(nodes) : pick(W.net.nodes), e = pick(n.edges), o = e.a === n ? e.b : e.a;
-    const ux = Math.sign(o.x - n.x), uz = Math.sign(o.z - n.z), x = n.x + ux * 12 - uz * OAHU.LANE, z = n.z + uz * 12 + ux * OAHU.LANE;
+    const ux = (o.x - n.x) / e.len, uz = (o.z - n.z) / e.len, x = n.x + ux * 12 - uz * OAHU.LANE, z = n.z + uz * 12 + ux * OAHU.LANE;
     if (!Traffic.clearAt(x, z, 7)) return null;
     const c = Traffic.add(new Car(type, { x, z, yaw: Math.atan2(P.x - x, P.z - z), driver: 'cop', locked: true }));
     c.ai = new ChaseAI(c, { bailAt: type === 'swat' ? 20 : type === 'tank' ? 24 : type === 'carrier' ? 22 : 15 }); c.lightsOn = true; c.siren = c.police !== 'army'; c.crew = type === 'swat' || type === 'carrier' ? 4 : 2;

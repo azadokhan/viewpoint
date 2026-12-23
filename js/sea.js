@@ -10,7 +10,7 @@
      (W/A/S/D, Shift to swim harder). No guns in the water.
    - A car that ends up in the sea sinks.
    ========================================================= */
-const SEA_Y = -0.9, SEA_SAFE_Z = 245, SEA_KILL_Z = 290;
+const SEA_Y = -1.6, SEA_SAFE_Z = 245, SEA_KILL_Z = 290;
 
 /* the ground under the sea: a slope at the beach, deep water past the sea wall */
 {

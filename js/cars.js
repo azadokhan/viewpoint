@@ -541,7 +541,7 @@ class Car {
     return out;
   }
   groundAt(x, z) {
-    let g = 0; const W = World.cur;
+    const W = World.cur; let g = W.sora ? Math.max(-0.5, Phys.base(x, z)) : 0;
     for (const b of W.grid.near(x, z, 0.5)) { if (b.car || b.prop || b.max.y > 0.6) continue; if (x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z && b.max.y > g) g = b.max.y; }
     return g;
   }
@@ -896,21 +896,21 @@ class TrafficAI {
   constructor(car, edge, dir) { this.car = car; this.mood = 'calm'; this.cruise = rand(10, 13); this.blockT = 0; this.ghostT = 0; this.honkT = 0; this.panicT = 0; this.set(edge, dir); }
   set(edge, dir) {
     const from = dir > 0 ? edge.a : edge.b, to = dir > 0 ? edge.b : edge.a;
-    const ux = Math.sign(to.x - from.x), uz = Math.sign(to.z - from.z), rx = -uz, rz = ux, lane = OAHU.LANE;
-    const gs = from.edges.length >= 2 ? 9.5 : 3, ge = to.edges.length >= 2 ? 10.2 : 4, len = edge.len, pts = [];
+    const ln = edge.len || 1, ux = (to.x - from.x) / ln, uz = (to.z - from.z) / ln, rx = -uz, rz = ux, lane = OAHU.LANE;
+    const sA = edge.a === from ? edge.sa : edge.sb, sB = edge.a === to ? edge.sa : edge.sb, gs = sA != null ? (sA ? sA + 3 : 0.5) : from.edges.length >= 2 ? 9.5 : 3, ge = sB != null ? (sB ? sB + 3.9 : 0.5) : to.edges.length >= 2 ? 10.2 : 4, len = edge.len, pts = [];
     for (let s = gs; s < len - ge - 2; s += 8) pts.push([from.x + ux * s + rx * lane, from.z + uz * s + rz * lane]);
     const sx = to.x - ux * ge + rx * lane, sz = to.z - uz * ge + rz * lane; pts.push([sx, sz]);
     this.stopSign = !!(to.stop && (to === edge.a ? edge.stemA : edge.stemB)); this.stopDone = false; this.waitT = 0;
     this.stopIdx = to.light || this.stopSign ? pts.length - 1 : -1; this.axis = edge.axis; this.edge = edge; this.dir = dir; this.to = to;
-    const opts = to.edges.filter(e => e !== edge);
+    const opts = to.edges.filter(e => e !== edge && (e.a.x - e.b.x) ** 2 >= 0);
     const ne = opts.length ? pick(opts) : edge, other = ne === edge ? from : (ne.a === to ? ne.b : ne.a), nd = ne === edge ? -dir : (ne.a === to ? 1 : -1);
     let ex, ez, cx, cz;
     if (ne === edge) { ex = to.x - ux * ge - rx * lane; ez = to.z - uz * ge - rz * lane; cx = to.x - ux * 1.5; cz = to.z - uz * 1.5; this.turning = true; }
     else {
-      const vx = Math.sign(other.x - to.x), vz = Math.sign(other.z - to.z), qx = -vz, qz = vx, gs2 = 9.5;
+      const l2 = ne.len || 1, vx = (other.x - to.x) / l2, vz = (other.z - to.z) / l2, qx = -vz, qz = vx, sC = ne.a === to ? ne.sa : ne.sb, gs2 = sC != null ? (sC ? sC + 3 : 0.5) : 9.5;
       ex = to.x + vx * gs2 + qx * lane; ez = to.z + vz * gs2 + qz * lane;
-      if (vx === ux && vz === uz) { cx = (sx + ex) / 2; cz = (sz + ez) / 2; this.turning = false; }
-      else { cx = to.x + rx * lane + qx * lane; cz = to.z + rz * lane + qz * lane; this.turning = true; }
+      if (vx * ux + vz * uz > 0.94) { cx = (sx + ex) / 2; cz = (sz + ez) / 2; this.turning = false; }
+      else { cx = to.x + (rx + qx) * lane; cz = to.z + (rz + qz) * lane; if (vx * ux + vz * uz < -0.3) { cx = to.x; cz = to.z; } this.turning = vx * ux + vz * uz < 0.75; }
     }
     for (let k = 1; k <= 6; k++) { const t = k / 6, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; pts.push([a * sx + b * cx + c * ex, a * sz + b * cz + c * ez]); }
     this.turnIdx = pts.length - 7; this.pts = pts; this.i = 0; this.next = { edge: ne, dir: nd };
@@ -1006,7 +1006,7 @@ const Traffic = {
   /* drop a moving car on a random lane of a road edge */
   spawnOnEdge(edge, dir, s, type, o = {}) {
     const from = dir > 0 ? edge.a : edge.b, to = dir > 0 ? edge.b : edge.a;
-    const ux = Math.sign(to.x - from.x), uz = Math.sign(to.z - from.z), lane = OAHU.LANE;
+    const ux = (to.x - from.x) / edge.len, uz = (to.z - from.z) / edge.len, lane = OAHU.LANE;
     const x = from.x + ux * s - uz * lane, z = from.z + uz * s + ux * lane;
     const c = this.add(new Car(type, Object.assign({ x, z, yaw: Math.atan2(ux, uz), driver: o.driver || 'ai', locked: true }, o)));
     const f = c.fwd(); c.vel.set(f.x * 8, 0, f.z * 8); c.vf = 8;
