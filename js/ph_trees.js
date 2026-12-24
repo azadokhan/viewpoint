@@ -49,7 +49,7 @@ const PHTree = {
   FADE: '{ float dz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (dz >= clamp((vFd - uFd.x) / (uFd.y - uFd.x), 0.0, 1.0) || dz < clamp((vFd - uFd.z) / (uFd.w - uFd.z), 0.0, 1.0)) discard; }',
   /* sun that comes through the leaves when you look toward it */
   GLOW: w => `#include <aomap_fragment>
-if (${w} < 0.5) { vec3 lv = normalize(vSoW - cameraPosition), wn = inverseTransformDirection(normal, viewMatrix); reflectedLight.indirectDiffuse *= mix(0.50, 1.14, smoothstep(-0.7, 0.9, inverseTransformDirection(normalize(vNormal), viewMatrix).y)); // less sky reaches the leaves underneath
+if (${w} < 0.5) { vec3 lv = normalize(vSoW - cameraPosition), wn = inverseTransformDirection(normal, viewMatrix); reflectedLight.indirectDiffuse *= mix(0.60, 1.14, smoothstep(-0.7, 0.9, inverseTransformDirection(normalize(vNormal), viewMatrix).y)); // less sky reaches the leaves underneath
   float th = pow(max(dot(lv, uSunD), 0.0), 3.0), wr = max(-dot(wn, uSunD), 0.0); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.92, 0.30) * (th * 1.5 + wr * 0.4) * uDay * soFar(); }`,
   mat(fd) {
     const m = new THREE.MeshStandardMaterial({ map: this.leafArt(), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.82 }), U = { tBk: { value: this.barkArt() }, uFd: { value: fd } }; m.userData.dt = 0;
@@ -80,7 +80,7 @@ if (${w} < 0.5) { vec3 lv = normalize(vSoW - cameraPosition), wn = inverseTransf
   /* ---------- plant them all ---------- */
   plant(W, L) {
     this.S = []; this.G0 = [0, 1, 2, 3].map(k => this.geo(k, 0)); const G1 = [0, 1, 2, 3].map(k => this.geo(k, 1)), col = new THREE.Color(), T = this.T = [];
-    const add = (x, y, z, s, sy, yaw, k) => { const b = hash2(x * 1.7 + 3, z * 1.3 + 5), c = hash2(x * 0.9 + 11, z * 2.1), M = OC.mat([x, y, z], [0, yaw, 0], [s, sy, s]).elements; col.set(k < 3 && b < 0.14 ? this.FALL[c * 4 | 0] : this.TINT[k][c * 4 | 0]).multiplyScalar((0.9 + 0.22 * b) * 0.70); { const l = col.r * 0.3 + col.g * 0.59 + col.b * 0.11; col.r = lerp(col.r, l, 0.16); col.g = lerp(col.g, l, 0.16); col.b = lerp(col.b, l, 0.10); } T.push({ x, z, k, s, sy, y, m: new Float32Array(M), c: [col.r, col.g, col.b] }); };
+    const add = (x, y, z, s, sy, yaw, k) => { const b = hash2(x * 1.7 + 3, z * 1.3 + 5), c = hash2(x * 0.9 + 11, z * 2.1), M = OC.mat([x, y, z], [0, yaw, 0], [s, sy, s]).elements; col.set(k < 3 && b < 0.14 ? this.FALL[c * 4 | 0] : this.TINT[k][c * 4 | 0]).multiplyScalar((0.9 + 0.22 * b) * 0.86); { const l = col.r * 0.3 + col.g * 0.59 + col.b * 0.11; col.r = lerp(col.r, l, 0.16); col.g = lerp(col.g, l, 0.16); col.b = lerp(col.b, l, 0.10); } T.push({ x, z, k, s, sy, y, m: new Float32Array(M), c: [col.r, col.g, col.b] }); };
     for (const [x, z, s, r, y] of L) { const k = this.kindOf(x, z, s), v = 0.94 + 0.13 * hash2(x + 1, z + 2); add(x, y == null ? 0.15 : y, z, s, s * v, r, k); }
     this.f0 = new THREE.Vector4(-2, -1, 20, 24); this.f1 = new THREE.Vector4(20, 24, 60, 68); this.f2 = new THREE.Vector4(60, 68, 300, 335); const m0 = this.mat(this.f0), m1 = this.mat(this.f1), dm = this.depth(), mk = (g, m, n) => { const I = new THREE.InstancedMesh(g, m, n); I.setColorAt(0, col.set('#fff')); I.count = 0; I.castShadow = I.receiveShadow = true; I.frustumCulled = false; I.customDepthMaterial = dm; I.visible = false; W.scene.add(I); return I; };
     this.I = [this.G0.map(g => mk(g, m0, 90)), G1.map(g => mk(g, m1, 420))];

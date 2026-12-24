@@ -66,7 +66,7 @@ const PHEye = {
     const W = World.cur, day = SoSky.day == null ? 1 : SoSky.day, st = SoSky.storm || 0; if (!W || !W.sora || !W.grid) return; const c = R.camera;
     if ((this.t -= dt) <= 0) { this.t = 0.16; if (Inside.cur) this.L[0] = this.L[1] = this.L[2] = 1; else if (day > 0.05) { // is the sun on you, a little ahead of you, further up the street? one look at a time
         const f = c.getWorldDirection(this.d), i = this.i = (this.i + 1) % 3, D = [0, 9, 24][i], fl = Math.hypot(f.x, f.z) || 1; this.o.set(Player.pos.x + f.x / fl * D, Player.pos.y + 1.6, Player.pos.z + f.z / fl * D); this.L[i] = vpRay(this.o, SOU.uSunD.value, 130) ? 0 : 1; }
-      const f = c.getWorldDirection(this.d), lit = (this.L[0] + this.L[1] + this.L[2]) / 3, into = Math.max(0, f.dot(SOU.uSunD.value)); this.w = Inside.cur ? 1 : lerp(1, lerp(1.24, 0.86, lit) * (1 - 0.16 * into * into * into * lit) * (1 - 0.10 * clamp(f.y, 0, 1)), day * (1 - st * 0.7)); }
+      const f = c.getWorldDirection(this.d), lit = (this.L[0] + this.L[1] + this.L[2]) / 3, into = Math.max(0, f.dot(SOU.uSunD.value)); this.w = Inside.cur ? 1 : lerp(1, lerp(1.24, 0.91, lit) * (1 - 0.16 * into * into * into * lit) * (1 - 0.10 * clamp(f.y, 0, 1)), day * (1 - st * 0.7)); }
     this.k = damp(this.k, this.w, this.w > this.k ? 0.8 : 1.7, dt); SLFx.eye = this.k; PHDust.sun = damp(PHDust.sun, Math.max(0.12, this.L[0]) * day, 4, dt);
     // the line is cord: it has the day's light on it, no light of its own
     const S = Snap; if (S.rope && S.rope.m && S.rope.m.material.color) { const q = lerp(0.10, lerp(0.42, 0.86, PHDust.sun), day); S.rope.m.material.color.setRGB(q, q * 0.965, q * 0.90); }

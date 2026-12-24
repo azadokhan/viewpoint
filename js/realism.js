@@ -460,7 +460,7 @@ const Realism = {
         near.sort((a, b) => a[0] - b[0]);
         sk.lamps.forEach((l, i) => { const t = near[i]; if (t) l.position.copy(t[1]); else l.position.set(0, -60, 0); l.userData.on = !!t; });
       }
-      for (const l of sk.lamps) l.intensity = l.userData.on ? lampK * 2.6 : 0;
+      for (const l of sk.lamps) l.intensity = l.userData.on ? lampK * (typeof PHLight !== 'undefined' && PHLight.done && W.sora ? 1.25 : 2.6) : 0;
     }
     const car = typeof OpenWorld !== 'undefined' && OpenWorld.car;
     if (car && !car.T.bike && lampK > 0.25 && !car.wreck) {
