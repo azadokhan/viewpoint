@@ -44,7 +44,7 @@ if (gpk) { vec2 f = (gw - vec2(240.0, -360.0)) / 5.0, i = floor(f); f -= i; ivec
 else gm.x = smoothstep(0.42, 0.8, texture2D(tGC, (gw + vec2(950.0, 760.0)) / vec2(1920.0, 1700.0)).r);
 vec3 gn = vec3(gg.y, sqrt(max(0.0, 1.0 - gg.y * gg.y - gg.z * gg.z)), gg.z), gR = vec3(gw.x, gg.x - 0.012, gw.y); float gD = distance(uGE, gR), gs = position.y;
 float grow = (1.0 - smoothstep(gl.y, gl.z, gD + (g3 - 0.5) * (gl.z - gl.y) * 0.7)) * smoothstep(0.0, 0.12, gm.x - gr.y * 0.92);
-float gL = (0.045 + 0.24 * gm.y + 0.42 * gm.y * gm.y * gm.y) * (0.55 + 0.75 * gr.x) * (0.72 + 0.5 * gt) * (0.55 + 0.45 * gm.x) * grow;
+float gL = (0.085 + 0.36 * gm.y + 0.40 * gm.y * gm.y * gm.y) * (0.55 + 0.75 * gr.x) * (0.72 + 0.5 * gt) * (0.55 + 0.45 * gm.x) * grow;
 float ga = 6.2832 * gr.y; vec2 gv = normalize(vec2(cos(ga), sin(ga)) + normalize(gd + 1e-4) * 0.7), gx = vec2(-gv.y, gv.x), ge = gw - uGE.xz; ge = normalize(vec2(-ge.y, ge.x)); gx = normalize(mix(gx, dot(gx, ge) < 0.0 ? -ge : ge, 0.45));
 // a blade is an arc: it comes up leaning and droops towards the tip
 float a0 = 0.08 + 0.34 * g3, a1 = 0.35 + 1.25 * gr.x * g3 + 0.45 * gm.y; vec2 gA = vec2(cos(a0) - cos(a0 + a1 * gs), sin(a0 + a1 * gs) - sin(a0)) / a1; vec3 gP = vec3(gv.x * gA.x, gA.y, gv.y * gA.x), gTn = vec3(gv.x * sin(a0 + a1 * gs), cos(a0 + a1 * gs), gv.y * sin(a0 + a1 * gs));
