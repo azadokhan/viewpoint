@@ -62,11 +62,8 @@ SLBody.prototype.climbHands = function (dt, pos, s) {
   function hit(leg, sp) { if (s !== inpHero()) return; Sfx.noise({ type: leg ? 'lowpass' : 'bandpass', freq: leg ? 420 : 900, q: 0.8, gain: (leg ? 0.045 : 0.03) + Math.min(0.03, sp * 0.005), dur: 0.05 }); }
   function inpHero() { return Snap.body && Snap.body.h === h ? s : null; }
 };
-/* the scarf lies on the back instead of cutting through it */
-{
-  const tl = SLBody.prototype.tail; SLBody.prototype.tail = function (dt) {
-    const r = tl.apply(this, arguments), M = this.h.j.spine.matrixWorld, I = PHClimb._b.copy(M).invert(), p = this._sp || (this._sp = V3()); let ch = false; for (let i = 1; i < this.scarf.length; i++) { const q = this.scarf[i]; p.copy(q).applyMatrix4(I); if (Math.abs(p.x) < 0.27 && p.y < 0.52 && p.y > -0.95 && p.z > -0.215 && p.z < 0.24) { p.z = -0.215; p.applyMatrix4(M); this.old[i].add(p).sub(q); q.copy(p); ch = true; } } if (ch) this.rib.set(this.scarf); return r; };
-}
+/* the old paper strip of a scarf is gone: it never looked like cloth */
+SLBody.prototype.tail = function () { if (this.rib && this.rib.m) this.rib.m.visible = false; };
 /* over a roof lip: the right foot steps up onto it, the left swings over and finds the roof on the other side */
 {
   const p0 = SLBody.prototype.pose; SLBody.prototype.pose = function (dt, pos, s) {

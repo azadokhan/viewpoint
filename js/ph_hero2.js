@@ -1,6 +1,6 @@
 'use strict';
 /* ph_hero2.js: the suit up close. Woven cloth you can see the thread of, seams that pull the cloth in, panels with an edge to them, folds that
-   open and close at the elbow, knee and waist as he moves, worn armour, dust that builds up and rain that washes it off; a scarf of real cloth. */
+   open and close at the elbow, knee and waist as he moves, worn armour, dust that builds up and rain that washes it off. */
 {
   const P = SoPeople;
   /* one square of cloth per suit, thread by thread: slope of the surface in red and green, depth in blue, scuffs and scratches in alpha */
