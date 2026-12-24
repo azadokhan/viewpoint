@@ -14,7 +14,7 @@ const PPeople = {
     const w = s.build != null ? s.build : s.suit ? 0 : r() * r() * 1.35 - 0.28, fc = s.suit ? 0 : r() * 1.3 - 0.5; u.uBuild.value.set(w, fc, J.head[1] - 1.5, 0); hum.build = w;
   },
   PARS: `
-uniform vec4 uKit, uFab, uArmS, uArmL; uniform vec3 uFabC; varying float vBend; float ppH, ppF, ppSk, ppFz, ppSp, ppHr, ppN;
+uniform float uSuit; uniform vec4 uKit, uFab, uArmS, uArmL; uniform vec3 uFabC; varying float vBend; float ppH, ppF, ppSk, ppFz, ppSp, ppHr, ppN;
 float ppR(float n){ n = 1.0 - abs(n * 2.0 - 1.0); return n * n * (3.0 - 2.0 * n); }
 float ppL(float d, float w){ return (1.0 - smoothstep(w, w + max(0.0011, ppF * 1.1), abs(d))) * min(1.0, w * 3.2 / max(ppF, 1e-5)); }
 float ppB(float x, float a, float b){ float f = max(0.0012, ppF); return smoothstep(a - f, a + f, x) * (1.0 - smoothstep(b - f, b + f, x)); }

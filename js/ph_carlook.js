@@ -1,7 +1,7 @@
 'use strict';
 /* ph_carlook.js: what cars are made of. Lacquer over pigment with road dirt low down and behind the wheels, pressed creases and door gaps, dark glass
    that mirrors the street and lets you see the seats up close, lamps with a lens and a bulb that come on at dusk and brighten under braking, worn tyres and dusty rims. */
-const PHCar = (() => {
+const PHCarLook = (() => {
   const HEAD = `varying vec3 vL, vLn, vZv; varying vec2 vT; uniform vec4 uC0, uC1, uC2, uC3; uniform float uSt; uniform sampler2D tLb; float clD, clK, clA, clB;
 // what stands round a car in a street: road below, walls with windows either side, sky above them
 vec3 clStreet(vec3 sky, vec3 p, vec3 r, float k){ vec2 a = abs(r.xz) + 1e-3; float ax = step(a.x, a.y), t = 13.0 / max(a.x, a.y), h = p.y + r.y * t, u = mix(p.z + r.z * t, p.x + r.x * t, ax), sd = mix(step(0.0, r.x), 2.0 + step(0.0, r.z), ax), id = floor(u / 12.0) + sd * 37.0, H = 5.0 + 21.0 * soH(vec2(id, sd)), q = soH(vec2(id, 4.0));
@@ -81,12 +81,12 @@ vec3 clStreet(vec3 sky, vec3 p, vec3 r, float k){ vec2 a = abs(r.xz) + 1e-3; flo
 })();
 /* every car wears them */
 {
-  const K = CarKit; for (const k of ['paint', 'trim', 'glass', 'lamp', 'wheel']) { delete K.m[k]; K[k + 'M'] = function () { return this.mat(k, () => PHCar.make(k)); }; }
+  const K = CarKit; for (const k of ['paint', 'trim', 'glass', 'lamp', 'wheel']) { delete K.m[k]; K[k + 'M'] = function () { return this.mat(k, () => PHCarLook.make(k)); }; }
   const bc = buildCar; buildCar = function (type) {
     const r = bc.apply(this, arguments), T = CAR_TYPES[type], M = r.meshes; if (T.oca || T.tank) return r;
-    try { const s = r.cl = PHCar.set(type, r.tp, (Math.random() * 4) | 0); if (M.paint) M.paint.material = s.paint; if (M.glass) { M.glass.material = s.glass; M.glass.castShadow = false; } if (M.lamps) { M.lamps.material = s.off; M.lamps.castShadow = M.lamps.receiveShadow = false; M.lamps.userData.cl = s; } } catch (e) { console.error(e); } return r;
+    try { const s = r.cl = PHCarLook.set(type, r.tp, (Math.random() * 4) | 0); if (M.paint) M.paint.material = s.paint; if (M.glass) { M.glass.material = s.glass; M.glass.castShadow = false; } if (M.lamps) { M.lamps.material = s.off; M.lamps.castShadow = M.lamps.receiveShadow = false; M.lamps.userData.cl = s; } } catch (e) { console.error(e); } return r;
   };
   /* parked: dark. Driven: on from dusk. Slowing down or waiting at a light: brake lights */
   const tk = Car.prototype.tick; Car.prototype.tick = function (dt) { const r = tk.apply(this, arguments), L = this.meshes && this.meshes.lamps, s = L && L.userData.cl; if (s && !this.wreck) { const b = this.driver && (this._ax < -1.6 && this.vf > 0.3 || this.thr < -0.05 && this.vf > 0.3 || Math.abs(this.vf) < 0.35); this._bk = b ? 0.25 : Math.max(0, (this._bk || 0) - dt); const m = !this.driver ? s.off : this._bk > 0 ? s.brk : s.run; if (L.material !== m) L.material = m; } return r; };
-  VPPerf.cm = PHCar.make('far');
+  VPPerf.cm = PHCarLook.make('far');
 }
