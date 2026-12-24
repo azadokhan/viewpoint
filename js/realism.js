@@ -420,7 +420,7 @@ const Realism = {
     const sk = this.sky, W = this.W; if (!sk || !W.sun) return;
     const s = this.s;
     if (s.dayNight) this.hour = (this.hour + dt / 60) % 24; // a game hour every real minute
-    const hr = s.dayNight ? this.hour : 13;
+    const hr = s.dayNight ? (typeof skyHour === 'function' ? skyHour(this.hour) : this.hour) : 13;
     const ang = (hr - 6) / 12 * Math.PI, el = Math.sin(ang);
     const day = smooth(clamp((el + 0.1) / 0.36, 0, 1)), dusk = clamp(1 - Math.abs(el) / 0.32, 0, 1), night = 1 - day;
     const st = this.raining, C = sk.c, cam = R.camera.position;
@@ -504,7 +504,7 @@ const Realism = {
     rn.m.visible = k > 0.01;
     if (!rn.m.visible) { for (const sp of rn.spl) sp.s.visible = false; return; }
     const inside = this.covered(cam);
-    rn.m.material.opacity = (inside ? 0.08 : 0.34) * k;
+    rn.m.material.opacity = (inside ? 0.05 : 0.16) * k;
     const P = rn.m.geometry.attributes.position, a = P.array, d = rn.drops, n = Math.floor(rn.n * clamp(k * 1.2, 0, 1));
     const fall = 21 * dt, wx = 1.6, wz = 0.7, len = 0.55;
     for (let i = 0; i < rn.n; i++) {

@@ -8,7 +8,7 @@ const PH = {
   },
   load(k, f, s) { const id = k + s; if (this.img[id]) return f(this.img[id]); const w = this.w[id]; if (w) { w.push(f); return; } this.w[id] = [f]; const im = new Image(); im.onload = () => { let r = im; if (s < 1) { r = document.createElement('canvas'); r.width = im.width * s; r.height = im.height * s; const g = r.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, r.width, r.height); } this.img[id] = r; for (const q of this.w[id]) q(r); this.w[id] = []; }; im.src = PH_D[k]; },
   /* name: picture, metres across, how hard light catches the relief, how much the picture shows, how deep the joints go in metres, picture of the heights */
-  K: { road: ['roadA', 'roadN', 4.4, 0.9, 1, 0.014, 'roadH'], walk: ['walkA', 'walkN', 3.4, 0.7, 1, 0.026, 'walkH'], brick: ['brickA', 'brickN', 2.93, 1.0, 1, 0.024, 'brickH'], conc: ['concA', 'concN', 3.2, 0.9, 0.85, 0.009, 'concH'], grass: ['grassA', 'grassN', 2.6, 0.9, 1, 0], none: ['concA', 'concN', 3.2, 0, 0, 0] },
+  K: { road: ['roadA', 'roadN', 3.6, 0.8, 1, 0], roof: ['roofA', 'roofN', 3.0, 0.7, 0.9, 0], walk: ['walkA', 'walkN', 3.4, 0.7, 1, 0.026, 'walkH'], brick: ['brickA', 'brickN', 2.93, 1.0, 1, 0.024, 'brickH'], conc: ['concA', 'concN', 3.2, 0.9, 0.85, 0.009, 'concH'], grass: ['grassA', 'grassN', 2.6, 0.9, 1, 0], none: ['concA', 'concN', 3.2, 0, 0, 0] },
   /* how far off the depth is still worked out, in metres; 0 turns it off */
   far: { value: SL_TOUCH ? 12 : 25 },
   uni(k) { const q = this.K[k]; return { tPa: { value: this.tex(q[0], true) }, tPn: { value: this.tex(q[1], false) }, uPh: { value: new THREE.Vector4(q[2], q[3], q[4], q[5]) }, uPhF: this.far }; },
