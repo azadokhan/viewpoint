@@ -43,9 +43,7 @@ else if (pi == 0) {`)
         .replace('soRgh = pi == 4 || pi == 5 ? 0.62 : 0.93;', 'soRgh = pi == 4 || pi == 5 ? 0.6 : 0.9; phCl = pi == 4 || pi == 5 ? 0.3 : 1.0;')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 if (phCl < -0.5) normal = normalize(vNormal);
-{ float D = distance(vSoW, cameraPosition), nr = 1.0 - smoothstep(2.0, 9.0, D); if (nr > 0.01 && (phCl > 0.0 || phSk > 0.5)) { // folds you can see in cloth, pores in skin
-  vec3 q = vBp; float a = phCl > 0.0 ? 1.0 : 0.0; vec2 s1 = vec2(q.x * 26.0 + q.y * 9.0 + q.z * 13.0, q.y * 7.0 - q.x * 5.0 + q.z * 6.0); float e = 0.05; float f0 = soN(s1) + 0.5 * soN(s1 * 2.3 + 7.0), fx = soN(s1 + vec2(e, 0.0)) + 0.5 * soN((s1 + vec2(e, 0.0)) * 2.3 + 7.0), fy = soN(s1 + vec2(0.0, e)) + 0.5 * soN((s1 + vec2(0.0, e)) * 2.3 + 7.0); vec3 g = vec3((f0 - fx) / e, (f0 - fy) / e, 0.0) * 0.085 * a;
-  vec2 s2 = phSk > 0.5 ? q.xy * 1500.0 + q.z * 900.0 : vec2(q.x + q.z, q.y) * 1100.0; float mn = 1.0 - smoothstep(0.6, 2.2, D); g.xy += (vec2(soN(s2), soN(s2 + 19.0)) - 0.5) * mn * (phSk > 0.5 ? 0.16 : 0.42 * phCl); normal = normalize(normal + (g.x * normalize(dFdx(vViewPosition) + 1e-6) * -0.0 + vec3(g.x, g.y, 0.0)) * nr); } }`)
+`)
         .replace('uRimC * fr *', 'uRimC * fr * 0.55 *');
     }; m.customProgramCacheKey = () => 'phBody'; return m;
   };
