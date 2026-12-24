@@ -1,1 +1,70 @@
 'use strict';
+/* ph_music.js: the recorded music. Eight pieces, one for each kind of moment: walking by day, walking by night, swinging, hiding, a fight, a chapter opening, a sad minute, the end.
+   VPScore.mood still decides what is going on; this file plays the piece that belongs to it and lets one melt into the next. Each piece is streamed by an audio element, so a long song costs
+   no memory, and loops on a bar line: the end and the start overlap for a moment, so there is no gap to hear. CREDITS_MUSIC.md says who wrote what. */
+const PHMusic = {
+  /* L: where the loop closes, x: how long end and start overlap, g: level, by: who to thank */
+  T: {
+    day: { L: 84.726, x: 3, g: 0.62, t: 'Clear Air', by: 'Kevin MacLeod' },
+    night: { L: 79.468, x: 2.4, g: 0.66, t: 'Eclipse', by: 'Scott Buckley' },
+    swing: { L: 71.744, x: 2, g: 0.8, t: 'Discovery', by: 'Scott Buckley' },
+    fight: { L: 45.735, x: 1.6, g: 0.85, t: 'Movement Proposition', by: 'Kevin MacLeod' },
+    hide: { L: 67.491, x: 3, g: 0.7, t: 'Intervention', by: 'Scott Buckley' },
+    open: { L: 38.419, x: 3, g: 0.8, t: 'Sanctuary', by: 'Scott Buckley' },
+    sad: { L: 84, x: 4, g: 0.8, t: 'Moonlight', by: 'Scott Buckley' },
+    end: { L: 48.034, x: 3, g: 0.8, t: 'Felicity', by: 'Scott Buckley' }
+  },
+  /* fade in, fade out, in seconds: a fight cuts in, a walk drifts in */
+  IN: { fight: 0.35, swing: 1.6, open: 0.8, sad: 1.6 }, OUT: { fight: 2.2, swing: 2.4 },
+  P: [], url: {}, at: {}, cur: null, want: null, hold: 0, cueT: 0, cueN: null, ready: false,
+  blob(n) {
+    if (this.url[n]) return this.url[n]; const s = typeof PHMUSIC_DATA !== 'undefined' && PHMUSIC_DATA[n]; if (!s) return null;
+    const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); PHMUSIC_DATA[n] = null; return this.url[n] = URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' }));
+  },
+  /* phones only let a player start after a touch, so the four players are opened by the first one, with a moment of silence */
+  quiet() { const n = 800, a = new Uint8Array(44 + n).fill(128), d = new DataView(a.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) a[o + i] = s.charCodeAt(i); }; w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); return URL.createObjectURL(new Blob([a], { type: 'audio/wav' })); },
+  open() {
+    const A = Sfx.ctx; if (!A) return; if (!this.P.length) { this.q = this.quiet(); for (let i = 0; i < 4; i++) { const el = new Audio(); el.preload = 'auto'; el.playsInline = true; this.P.push({ el, n: null, v: 0, to: 0, r: 1, ok: false }); } }
+    for (const p of this.P) { if (!p.g) try { const s = A.createMediaElementSource(p.el); p.g = A.createGain(); p.g.gain.value = 0; s.connect(p.g); p.g.connect(Sfx.master || A.destination); } catch (e) { p.g = null; } if (!p.ok && !p.n) { p.el.src = this.q; const k = p.el.play(); k && k.then(() => { p.ok = true; if (!p.n) p.el.pause(); }).catch(() => { }); } }
+    this.ready = true;
+  },
+  /* put a piece on a free player; it picks up where it was left, unless it was long ago */
+  start(n, from, fade) {
+    const u = this.blob(n); if (!u) return null; let p = this.P.find(p => !p.n) || this.P.slice().sort((a, b) => a.v - b.v)[0]; if (!p) return null; p.n = n; p.v = 0; p.to = 1; p.r = 1 / Math.max(0.05, fade); p.end = false; if (p.g) p.g.gain.value = 0;
+    p.el.src = u; const go = () => { if (p.n === n && from > 0.1) try { p.el.currentTime = from; } catch (e) { } }; if (from > 0.1) p.el.addEventListener('loadedmetadata', go, { once: true }); const k = p.el.play(); k && k.then(() => { p.ok = true; }).catch(() => { if (p.n === n) { p.n = null; if (this.cur === p) this.cur = null; this.hold = 1.2; } }); return p;
+  },
+  stop(p, fade) { if (!p) return; p.to = 0; p.r = 1 / Math.max(0.05, fade); this.at[p.n] = { t: p.el.currentTime, w: performance.now() }; },
+  play(n) {
+    if (this.cur && this.cur.n === n && this.cur.to) return; const o = this.cur, back = this.P.find(p => p.n === n && !p.end); if (o) this.stop(o, this.OUT[o.n] || 3.2); if (!n) { this.cur = null; return; }
+    if (back) { back.to = 1; back.r = 1 / (this.IN[n] || 2.4); this.cur = back; return; } const T = this.T[n], a = this.at[n], from = a && n !== 'fight' && n !== 'open' && n !== 'end' && n !== 'sad' && performance.now() - a.w < 240000 && a.t < T.L - 6 ? a.t : 0; this.cur = this.start(n, from, this.IN[n] || 2.4);
+  },
+  /* the story asks for a piece by name: PHMusic.cue('sad', 40) */
+  cue(n, sec = 30) { this.cueN = this.T[n] ? n : null; this.cueT = this.cueN ? sec : 0; },
+  /* which piece belongs to this moment */
+  pick(m) {
+    if (this.cueT > 0) return m === 'fight' ? 'fight' : this.cueN; const c = SoStory.mode === 'story' && SoStory.cur; if (c && c.mus && this.T[c.mus]) return c.mus; if (m === 'rest') return null; if (m === 'fight') return 'fight'; if (m === 'fly') return 'swing'; if (m === 'hide' || m === 'dark') return 'hide';
+    if (m === 'talk') return this.cur && this.cur.n !== 'fight' && this.cur.n !== 'swing' ? this.cur.n : null; const h = Realism.hour; return h >= 19 || h < 6 ? 'night' : 'day';
+  },
+  tick(dt) {
+    const A = Sfx.ctx; if (!A || A.state !== 'running' || !this.ready) return; const S = VPScore, sp = Snap.sp || 0, up = Game.mode === OpenWorld && !Player.onGround && !Sea.swimming && sp > 9; S.air = up ? Math.min(6, S.air + dt) : Math.max(0, S.air - dt * 0.4);
+    // walking about: it plays for a while, then leaves you alone with the city
+    S.play -= dt; if (S.play < -70) S.play = rand(150, 220); if (this.cueT > 0) this.cueT -= dt;
+    if ((this.mT = (this.mT || 0) - dt) <= 0) { this.mT = 0.2; const m = S.mood(); S.want = m; let n = this.pick(m); if (m === 'fly' || m === 'fight') S.play = Math.max(S.play, 20); if ((n === 'day' || n === 'night') && S.play < 0) n = null; if (n !== this.want) { this.want = n; this.hold = n === 'fight' || this.cueT > 0 ? 0 : this.cur && this.cur.n === 'fight' ? 3 : this.cur && this.cur.n === 'swing' ? 2.2 : 0.9; } }
+    if (this.hold > 0) this.hold -= dt; else if ((this.cur ? this.cur.n : null) !== this.want) this.play(this.want);
+    const menu = UI.menuOpen || (SLMenu.el && !SLMenu.el.hidden), dk = SoStory.lines ? 0.42 : VPCine.on ? 0.8 : menu ? 0.5 : 1; this.dk = (this.dk == null ? 1 : this.dk) + (dk - (this.dk == null ? 1 : this.dk)) * (1 - Math.exp(-dt / (dk < (this.dk || 1) ? 0.18 : 0.7))); this.mix(dt, clamp(Music.vol, 0, 1) * this.dk, A);
+  },
+  mix(dt, vol, A) {
+    const c = this.cur; if (c && c.n && c.to && !c.end) { const T = this.T[c.n]; if (c.el.currentTime >= T.L - 0.05) { c.end = true; this.stop(c, T.x); delete this.at[c.n]; this.cur = this.start(c.n, 0, Math.min(0.5, T.x * 0.3)); } else if (c.el.paused && c.ok && c.v > 0.2) { const k = c.el.play(); k && k.catch(() => { }); } }
+    for (const p of this.P) { if (!p.n) continue; p.v = clamp(p.v + (p.to ? 1 : -1) * p.r * dt, 0, 1); const T = this.T[p.n], g = Math.sin(p.v * Math.PI / 2) * T.g * vol; if (p.g) p.g.gain.setTargetAtTime(g, A.currentTime, 0.04); else try { p.el.volume = clamp(g * (Sfx.vol || 0), 0, 1); } catch (e) { } if (!p.to && p.v <= 0) { p.el.pause(); p.n = null; } }
+  },
+  hush() { for (const p of this.P) if (p.n) { p.el.pause(); } }
+};
+{
+  VPScore.tick = dt => PHMusic.tick(dt); VPScore.sting = () => { };
+  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => { if (!PHMusic.P.length || PHMusic.P.some(p => !p.ok)) setTimeout(() => PHMusic.open(), 0); }, true);
+  // a new chapter opens with its own piece; the last one closes with the hopeful one
+  const ch = SoStory.chapter; SoStory.chapter = function (i, st = 0, boot) { const r = ch.apply(this, arguments); if (!st && !boot) PHMusic.cue('open', 34); return r; };
+  const fi = SoStory.finish; SoStory.finish = function () { const last = this.i + 1 >= this.chapters().length, r = fi.apply(this, arguments); PHMusic.cue('end', last ? 90 : 16); return r; };
+  // switched to another app: the music stops with the game
+  document.addEventListener('visibilitychange', () => { if (document.hidden) PHMusic.hush(); });
+}
