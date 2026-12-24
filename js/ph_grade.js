@@ -59,3 +59,44 @@ const PHDust = {
   /* moves are felt, not announced: style still counts toward contracts, the words and the multiplier are gone */
   SLHud.trick = function () { };
 }
+/* ---------- the eye: a second or two to open up in the shade, quicker to close in the sun ---------- */
+const PHEye = {
+  k: 1, w: 1, t: 0, i: 0, L: [1, 1, 1], o: V3(), d: V3(),
+  tick(dt) {
+    const W = World.cur, day = SoSky.day == null ? 1 : SoSky.day, st = SoSky.storm || 0; if (!W || !W.sora || !W.grid) return; const c = R.camera;
+    if ((this.t -= dt) <= 0) { this.t = 0.16; if (Inside.cur) this.L[0] = this.L[1] = this.L[2] = 1; else if (day > 0.05) { // is the sun on you, a little ahead of you, further up the street? one look at a time
+        const f = c.getWorldDirection(this.d), i = this.i = (this.i + 1) % 3, D = [0, 9, 24][i], fl = Math.hypot(f.x, f.z) || 1; this.o.set(Player.pos.x + f.x / fl * D, Player.pos.y + 1.6, Player.pos.z + f.z / fl * D); this.L[i] = vpRay(this.o, SOU.uSunD.value, 130) ? 0 : 1; }
+      const f = c.getWorldDirection(this.d), lit = (this.L[0] + this.L[1] + this.L[2]) / 3, into = Math.max(0, f.dot(SOU.uSunD.value)); this.w = Inside.cur ? 1 : lerp(1, lerp(1.24, 0.95, lit) * (1 - 0.16 * into * into * into * lit) * (1 - 0.10 * clamp(f.y, 0, 1)), day * (1 - st * 0.7)); }
+    this.k = damp(this.k, this.w, this.w > this.k ? 0.8 : 1.7, dt); SLFx.eye = this.k; PHDust.sun = damp(PHDust.sun, Math.max(0.12, this.L[0]) * day, 4, dt);
+    // the line is cord: it has the day's light on it, no light of its own
+    const S = Snap; if (S.rope && S.rope.m && S.rope.m.material.color) { const q = lerp(0.10, lerp(0.42, 0.86, PHDust.sun), day); S.rope.m.material.color.setRGB(q, q * 0.965, q * 0.90); }
+  }
+};
+{ const up = OpenWorld.update; OpenWorld.update = function (dt) { const r = up.apply(this, arguments); if (Game.mode === this && this.active) { try { PHEye.tick(Math.min(dt, 0.05)); } catch (e) { if (!PHEye._e) { PHEye._e = 1; console.error(e); } } } return r; }; }
+/* ---------- markers in the world are painted things and faint haze, not neon ---------- */
+{
+  const m0 = SoStory.mark; SoStory.mark = function () { const o = m0.apply(this, arguments), [c, r] = o.o.children; if (c && c.material.fragmentShader) c.material.fragmentShader = 'varying vec2 v; uniform float t, f; void main(){ gl_FragColor = vec4(vec3(0.80, 0.78, 0.72), pow(1.0 - v.y, 3.0) * 0.13 * f); }'; if (r && r.material.color) r.material.color.setRGB(0.62, 0.61, 0.57); return o; };
+  const plain = o => o.traverse(q => { const m = q.material; if (m && m.emissive) { m.emissive.set('#15171a'); m.color.set('#d9d4c8'); m.metalness = 0.1; m.roughness = 0.62; } });
+  const r0 = SoStory.ring; SoStory.ring = function () { const o = r0.apply(this, arguments); plain(o.o); return o; };
+  const l0 = SLJobs.light; SLJobs.light = function () { const g = l0.apply(this, arguments), M = PHDust.hoop || (PHDust.hoop = new THREE.MeshStandardMaterial({ color: '#d9d4c8', roughness: 0.62 })); g.traverse(q => { if (q.isMesh) q.material = M; }); return g; };
+  const b0 = SLJobs.setup; SLJobs.setup = function () { const r = b0.apply(this, arguments); for (const b of this.beacons) { const c = b.B.children[0]; if (c && c.material.blending === THREE.AdditiveBlending) { c.material.blending = THREE.NormalBlending; c.material.color.set('#d9d4c8'); c.material.opacity = 0.25; } plain(b.B); } return r; };
+  const v0 = VPSense.mat; VPSense.mat = function (c, o) { const k = 1.1 / Math.max(c.r, c.g, c.b, 1.1); return v0.call(this, c.clone().multiplyScalar(k), o * 0.62); };
+}
+/* ---------- the interface: thin lines, plain words, nothing that shouts ---------- */
+{
+  const calm = s => typeof s === 'string' && s.length > 3 && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s;
+  const b0 = UI.banner; UI.banner = function (t, s) { return b0.call(this, calm(t), s); };
+  $('#slStyle').textContent += `
+:root{--pop:#d9d3c5;--aqua:#d9d3c5;--gold:#d9d3c5;--edge-hi:#d9d3c5}
+#sl .tr,#owHud .big{display:none!important}
+#banner{letter-spacing:.02em!important;font-weight:400!important;text-shadow:0 1px 12px #0008!important}#banner>*:first-child{font-size:min(30px,6.2vh)!important;font-weight:400!important}
+#toasts>*{background:#0e1114b0!important;border:0!important;border-radius:6px!important;font:500 13px/1.4 var(--ui)!important;padding:7px 12px!important;letter-spacing:0!important}
+#sl .hp .bar{height:2px;background:#ffffff38}#sl .hp .fo{height:2px;margin-top:5px;background:#ffffff1f}#sl .hp .bar u{background:#b9786c}#sl .hp.calm{opacity:0}
+#sl .spd b{font-weight:300;font-size:22px}#sl .spd.on{opacity:.62}#sl .job{background:#0e11148c;border:0;border-radius:6px;padding:9px 13px}#sl .job em{font-size:18px}#sl .tip{background:#0e1114a6;border-radius:6px;font-weight:500}
+#sl .x .f{stroke-width:1}#sl .x circle:first-of-type{opacity:0}#sl .x circle:last-of-type{r:1.4;opacity:.85}
+#sobj b{font-weight:500;font-size:16px}#sobj span{color:#d5cfc1}
+#slk button{border-color:#ffffff30;background:#0e11145c}#slk button svg{stroke-width:1.4}#slk .line{border-color:#ffffff5c;background:#0e111470}#slk .st{border-color:#ffffff2e;background:#0e10131c}#slk .st i{background:#ffffff8c}#slk .use{background:#0e1114a6}
+#slk .dodge.al{background:#8e4337cc!important;box-shadow:0 0 0 1.5px #ffffffb0!important;animation:none!important}#slk .hit.fu{box-shadow:0 0 0 1.5px #ffffffb8!important;animation:none!important}
+#vpmk .ct{left:-13px;top:-13px;width:26px;height:26px;background:#0e1114a6;color:#f0c3b8;font:600 13px/26px var(--ui);box-shadow:0 0 0 1.5px #d98a7c;animation:none}#vpmk .ct svg{width:16px;height:16px;margin:5px;stroke:#f0c3b8;stroke-width:1.8}#vpmk .b{stroke-width:1.1}#vpmk .hot .b{stroke:#d9a296;stroke-width:1.6}
+#phz::before{border-width:1.2px;box-shadow:0 0 0 .5px #0005}#phz::after{left:-2px;top:-2px;width:4px;height:4px;box-shadow:none}`;
+}
