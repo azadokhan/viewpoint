@@ -134,3 +134,12 @@ if (SL_TOUCH) {
   const tk = SLTouch.tick; SLTouch.tick = function () { tk.apply(this, arguments); if (!this.el || this.el.hidden || !this.dodge) return; if (this.heavy && !this.heavy._x) { this.heavy.remove(); this.heavy = { _x: 1, remove() { }, set hidden(v) { } }; } const al = !!VPMarks.al; if (this.alr !== al) { this.alr = al; this.dodge.classList.toggle('al', al); } const f = VPFight.focus >= 1; if (this.fr !== f) { this.fr = f; this.hit.classList.toggle('fu', f); } };
   $('#slStyle').textContent += `#slk .line{right:18px!important;bottom:18px!important;width:112px!important;height:112px!important}#slk .hit{right:142px!important;bottom:20px!important;width:80px!important;height:80px!important}#slk .jump{right:32px!important;bottom:142px!important;width:78px!important;height:78px!important}#slk .dodge{right:128px!important;bottom:116px!important;width:72px!important;height:72px!important}#slk .low{right:244px!important;bottom:20px!important;width:50px!important;height:50px!important}#slk .sense{right:244px!important;bottom:82px!important;width:50px!important;height:50px!important}#slk .core{right:122px!important;bottom:200px!important;width:50px!important;height:50px!important}#slk .dodge.al{background:#d8402fdd!important;box-shadow:0 0 0 3px #fff;animation:ctp .25s infinite alternate}#slk .hit.fu{box-shadow:0 0 0 3px #ffd98a,0 0 18px #ffd98a88}`;
 }
+
+/* ---------- poses that belong to the air end when the air does ---------- */
+{
+  const af = Snap.after; Snap.after = function (dt) {
+    const P = Player, M = VPM; if (M.kin) { if (M.kin.type !== 'zip') this.dashT = 0; else this.dashT = Math.max(0.05, M.kin.d - M.kin.t); this.strike = 0; } else if (P.onGround || M.mode || this.swim()) { this.dashT = 0; this.strike = 0; this.glide = false; if (M.flipT > 0) M.flipT = 0; M.dive = false; } else { this.dashT = Math.min(this.dashT, 0.3); if (this.st === 2) this.strike = 0; }
+    if (P.onGround && VPFight.act && VPFight.act.home && !VPFight.act.done && VPFight.act.t > 1.4) { VPFight.act = VPFight.clip = VPFight.face = null; VPFight.lock = 0; }
+    return af.apply(this, arguments);
+  };
+}
