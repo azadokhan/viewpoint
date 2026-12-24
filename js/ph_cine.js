@@ -93,7 +93,7 @@ const PHCam = {
 /* ---------- every chapter opens on the city, then finds you in it ---------- */
 {
   const S = SoStory, c0 = S.chapter; S.chapter = function (i, st, b) {
-    const r = c0.apply(this, arguments), C = this.chapters()[i]; if (!C || (st | 0) > 0 || i === 0 || (C.steps[0] && C.steps[0].k === 'card') || this.i !== i) return r;
+    const r = c0.apply(this, arguments), C = this.chapters()[i]; if (!C || (st | 0) > 0 || i === 0 || (C.steps[0] && ['card', 'scene', 'fall', 'hunted', 'event'].includes(C.steps[0].k)) || this.i !== i) return r;
     OpenWorld.later(0.35, () => {
       if (this.i !== i || this.s !== 0 || this.lines || VPCine.on || this.cdT != null || !Player.pos) return; const q = Player.pos.clone(), e = V3(q.x, q.y + 1.5, q.z), y = Player.yaw, P = V3(); let bk = null; for (const o of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const a = y + o; P.set(q.x + Math.sin(a) * 4.6, q.y + 1.0, q.z + Math.cos(a) * 4.6); if (PHCam.see(e, P)) { bk = a; break; } } if (bk == null) return;
       const a0 = Math.random() * TAU, R = 210, hi = (x, z, h) => Math.max(h, FlyEnv.surf(x, z, 500).y + 14); let top = 0; for (let k = 0; k <= 6; k++) { const a = a0 + k / 6 * 0.35; top = Math.max(top, hi(q.x + Math.sin(a) * R, q.z + Math.cos(a) * R, 74)); }

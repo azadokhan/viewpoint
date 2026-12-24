@@ -63,7 +63,7 @@ SLBody.prototype.climbHands = function (dt, pos, s) {
   function inpHero() { return Snap.body && Snap.body.h === h ? s : null; }
 };
 /* the old paper strip of a scarf is gone: it never looked like cloth */
-SLBody.prototype.tail = function () { if (this.rib && this.rib.m) this.rib.m.visible = false; };
+SLBody.prototype.tail = function () { if (this.rib && this.rib.m) { this.rib.m.visible = false; this.rib.m.geometry.setDrawRange(0, 0); } };
 /* over a roof lip: the right foot steps up onto it, the left swings over and finds the roof on the other side */
 {
   const p0 = SLBody.prototype.pose; SLBody.prototype.pose = function (dt, pos, s) {
