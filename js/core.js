@@ -54,6 +54,7 @@ const R = {
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.autoClear = false;
+    r.debug.checkShaderErrors = /[?&]debug/.test(location.search); // asking after every single one makes the graphics chip finish them one at a time
     this.renderer = r;
     $('#stage').appendChild(r.domElement);
     r.domElement.tabIndex = 0;

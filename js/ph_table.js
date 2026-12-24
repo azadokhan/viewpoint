@@ -13,7 +13,7 @@ Object.assign(SoCast, {
 const PHUp = {
   get d() { return SLP.d.up || (SLP.d.up = { xp: 0, lv: 1, own: [], owe: 0 }); }, has(k) { return this.d.own.includes(k); }, need(l = this.d.lv) { return 90 + l * 55; },
   L: {
-    lined: ['mags', 'Quilted lining', 'You can take a quarter more.'], hook: ['pip', 'Barbed hook', 'Hits on big machines land a third harder.'], spool: ['pip', 'Long spool', 'Your line reaches 14 metres further.'], reel: ['otis', 'Bus winch', 'Pulls you in much faster.'],
+    lined: ['mags', 'Quilted lining', 'You can take a quarter more.'], hook: ['pip', 'Barbed hook', 'Hits on big machines land a third harder.'], spool: ['pip', 'Spare reel', 'Your line reaches 14 metres further.'], reel: ['otis', 'Bus winch', 'Pulls you in much faster.'],
     soup: ['bo', 'Soup flask', 'You get your breath back sooner, and twice as fast.'], wraps: ['june', 'Night shift wraps', 'Your hits are a fifth harder.'], plate: ['otis', 'Bumper plate', 'Things that fall on you hurt a third less.'], watch: ['june', 'Steady hands', 'The perfect moment to dodge lasts longer.'],
     second: ['vesper', 'Second wind', 'One more line thrown ahead of you in the air.'], tea: ['bo', 'Tea before work', 'Every fight starts with focus in the bank.'], soles: ['vesper', 'Quiet soles', 'People notice you later.'], heart: ['mags', 'A good breakfast', 'You can take a quarter more. Again.']
   },
@@ -39,6 +39,10 @@ const PHUp = {
   const up = OpenWorld.update; OpenWorld.update = function (dt) { const r = up.apply(this, arguments); if (Game.mode === this && this.active && this.W && this.W.sora) { try { PHUp.tick(dt); PHSide.tick(Math.min(dt, 0.05)); } catch (e) { if (!PHUp._w) { PHUp._w = 1; console.error(e); } } } return r; };
   const rs = Player.reset; Player.reset = function () { const r = rs.apply(this, arguments); if (Game.mode === OpenWorld) PHUp.fit(); return r; };
   const g0 = SLMenu.pGear; if (g0) SLMenu.pGear = function (pg, D) { const d = PHUp.d, r = h('div', { class: 'phg' }, h('h2', {}, `Trust level ${d.lv}`), h('p', { class: 'ld' }, 'Help people, finish quests, bring down the big ones. Every level makes you a little tougher and stronger.'), h('u', {}, h('i', { style: `width:${Math.round(100 * d.xp / PHUp.need())}%` }))); pg.append(r); const o = d.own.map(k => PHUp.L[k]).filter(Boolean); if (o.length) { const q = h('div', { class: 'sls' }, h('h3', {}, 'Made by the Table', h('small', {}, 'always with you'))); for (const [w, n, t] of o) q.append(h('div', { class: 'spt on' }, h('b', {}, n), t, h('u', {}, SoCast[w].name))); pg.append(q); } return g0.apply(this, arguments); };
+}
+{
+  /* the story page while a side quest is on */
+  const p0 = SLMenu.pStory; if (p0) SLMenu.pStory = function (pg, D, S) { const q = PHSide.cur; if (!q) return p0.apply(this, arguments); pg.append(h('h2', {}, q.n), h('p', { class: 'ld' }, q.b), S.cur && S.cur.obj ? h('p', { class: 'ld' }, S.cur.obj + '.') : '', h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { this.close(); PHSide.quit(); } }, 'Leave this side quest')); };
 }
 /* ---------- the place they meet: a long table on a roof, eight chairs, one of them always empty ---------- */
 const PHTable = {
@@ -84,7 +88,7 @@ const PHSide = {
   PHMis.K.giant = {
     begin(c) { let p = c.pt(), yw = 0; const sh = PHG.L.find(g => g.show); if (sh) { if (sh.kind === c.type && sh.o.base == null) { p = V3(sh.pos.x, 0, sh.pos.z); yw = sh.yaw; } PHG.remove(sh); } const key = S.i + '|' + S.s + (PHSide.cur ? PHSide.cur.id : ''); if (c.type === 'ox') p.copy(S.near(p)); const G = this.G && this.G.key === key ? this.G : (this.G = { key, br: [] }), g = c.g = PHG.spawn(c.type, p, { name: c.name, lv: c.lv || 1, dmg: c.dmg, hint: c.hint, yaw: yw, onDead: () => { this.G = null; if (S.cur === c) PHMis.done(c, 'down'); } }); c.G = G; if (g.weak) g.weak.forEach((w, i) => { if (G.br.includes(i) && w !== g.core && G.br.length < g.weak.length - 1) { w.hp = 0; w.on = false; w.m.material.color.set('#1a1512'); } }); if (c.fn2) c.fn2(c, g); },
     goal(c) { const g = c.g; if (!g || g.over) return null; const w = PHG.sel; if (w && w.g === g) return null; return V3(g.pos.x, g.pos.y + (g.mid || 1), g.pos.z); }, say(c) { return ''; },
-    tick(c) { const g = c.g; if (!g || g.over) return; if (g.weak) g.weak.forEach((w, i) => { if (!w.on && w !== g.core && !c.G.br.includes(i)) { c.G.br.push(i); PHChat.fire(c, 'hit' + c.G.br.length); } }); if (g.core && g.core.on && !c.op) { c.op = 1; PHChat.fire(c, 'open'); } },
+    tick(c) { const g = c.g; if (!g || g.over) return; if (g.weak) g.weak.forEach((w, i) => { if (w.hp <= 0 && w !== g.core && !c.G.br.includes(i)) { c.G.br.push(i); PHChat.fire(c, 'hit' + c.G.br.length); } }); if (g.core && g.core.on && !c.op) { c.op = 1; PHChat.fire(c, 'open'); } },
     end(c) { const g = c.g; if (g && !g.over) PHG.remove(g); }
   };
   PHMis.K.upgrade = { begin(c) { c.wt = 0; }, goal() { return null; }, tick(c, dt) { c.wt += dt; if (!c.on && (Player.onGround || c.wt > 3) && c.wt > 0.6) { c.on = 1; PHUp.offer(() => PHMis.done(c)); if (!PHUp.box && !c.over) PHMis.done(c); } }, end() { PHUp.close(); } };
