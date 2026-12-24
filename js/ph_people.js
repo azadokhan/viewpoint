@@ -49,8 +49,8 @@ if (phCl < -0.5) normal = normalize(vNormal);
         .replace('uRimC * fr *', 'uRimC * fr * 0.55 *');
     }; m.customProgramCacheKey = () => 'phBody'; return m;
   };
+  P.withFace = s => { if (!s.face || s.face.fid == null) { const F = s.face || {}, k = (new THREE.Color(s.pal[1]).getHex() * 0.61803 + new THREE.Color(s.pal[6]).getHex() * 0.3247) % 1, hc = new THREE.Color(s.pal[6]), grey = Math.abs(hc.r - hc.b) < 0.05 && hc.g > 0.2; s = Object.assign({}, s, { face: Object.assign({}, F, { fid: F.id != null ? F.id : P.faceOf(s.g, s.pal[0], k, grey) }) }); } return s; };
   P.dress = function (hum, s) {
-    if (!s.face || s.face.fid == null) { const F = s.face || {}, k = (new THREE.Color(s.pal[1]).getHex() * 0.61803 + new THREE.Color(s.pal[6]).getHex() * 0.3247) % 1, hc = new THREE.Color(s.pal[6]), grey = Math.abs(hc.r - hc.b) < 0.05 && hc.g > 0.2; s = Object.assign({}, s, { face: Object.assign({}, F, { fid: F.id != null ? F.id : P.faceOf(s.g, s.pal[0], k, grey) }) }); }
-P._fid = s.face.fid; try { const r = d0.call(this, hum, s); if (s.suit) { const c = hum.sk.material.userData.u.uPal.value[5]; c.setRGB(c.r * 0.62, c.g * 0.34, c.b * 0.40); } return r; } finally { P._fid = null; }
+    s = P.withFace(s); P._fid = s.face.fid; try { const r = d0.call(this, hum, s); if (s.suit) { const c = hum.sk.material.userData.u.uPal.value[5]; c.setRGB(c.r * 0.62, c.g * 0.34, c.b * 0.40); } return r; } finally { P._fid = null; }
   };
 }
