@@ -6,10 +6,10 @@
    - where street lamps and shop fronts pour light at night, and their long streaks on wet asphalt. */
 const PHLight = {
   X0: -950, Z0: -760, SX: 1920, SZ: 1700, TOP: 280, walls: [], done: false, cpu: null, op: 1, sun: new THREE.Vector3(1e9, 0, 0), S: 640,
-  U: { tCity: { value: null }, tSkyV: { value: null }, tSunV: { value: null }, tGlow: { value: null }, tSkyL: { value: null }, tCld: { value: null }, uCityR: { value: new THREE.Vector4(-950, -760, 1 / 1920, 1 / 1700) }, uSunR: { value: new THREE.Vector4(0, 0, 1, 1) }, uGI: { value: 0 }, uSunC: { value: new THREE.Color(1, 1, 1) }, uSunT: { value: PHSky.sun.dir }, uClo: { value: new THREE.Vector4() }, uClL: { value: new THREE.Color(1, 1, 1) }, uClS: { value: new THREE.Color(0.5, 0.55, 0.6) }, uClA: { value: 0 }, uLid: { value: 0 }, uHzC: { value: new THREE.Color(0.6, 0.7, 0.8) }, uWetG: { value: 0 }, uRainG: { value: 0 }, uOc: { value: [...Array(14)].map(() => new THREE.Vector4(0, -999, 0, 0.01)) } },
+  U: { tCity: { value: null }, tSkyV: { value: null }, tSunV: { value: null }, tGlow: { value: null }, tSkyL: { value: null }, tCld: { value: null }, uCityR: { value: new THREE.Vector4(-950, -760, 1 / 1920, 1 / 1700) }, uSunR: { value: new THREE.Vector4(0, 0, 1, 1) }, uGI: { value: 0 }, uTr: { value: 1 }, uSunC: { value: new THREE.Color(1, 1, 1) }, uSunT: { value: PHSky.sun.dir }, uClo: { value: new THREE.Vector4() }, uClL: { value: new THREE.Color(1, 1, 1) }, uClS: { value: new THREE.Color(0.5, 0.55, 0.6) }, uClA: { value: 0 }, uLid: { value: 0 }, uHzC: { value: new THREE.Color(0.6, 0.7, 0.8) }, uWetG: { value: 0 }, uRainG: { value: 0 }, uOc: { value: [...Array(14)].map(() => new THREE.Vector4(0, -999, 0, 0.01)) } },
   /* what the shaders share */
   gl: `
-uniform sampler2D tCity, tSkyV, tSunV, tGlow, tSkyL, tCld; uniform vec4 uCityR, uSunR, uClo; uniform float uGI, uClA, uLid, uWetG, uRainG; uniform vec3 uSunC, uSunT, uClL, uClS, uHzC; uniform vec4 uOc[14];
+uniform sampler2D tCity, tSkyV, tSunV, tGlow, tSkyL, tCld; uniform vec4 uCityR, uSunR, uClo; uniform float uGI, uTr, uClA, uLid, uWetG, uRainG; uniform vec3 uSunC, uSunT, uClL, uClS, uHzC; uniform vec4 uOc[14];
 float soLay(vec4 v, float y){ return y < 14.0 ? mix(v.x, v.y, clamp((y - 1.5) / 12.5, 0.0, 1.0)) : y < 40.0 ? mix(v.y, v.z, (y - 14.0) / 26.0) : mix(v.z, mix(v.w, 1.0, smoothstep(90.0, 190.0, y)), clamp((y - 40.0) / 50.0, 0.0, 1.0)); }
 // the sky in one direction, clouds and all
 vec3 soSkyC(vec3 d){ float y = max(d.y, 0.0); vec2 hd = d.xz / max(length(d.xz), 1e-4), sd = uSunT.xz / max(length(uSunT.xz), 1e-4); vec3 c = texture2D(tSkyL, vec2((0.5 + 39.0 * acos(clamp(dot(hd, sd), -1.0, 1.0)) / 3.14159) / 40.0, (0.5 + 23.0 * sqrt(asin(min(y, 1.0)) / 1.5708)) / 24.0)).rgb;
@@ -17,7 +17,8 @@ vec3 soSkyC(vec3 d){ float y = max(d.y, 0.0); vec2 hd = d.xz / max(length(d.xz),
   return mix(c, uHzC * (0.8 + 0.5 * y), uLid); }
 vec4 soCt(vec2 p){ return texture2D(tCity, (p - uCityR.xy) * uCityR.zw); } float soHt(float a){ return a * a * 280.0; }
 // what stands where a mirrored line of sight ends: its wall, its windows, the sun on it, lamps behind it at night. a = 1 when there is something
-vec4 soHit(vec3 p, vec3 r, vec3 am){ if (uGI < 0.5) return vec4(0.0); float t = 2.5, pt = 0.0; vec4 c = vec4(0.0); vec3 q = p; bool hit = false;
+vec4 soHit(vec3 p, vec3 r, vec3 am){ if (uGI < 0.5) return vec4(0.0); if (uTr < 0.5) return vec4(mix(uHzC, vec3(0.30, 0.28, 0.25) * am, 0.7), smoothstep(0.55, 0.15, r.y)); // a slow phone gets the short answer
+  float t = 2.5, pt = 0.0; vec4 c = vec4(0.0); vec3 q = p; bool hit = false;
   for (int i = 0; i < SO_NT; i++) { q = p + r * t; if (q.y > 280.0 || q.y < 0.05) break; c = soCt(q.xz); if (q.y < soHt(c.a)) { hit = true; break; } pt = t; t = t * 1.48 + 1.0; }
   if (!hit) { if (q.y > 0.05) return vec4(0.0); return vec4(vec3(0.115, 0.112, 0.106) * am, 1.0); }
   for (int i = 0; i < 4; i++) { float m = 0.5 * (pt + t); q = p + r * m; vec4 e = soCt(q.xz); if (q.y < soHt(e.a)) { t = m; c = e; } else pt = m; } q = p + r * pt;
@@ -37,7 +38,7 @@ if (uGI > 0.5 && uIns < 0.5) { vec3 gw = inverseTransformDirection(normal, viewM
 `,
   /* feet, people and cars stand on the ground: the closer something is to it, the less sky gets in between */
   con: `
-if (uGI > 0.5 && uIns < 0.5 && phB.z < -0.5) { float od = distance(vSoW, cameraPosition); if (od < 48.0) { float oc = 1.0; for (int i = 0; i < 14; i++) { vec3 q = uOc[i].xyz - vSoW; float d2 = max(dot(q, q), 1e-3), r2 = uOc[i].w * uOc[i].w; if (d2 < r2 * 40.0) oc *= 1.0 - min(max(q.y, 0.02) / sqrt(d2) * r2 / d2 * 1.3, 0.82) * smoothstep(40.0, 16.0, d2 / r2); } oc = mix(oc, 1.0, smoothstep(30.0, 48.0, od)); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= oc; } }
+if (uGI > 0.5 && uIns < 0.5 && phB.z < -0.5) { float od = distance(vSoW, cameraPosition); if (od < 48.0) { float oc = 1.0; for (int i = 0; i < 14; i++) { vec3 q = uOc[i].xyz - vSoW; float d2 = max(dot(q, q), 1e-3), r2 = uOc[i].w * uOc[i].w; if (d2 < r2 * 40.0) oc *= 1.0 - min(max(q.y, 0.02) / sqrt(d2) * r2 / d2 * 1.05, 0.66) * smoothstep(40.0, 16.0, d2 / r2); } oc = mix(oc, 1.0, smoothstep(30.0, 48.0, od)); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= oc; } }
 `,
   /* rain on the ground: dark, then shiny, then standing water with the city in it */
   wet: `
@@ -84,7 +85,7 @@ void main(){ vec2 b = uO.xy + vUv * uO.z; vec4 a = vec4(0.0); for (int i = 0; i 
     if (W.sun) U.uSunC.value.copy(W.sun.color).multiplyScalar(W.sun.intensity); U.uClo.value.copy(K.uCl.value); U.uClL.value.copy(K.uCL.value); U.uClS.value.copy(K.uCS.value); U.uClA.value = K.uAz.value; U.uLid.value = Math.max(PHSky.lid || 0, K.uFogS.value); U.uHzC.value.copy(PHSky.haze); U.uWetG.value = clamp(Math.max(SoCity.wetU ? SoCity.wetU.uWetR.value : 0, (Realism.wet || 0) * 0.9), 0, 1); U.uRainG.value = Realism.raining || 0;
     this.occ();
     // the eye opens in a narrow street and closes on a roof
-    const a = Inside.cur ? 0.75 : this.open(c.x, c.z, Math.max(1.5, c.y)); this.op = damp(this.op, lerp(1, lerp(1.24, 0.96, smooth(clamp((a - 0.12) / 0.75, 0, 1))), SoSky.day == null ? 1 : SoSky.day), 1.4, dt); if (this.op) SLFx.eye = (SLFx.eye || 1) * this.op;
+    const a = Inside.cur ? 0.75 : this.open(c.x, c.z, Math.max(1.5, c.y)); this.op = damp(this.op, lerp(1, lerp(1.24, 0.96, smooth(clamp((a - 0.12) / 0.75, 0, 1))), SoSky.day == null ? 1 : SoSky.day), 1.4, dt); { const e = SLFx.eye || 1; if (e !== this.eo) this.eb = e; SLFx.eye = this.eo = (this.eb || 1) * this.op; } U.uTr.value = Gfx.s.gfx === 'low' || (typeof VPPerf !== 'undefined' && VPPerf.shed > 0) ? 0 : 1;
   }
 };
 Object.assign(SOU, PHLight.U);
