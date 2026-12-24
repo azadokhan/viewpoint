@@ -1,1 +1,87 @@
 'use strict';
+/* ph_grass.js: real grass. Wherever the ground is grass, bent blades stand on it: thick around your feet, thinner and wider further off, gone by the time you could
+   not tell them from the ground. They lean in the wind, let the low sun through, and lie down where you walk. */
+const PHGrass = {
+  P: [], W: null, L: [], q: '', ft: [], last: { x: 1e9, z: 1e9, i: 0, t: 0, air: 0 }, PX: 240, PZ: -360,
+  /* metres per patch, where it starts to thin out, where it ends, blades per square metre, joints in a blade */
+  K: [[1.5, 4.4, 6.8, 112, 3], [3, 9, 13.5, 40, 2], [4, 18, 28, 11, 1]],
+  dens() { const g = Gfx.s.gfx, d = SL_TOUCH ? { low: 0.5, medium: 1, high: 1.4 } : { low: 0.6, medium: 1.5, high: 2.5, ultra: 3 }; return d[g] || 1; },
+  /* one square of planting; every square of ground uses it turned, shifted and grown differently */
+  patch(k, dens) {
+    const [s, , , n, J] = this.K[k], N = Math.round(s * s * n * dens), V = J * 2 + 1, p = new Float32Array(N * V * 3), r = new Float32Array(N * V * 4), ix = new Uint16Array(N * (J * 2 - 1) * 3), rr = mulberry32(77 + k), T = J === 3 ? [0, 0.36, 0.7] : J === 2 ? [0, 0.52] : [0], G = Math.ceil(Math.sqrt(N)), ord = []; for (let i = 0; i < G * G; i++) ord.push(i); for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)), t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+    for (let i = 0, o = 0; i < N; i++) { const a = ((ord[i] % G) + rr()) / G, b = (Math.floor(ord[i] / G) + rr()) / G, c = rr(), d = rr(), v = i * V; for (let j = 0; j < V; j++) { const e = v + j, t = j === V - 1 ? 1 : T[j >> 1]; p[e * 3] = j === V - 1 ? 0 : j & 1 ? 1 : -1; p[e * 3 + 1] = t; r[e * 4] = a; r[e * 4 + 1] = b; r[e * 4 + 2] = c; r[e * 4 + 3] = d; } for (let j = 0; j < J; j++) { const e = v + j * 2; ix[o++] = e; ix[o++] = e + 1; ix[o++] = e + 2; if (j < J - 1) { ix[o++] = e + 1; ix[o++] = e + 3; ix[o++] = e + 2; } } }
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aR', new THREE.BufferAttribute(r, 4)); g.setIndex(new THREE.BufferAttribute(ix, 1)); const at = new THREE.InstancedBufferAttribute(new Float32Array(4 * 420), 4); at.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', at); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(V3(), 1e6); g.userData.n = N * (J * 2 - 1) * 3; g.userData.per = (J * 2 - 1) * 3; return g;
+  },
+  /* where grass grows: a plan of every lawn in town, and a finer one of the park with its paths, lake, trees and worn edges */
+  plan(W) {
+    const S = SoGround, c = document.createElement('canvas'); c.width = S.NX; c.height = S.NZ; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; for (const P of this.P) { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] - S.X0, p[1] - S.Z0)); g.closePath(); g.fill(); }
+    g.fillStyle = '#000'; for (let i = 0; i < W.staticCount; i++) { const b = W.boxes[i], w = b.max.x - b.min.x, d = b.max.z - b.min.z; if (b.car || b.min.y > 0.7 || b.max.y < 0.5 || w < 0.9 || d < 0.9) continue; g.fillRect(b.min.x - S.X0, b.min.z - S.Z0, w, d); }
+    const px = g.getImageData(0, 0, S.NX, S.NZ).data, m = new Uint8Array(S.NX * S.NZ), nx = this.NX = Math.ceil(S.NX / 4), nz = this.NZ = Math.ceil(S.NZ / 4), any = this.any = new Uint8Array(nx * nz); for (let i = 0; i < m.length; i++) { const v = m[i] = px[i * 4 + 3] ? px[i * 4] : 0; if (v > 90) any[((i / S.NX | 0) >> 2) * nx + ((i % S.NX) >> 2)] = 1; }
+    const T = (d, w, h, f, t, l) => { const x = new THREE.DataTexture(d, w, h, f, t); x.minFilter = x.magFilter = l ? THREE.LinearFilter : THREE.NearestFilter; x.generateMipmaps = false; x.unpackAlignment = 1; x.needsUpdate = true; return x; }; this.tC = T(m, S.NX, S.NZ, THREE.RedFormat, THREE.UnsignedByteType, 1); c.width = c.height = 1;
+    // the park's own mesh, corner for corner, so that no blade floats or drowns
+    const H = (x, z) => 0.15 + S.park(x, z), hw = 52, hh = 45, hd = this.hd = new Float32Array(hw * hh * 4); for (let j = 0; j < hh; j++) for (let i = 0; i < hw; i++) { const x = this.PX + i * 5, z = this.PZ + j * 5, k = (j * hw + i) * 4, a = H(x - 1, z) - H(x + 1, z), b = H(x, z - 1) - H(x, z + 1), l = Math.hypot(a, 2, b); hd[k] = H(x, z) + 0.02; hd[k + 1] = a / l; hd[k + 2] = b / l; hd[k + 3] = 0.86 + 0.26 * fbm(x * 0.05, z * 0.05); } this.tH = T(hd, hw, hh, THREE.RGBAFormat, THREE.FloatType, 0);
+    const w = 255, h = 220, dp = new Float32Array(w * h).fill(9), dt = new Float32Array(w * h).fill(9), near = (A, x, z, r, f) => { for (let j = Math.max(0, Math.floor(z - r - this.PZ)); j <= Math.min(h - 1, z + r - this.PZ); j++) for (let i = Math.max(0, Math.floor(x - r - this.PX)); i <= Math.min(w - 1, x + r - this.PX); i++) { const d = f(this.PX + i + 0.5, this.PZ + j + 0.5), k = j * w + i; if (d < A[k]) A[k] = d; } };
+    for (const L of [so_cr([[240, -140], [290, -175], [325, -235], [340, -300], [325, -360]], 5), so_cr([[495, -140], [455, -168], [400, -168], [345, -190], [318, -235], [262, -262], [240, -300]], 5), so_cr([[495, -360], [470, -300], [455, -240], [455, -168]], 5), so_cr([[325, -262], [300, -285], [286, -310], [300, -326]], 4), so_cr([[455, -240], [420, -262], [380, -262], [340, -262]], 5)]) for (let i = 0; i + 1 < L.length; i++) { const a = L[i], b = L[i + 1]; near(dp, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 10, (x, z) => so_segd(x, z, a, b)); }
+    near(dp, 300, -305, 13, (x, z) => Math.hypot(x - 300, z + 305) - 5.6); for (const t of SoCity.trees || []) if (t[0] > 236 && t[0] < 499 && t[1] > -364 && t[1] < -136) near(dt, t[0], t[1], 5, (x, z) => Math.hypot(x - t[0], z - t[1]) / t[2]);
+    const pd = new Uint8Array(w * h * 4), Lk = S.LAKE; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = this.PX + i + 0.5, z = this.PZ + j + 0.5, k = j * w + i, lk = Math.hypot((x - Lk[0]) / 1.5, z - Lk[1]), y = H(x, z), p = dp[k], t = dt[k], n = fbm(x * 0.035 + 2, z * 0.035 + 5), rim = smooth(clamp(1 - Math.abs(lk - 36.5) / 4.2, 0, 1)), wild = smooth(clamp((n - 0.52) * 5, 0, 1)) * smooth(clamp((p - 4) / 4, 0, 1)), sh = smooth(clamp((3.4 - t) / 2.4, 0, 1));
+      pd[k * 4] = 255 * clamp(Math.min(smooth(clamp((p - 1.75) / 1.5, 0, 1)), y < -0.12 ? 0 : 1, 1 - sh * 0.45), 0, 1); pd[k * 4 + 1] = 255 * clamp(0.3 + 0.3 * wild + 0.7 * rim * rim - 0.12 * smooth(clamp((4.5 - p) / 2.5, 0, 1)) + (t < 1.1 ? 0.28 : -0.1 * sh), 0.08, 1); pd[k * 4 + 2] = 255 * clamp(smooth(clamp((3.6 - p) / 1.9, 0, 1)) * 0.8 + sh * 0.25, 0, 1); pd[k * 4 + 3] = 255 * clamp(fbm(x * 0.06 + 40, z * 0.06) * 2 - 0.7, 0, 1);
+      if (pd[k * 4] > 20) any[((z - S.Z0) >> 2) * nx + ((x - S.X0) >> 2)] = 1; } this.tP = T(pd, w, h, THREE.RGBAFormat, THREE.UnsignedByteType, 1);
+  },
+  mat() {
+    const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: THREE.DoubleSide }), gu = { uniforms: {}, vertexShader: '', fragmentShader: '' }; m.userData.dt = 0; SoCity.M.grass.onBeforeCompile(gu); const U = this.U = { tPa: gu.uniforms.tPa, uPh: gu.uniforms.uPh, uPhB: gu.uniforms.uPhB, tGC: { value: this.tC }, tGP: { value: this.tP }, tGH: { value: this.tH }, uGL: { value: this.K.map(() => new THREE.Vector4()) }, uGF: { value: this.ft }, uGE: { value: V3() }, uGW: { value: new THREE.Vector4(0.8, 0.6, 1, 0) } };
+    m.onBeforeCompile = sh => { soShade(sh, { pars: 'varying vec3 vGc; varying vec2 vGk;' }); Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+attribute vec4 aR, aP; uniform sampler2D tPa, tGC, tGP; uniform highp sampler2D tGH; uniform vec4 uPh, uGL[3], uGF[8], uGW; uniform vec3 uPhB, uGE; uniform float uSoT; varying vec3 vGc; varying vec2 vGk;
+float gH(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float gN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gH(i), gH(i + vec2(1.0, 0.0)), f.x), mix(gH(i + vec2(0.0, 1.0)), gH(i + vec2(1.0)), f.x), f.y); }`).replace('#include <beginnormal_vertex>', `
+vec4 gl = uGL[int(aP.w + 0.5)]; float g4 = floor(aP.z * 4.0); vec2 gq = aR.xy; if (g4 > 1.5) gq = 1.0 - gq; if (mod(g4, 2.0) > 0.5) gq = vec2(gq.y, 1.0 - gq.x); gq = fract(gq + fract(aP.z * vec2(17.3, 71.7)));
+vec2 gw = aP.xy + gq * gl.x, gr = fract(aR.zw + aP.z * vec2(7.13, 3.77)); float g3 = fract(gr.x * 13.7 + gr.y * 5.3);
+bool gpk = gw.x > 240.3 && gw.x < 494.7 && gw.y > -359.7 && gw.y < -140.3; vec4 gm = vec4(0.0, 0.3, 0.2, 0.4), gg = vec4(0.155, 0.0, 0.0, 1.0);
+if (gpk) gm = texture2D(tGP, (gw - vec2(240.0, -360.0)) / vec2(255.0, 220.0));
+// blades come up in tufts and lean out of them
+vec2 gc = floor(gw / 0.3), gp = (gc + 0.2 + 0.6 * vec2(gH(gc), gH(gc + 19.7))) * 0.3, gd = gw - gp; float gt = gH(gc + 5.3); gw = gp + gd * mix(mix(0.85, 0.5, gm.y), 1.0, gr.x * gr.x);
+if (gpk) { vec2 f = (gw - vec2(240.0, -360.0)) / 5.0, i = floor(f); f -= i; ivec2 k = ivec2(i); bool u = f.y > f.x; vec4 a = texelFetch(tGH, k, 0), c = texelFetch(tGH, k + 1, 0), b = texelFetch(tGH, k + (u ? ivec2(0, 1) : ivec2(1, 0)), 0); gg = u ? a + f.y * (b - a) + f.x * (c - b) : a + f.x * (b - a) + f.y * (c - b); }
+else gm.x = smoothstep(0.42, 0.8, texture2D(tGC, (gw + vec2(950.0, 760.0)) / vec2(1920.0, 1700.0)).r);
+vec3 gn = vec3(gg.y, sqrt(max(0.0, 1.0 - gg.y * gg.y - gg.z * gg.z)), gg.z), gR = vec3(gw.x, gg.x - 0.012, gw.y); float gD = distance(uGE, gR), gs = position.y;
+float grow = (1.0 - smoothstep(gl.y, gl.z, gD + (g3 - 0.5) * (gl.z - gl.y) * 0.7)) * smoothstep(0.0, 0.12, gm.x - gr.y * 0.92);
+float gL = (0.045 + 0.24 * gm.y + 0.42 * gm.y * gm.y * gm.y) * (0.55 + 0.75 * gr.x) * (0.72 + 0.5 * gt) * (0.55 + 0.45 * gm.x) * grow;
+float ga = 6.2832 * gr.y; vec2 gv = normalize(vec2(cos(ga), sin(ga)) + normalize(gd + 1e-4) * 0.7), gx = vec2(-gv.y, gv.x), ge = gw - uGE.xz; ge = normalize(vec2(-ge.y, ge.x)); gx = normalize(mix(gx, dot(gx, ge) < 0.0 ? -ge : ge, 0.45));
+// a blade is an arc: it comes up leaning and droops towards the tip
+float a0 = 0.08 + 0.34 * g3, a1 = 0.35 + 1.25 * gr.x * g3 + 0.45 * gm.y; vec2 gA = vec2(cos(a0) - cos(a0 + a1 * gs), sin(a0 + a1 * gs) - sin(a0)) / a1; vec3 gP = vec3(gv.x * gA.x, gA.y, gv.y * gA.x), gTn = vec3(gv.x * sin(a0 + a1 * gs), cos(a0 + a1 * gs), gv.y * sin(a0 + a1 * gs));
+// gusts cross the field; the tips tremble
+float gu = gN((gw - uGW.xy * uSoT * 4.2) * 0.13); gu = gu * gu * (0.6 + 0.8 * gN((gw - uGW.xy * uSoT * 6.0) * 0.5)); vec2 gb = uGW.xy * (gu * 0.85 + 0.05 * sin(uSoT * 5.3 + gr.x * 6.28 + gw.x * 1.7)) * uGW.z; float gz = 0.0;
+for (int i = 0; i < 8; i++) { vec2 d = gw - uGF[i].xy; float l = length(d), k = uGF[i].z * (1.0 - smoothstep(uGF[i].w * 0.25, uGF[i].w, l)); gb += d / max(l, 0.02) * k * 0.9; gz = max(gz, k); }
+gP.xz += gb * gs * gs; gP.y *= 1.0 - min(0.86, dot(gb, gb) * 0.35 * gs + max(gz, 0.0) * 0.72); gP.y = max(gP.y, 0.03 * gs);
+float gW = 0.0043 * (1.0 + 0.17 * gD) * (0.75 + 0.5 * g3) * (gs < 0.1 ? 0.8 : gs < 0.6 ? 1.0 : 0.72) * smoothstep(0.0, 0.25, grow) * (1.0 + 0.5 * gm.y * gm.y); vec3 gPos = gR + gP * gL; gPos.xz += gx * position.x * gW;
+vec3 gB = normalize(cross(vec3(gx.x, 0.0, gx.y), gTn)); if (dot(gB, uGE - gPos) < 0.0) gB = -gB; float gf = 1.0 - smoothstep(5.0, 16.0, gD); vec3 objectNormal = normalize(gn + (gB * 0.62 + vec3(gx.x, 0.0, gx.y) * position.x * 0.4 + vec3(gb.x, 0.0, gb.y) * 0.3) * (0.25 + 0.75 * gf));
+// the ground's own colour at the root, then each blade its own: green, yellow, straw
+vec3 gC = uPhB * textureLod(tPa, vec2(gw.x, -gw.y) / uPh.x, 4.5).rgb * 2.78 * gg.w; gC *= (0.72 + 0.5 * gN(gw * 0.045)) * (0.86 + 0.28 * gN(gw * 0.21 + 9.0)) * (0.925 + 0.13 * gN(gw * 0.13)); float gy = smoothstep(0.5, 0.9, gN(gw * 0.028 + 4.0)) * 0.6; gC = mix(gC, gC * vec3(1.4, 1.14, 0.72), gy);
+float gl0 = dot(gC, vec3(0.3, 0.6, 0.1)); vec3 gS = mix(gC * vec3(0.86, 1.08, 0.8), gC * vec3(1.24, 1.12, 0.66), g3); gS = mix(gS, gl0 * vec3(1.75, 1.36, 0.72), smoothstep(0.90 - 0.3 * gy - 0.35 * gm.z, 0.97 - 0.2 * gy - 0.3 * gm.z, gr.x)); gS *= 0.78 + 0.42 * gt * gr.y + 0.2 * gu; gC = mix(gC, gS, 0.25 + 0.75 * gf);
+vGc = gC * mix(mix(0.72, 0.34, gf), mix(1.12, 1.42, gf), gs * (1.0 - 0.35 * gz)); vGk = vec2(gs * (0.35 + 0.65 * gf), gs);`).replace('#include <begin_vertex>', 'vec3 transformed = gPos;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = vGc;').replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;').replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+// sun on a blade, and sun through it
+void gDirect(const in IncidentLight l, const in GeometricContext g, const in PhysicalMaterial m, inout ReflectedLight r){ float t = max(dot(-g.viewDir, l.direction), 0.0); t = 0.10 + 0.9 * t * t * t; r.directDiffuse += l.color * RECIPROCAL_PI * m.diffuseColor * (max(dot(g.normal, l.direction), 0.0) + vec3(1.15, 1.25, 0.42) * t * vGk.x); }
+#undef RE_Direct
+#define RE_Direct gDirect`); }; m.customProgramCacheKey = () => 'phGrass'; return m;
+  },
+  make(W) {
+    this.W = W; for (let i = 0; i < 8; i++) this.ft[i] = this.ft[i] || new THREE.Vector4(0, 0, 0, 0.6); this.age = new Float32Array(8).fill(99); this.plan(W); this.m = this.mat(); this.fr = new THREE.Frustum(); this.pm = new THREE.Matrix4(); this.sp = new THREE.Sphere(); this.G = null; this.grade();
+  },
+  grade() { const d = this.dens(); this.q = Gfx.s.gfx; const S = this.W.scene; for (const o of this.L) { o.parent && o.parent.remove(o); o.geometry.dispose(); } const far = SL_TOUCH ? 1 : this.q === 'low' ? 1 : this.q === 'medium' ? 1.1 : 1.3; this.L = this.K.map((k, i) => { this.U.uGL.value[i].set(k[0], k[1] * far, k[2] * far, 0); const o = new THREE.Mesh(this.patch(i, d), this.m); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = false; o.matrixAutoUpdate = false; o.renderOrder = -1; o.visible = false; o.name = 'grass' + i; S.add(o); return o; }); },
+  gy(x, z) { const u = (x - this.PX) / 5, v = (z - this.PZ) / 5; if (u < 0 || v < 0 || u >= 51 || v >= 44) return 0.15; return this.hd[((v | 0) * 52 + (u | 0)) * 4]; },
+  on(x, z) { const i = (x - SoGround.X0) >> 2, j = (z - SoGround.Z0) >> 2; return i >= 0 && j >= 0 && i < this.NX && j < this.NZ && this.any[j * this.NX + i]; },
+  /* where you stand and where you have just been: the grass lies down, then springs back */
+  feet(dt) {
+    const p = Player.pos, L = this.last, up = p.y - this.gy(p.x, p.z), low = up < 0.45 && up > -1.5, F = this.ft; for (let i = 1; i < 8; i++) { const a = this.age[i] += dt, f = F[i]; f.z = a > 5 ? 0 : (Math.exp(-a * 1.1) - 0.2 * Math.sin(a * 6.5) * Math.exp(-a * 1.7)) * 0.85; }
+    F[0].set(p.x, p.z, low ? 1 : Math.max(0, 1 - up) * 0.4, L.air > 0.5 && low ? 1.25 : 0.62); if (low) { if (L.air > 0.35 || (p.x - L.x) ** 2 + (p.z - L.z) ** 2 > 0.3) { L.i = L.i % 7 + 1; F[L.i].set(p.x, p.z, 1, L.air > 0.35 ? 1.3 : 0.5); this.age[L.i] = 0; L.x = p.x; L.z = p.z; } L.air = Math.max(0, L.air - dt * 6); } else L.air = Math.min(1, L.air + dt);
+  },
+  tick() {
+    const W = World.cur; if (!W || !W.sora || !SoCity.M || !W.staticCount || typeof Gfx === 'undefined') return; if (this.W !== W) this.make(W); else if (this.q !== Gfx.s.gfx) this.grade();
+    const C = R.camera, L = this.L; if (Inside && Inside.cur) { for (const o of L) o.visible = false; return; } C.updateMatrixWorld(); const e = this.U.uGE.value.setFromMatrixPosition(C.matrixWorld), t = W.t || 0, dt = clamp(t - this.last.t, 0, 0.1); this.last.t = t; this.feet(dt); const rain = Realism.raining || 0, wa = 0.65 + 0.25 * Math.sin(t * 0.013); this.U.uGW.value.set(Math.cos(wa), Math.sin(wa), 0.9 + 0.5 * Math.sin(t * 0.11) * Math.sin(t * 0.037 + 1) + rain * 0.7, 0);
+    const fr = this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)), sp = this.sp, slow = clamp((Gfx.dyn || 1) * 1.4 - 0.2, 0.55, 1), ey = e.y - this.gy(e.x, e.z);
+    for (let k = 0; k < L.length; k++) { const o = L[k], g = o.geometry, at = g.attributes.aP, a = at.array, s = this.K[k][0], Rr = this.U.uGL.value[k].z, q = Rr + s * 0.72; let n = 0; if (ey < Rr) { const i0 = Math.floor((e.x - Rr) / s), i1 = Math.floor((e.x + Rr) / s), j0 = Math.floor((e.z - Rr) / s), j1 = Math.floor((e.z + Rr) / s); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const x = i * s, z = j * s, X = x + s / 2, Z = z + s / 2, dx = X - e.x, dz = Z - e.z; if (dx * dx + dz * dz > q * q || n >= 420) continue; if (!(this.on(x, z) || this.on(x + s, z) || this.on(x, z + s) || this.on(x + s, z + s))) continue; sp.center.set(X, this.gy(X, Z) + 0.1, Z); sp.radius = s * 0.75 + 0.25; if (!fr.intersectsSphere(sp)) continue; const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, b = n++ * 4; a[b] = x; a[b + 1] = z; a[b + 2] = h - Math.floor(h); a[b + 3] = k; } }
+      o.visible = n > 0; if (n) { g.instanceCount = n; at.updateRange.count = n * 4; at.needsUpdate = true; g.setDrawRange(0, Math.floor(g.userData.n / g.userData.per * slow) * g.userData.per); } }
+  }
+};
+{ const f0 = SoMesh.prototype.flat; SoMesh.prototype.flat = function (mat, P, y, c, t, far) { if (mat === 'grass' && !far && y > 0 && P.length > 2) PHGrass.P.push(P); return f0.apply(this, arguments); }; }
+{ const r0 = R.render; R.render = function () { try { PHGrass.tick(); } catch (e) { if (!PHGrass.err) { PHGrass.err = String(e && e.stack || e); console.error('grass: ' + PHGrass.err); } } return r0.apply(this, arguments); }; }
