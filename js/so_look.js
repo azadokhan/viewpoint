@@ -156,7 +156,7 @@ void main(){
   if (length(v) < 0.0007) c = texture2D(tSrc, vUv).rgb; else { float wt = 0.0; for (int i = 0; i < TAPS; i++) { float t = (float(i) + 0.5 + j) / float(TAPS) - 0.5; vec2 u = vUv - v * t * 1.35; float k = i == TAPS / 2 ? 1.0 : smoothstep(uFoc + 0.5, uFoc + 3.0, lin(D(u))); if (k < 0.01) continue; c += texture2D(tSrc, u).rgb * k; wt += k; } c /= max(wt, 1e-3); }
   float dofFog = 1.0, dofF = -1.0;
   if (uDof > 0.01) { // a real lens: only one distance is sharp, bright points swell into discs
-    float A = uDof * 0.030, ce = clamp((1.0 - uFocD / z) * A, -0.013, 0.017), mr = max(abs(ce), 0.0); vec3 acc = c; float fs0 = (1.0 - exp(-L0 * uDens * 0.75)) * (1.0 - sky), fa = fs0, ws = 1.0, rot = ign(gl_FragCoord.xy) * 6.2832; float R0 = 0.016 * min(1.0, uDof * 1.4);
+    float A = uDof * 0.030, ce = clamp((1.0 - uFocD / z) * A, -0.013, 0.017), mr = max(abs(ce), 0.0); vec3 acc = c; float fs0 = (1.0 - exp(-L0 / (1.0 + L0 * 0.0013) * uDens * 0.75)) * (1.0 - sky), fa = fs0, ws = 1.0, rot = ign(gl_FragCoord.xy) * 6.2832; float R0 = 0.016 * min(1.0, uDof * 1.4);
     for (int i = 0; i < DOFN; i++) { float fi = float(i) + 0.5, r = sqrt(fi / float(DOFN)) * R0, a = rot + fi * 2.39996; vec2 s = vUv + vec2(cos(a) * uRes.y / uRes.x, sin(a)) * r; float sz = lin(D(s)), cs = clamp((1.0 - uFocD / sz) * A, -0.013, 0.017); float reach = sz > z + 0.15 ? min(abs(cs), mr) : abs(cs); float k = smoothstep(r - 0.0012, r + 0.0012, reach); vec3 q = min(texture2D(tSrc, s).rgb, vec3(9.0)); k *= 1.0 + 1.6 * smoothstep(1.0, 4.0, max(q.r, q.g)); acc += q * k; fa += k * (1.0 - exp(-sz * uDens * 0.75)) * step(D(s), 0.99998); ws += k; } c = acc / ws; dofFog = fa / ws / max(fs0, 1e-4); dofF = fa / ws; }
   vec4 air = uHi > 0.5 ? texture2D(tAir, vUv) : vec4(1.0, 0.0, 0.0, 1.0);
   if (sky < 0.5) { float ao = mix(air.r, 1.0, 0.35 * smoothstep(0.35, 1.4, dot(c, vec3(0.3, 0.6, 0.1)))); c *= mix(vec3(ao), vec3(1.0), (1.0 - ao) * vec3(0.10, 0.06, 0.04)); }
@@ -168,7 +168,7 @@ void main(){
       for (int i = 0; i < 18; i++) { vec4 q4 = uVP * vec4(w.xyz + rd * t, 1.0); if (q4.w < 0.1) break; vec2 uu = q4.xy / q4.w * 0.5 + 0.5; if (uu.x < 0.0 || uu.x > 1.0 || uu.y > 1.0) { hu = clamp(uu, 0.002, 0.998); hz2 = 0.35; break; } float sz = lin(D(uu)); if (q4.w > sz + 0.04 && q4.w - sz < 0.6 + t * 0.35) { hu = uu; hz2 = 1.0; break; } t *= 1.36; }
       if (hu.x > -0.5) hit = mix(hit, texture2D(tSrc, hu).rgb, hz2); else hit = uHaze * 0.62; float k = up * uWet * mix(0.10 + 0.42 * fr, 0.30 + 0.62 * fr, pud) * (1.0 - smoothstep(90.0, 150.0, L0)); c = mix(c * (1.0 - 0.22 * up * uWet), min(hit, vec3(6.0)), k); } }
   // air: distance takes the colour of the sky, and warms toward the sun
-  if (uIns < 0.5) { float hh = exp(-max(min(uCam.y, w.y), 0.0) * 0.0045), f = (1.0 - exp(-L0 * uDens * mix(0.55, 1.0, hh))) * (1.0 - sky) * 0.93; if (dofF >= 0.0) f = dofF * 0.93; vec3 hz = uHaze + uSunC * pow(max(dot(vd, uSun), 0.0), 4.0) * 0.75; c = mix(c, hz, f); if (uOnR > 0.5) c += uRayC * air.b; }
+  if (uIns < 0.5) { float hh = exp(-max(min(uCam.y, w.y), 0.0) * 0.0045), f = (1.0 - exp(-L0 / (1.0 + L0 * 0.0013) * uDens * mix(0.55, 1.0, hh))) * (1.0 - sky) * 0.93; if (dofF >= 0.0) f = dofF * 0.93; vec3 hz = uHaze + uSunC * pow(max(dot(vd, uSun), 0.0), 4.0) * 0.75; c = mix(c, hz, f); if (uOnR > 0.5) c += uRayC * air.b; }
   if (uOnB > 0.5) { vec3 b = texture2D(tB1, vUv).rgb * 0.9 + texture2D(tB2, vUv).rgb * vec3(1.35, 1.05, 0.85);
 #if B0
     b += texture2D(tB0, vUv).rgb * 0.4;
