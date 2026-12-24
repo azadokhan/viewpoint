@@ -51,34 +51,8 @@ function soShade(sh, o = {}) {
   const pr = THREE.MeshStandardMaterial.prototype, o0 = pr.onBeforeCompile;
   pr.onBeforeCompile = function (sh, r) { o0.call(this, sh, r); sh.uniforms.uDtAmt.value *= 0.55; sh.uniforms.uSoSoft = { value: (this.userData && this.userData.slSoft) || 0 }; soShade(sh, { soft: true, pars: 'uniform float uSoSoft;' }); };
 }
-/* ---------- glass with rooms behind it ---------- */
-function soFacade(tex, cell, o = {}) {
-  const m = new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: o.rough || 0.86, metalness: 0, envMapIntensity: 1 }); m.userData.seed = true; m.userData.dt = 0;
-  const U = { uGrid: { value: new THREE.Vector2(4, o.shop ? 1 : 4) }, uCell: { value: new THREE.Vector2(cell[0], cell[1]) }, uLit: { value: o.lit == null ? 0.42 : o.lit }, uShop: { value: o.shop ? 1 : 0 }, uTintG: { value: new THREE.Color(o.glass || '#6f8796') }, ...PH.uni(o.ph || 'none') };
-  m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U); soShade(sh, { pars: `varying float vSeed; varying vec3 vSoN; uniform vec2 uCell, uGrid; uniform float uLit, uShop; uniform vec3 uTintG; float soG, soWl; vec3 soE; ${PH.pars}
-vec3 soRoom(vec2 cu, vec3 N, vec3 V, float dist){
-  vec2 id = floor(cu), f = fract(cu); vec3 T = vec3(N.z, 0.0, -N.x); vec3 rd = vec3(dot(V, T), V.y, max(0.05, -dot(V, N))); float sq = floor(vSeed * 499.0 + 0.5); vec2 rs = floor(vec2(id.x + sq * 0.377 * 8.0, id.y * 3.0 + sq * 1.0) + 0.5); float h = soH(rs), h2 = soH(rs + 7.1), h3 = soH(rs + 3.3);
-  float dp = mix(4.2, 6.5, uShop); vec3 p = vec3(f * uCell, 0.0), t = vec3((rd.x > 0.0 ? uCell.x - p.x : -p.x) / (abs(rd.x) < 1e-3 ? 1e-3 : rd.x), (rd.y > 0.0 ? uCell.y - p.y : -p.y) / (abs(rd.y) < 1e-3 ? 1e-3 : rd.y), dp / rd.z); float k = min(t.x, min(t.y, t.z)); vec3 q = p + rd * k;
-  vec3 wall = mix(vec3(0.56, 0.50, 0.42), mix(vec3(0.42, 0.46, 0.50), vec3(0.60, 0.42, 0.33), h2), h3 * 0.7), c;
-  if (k == t.z) { c = wall; vec2 w = q.xy / uCell; float a = step(abs(w.x - 0.25 - 0.5 * h), 0.13) * step(abs(w.y - 0.56), 0.13); c = mix(c, vec3(h3, 0.35 + 0.4 * h, 0.5 * h2) * 0.6, a); c *= mix(1.0, 0.34, step(w.y, 0.30 + 0.22 * h3) * step(abs(w.x - h2), 0.32)); if (uShop > 0.5) { // shelves with things on them
-    float sy = w.y * 6.5, row = floor(sy), fy = fract(sy), col = w.x * uCell.x * 7.0 + soH(vec2(row, rs.x)) * 3.0, id2 = floor(col), fx = fract(col); float ht = 0.38 + 0.45 * soH(vec2(floor(id2 / 3.0), row) + rs), a1 = soH(vec2(floor(id2 / 3.0) + 5.0, row * 3.0) + rs), a2 = soH(vec2(id2, row * 7.0) + rs); vec3 g = mix(mix(vec3(0.62, 0.52, 0.40), vec3(0.50, 0.16, 0.12), step(0.55, a1)), mix(vec3(0.16, 0.26, 0.30), vec3(0.70, 0.66, 0.56), step(0.8, a1)), step(0.68, a1)) * (0.6 + 0.5 * a2); g *= 0.55 + 0.45 * smoothstep(0.0, 0.18, min(fx, 1.0 - fx)); float itm = step(0.10, fy) * step(fy, 0.10 + ht) * step(0.06, a2); vec3 sh = mix(vec3(0.10, 0.085, 0.07), g, itm); sh = mix(sh, vec3(0.30, 0.22, 0.15), step(fy, 0.09)); sh *= 0.72 + 0.4 * fy; c = mix(c, sh, step(0.14, w.y) * step(w.y, 0.80)); } }
-  else if (k == t.y) c = rd.y > 0.0 ? vec3(0.72) + step(abs(fract(q.z * 0.45) - 0.5), 0.1) * 0.5 * uShop : vec3(0.23, 0.17, 0.12); else c = wall * 0.72;
-  float deep = clamp(q.z / dp, 0.0, 1.0), lit = step(1.0 - uLit, h) * (1.0 - uDay); lit = max(lit, uShop * 0.85) * mix(uPow, 1.0, uDay); vec3 lamp = h2 > 0.7 ? vec3(0.85, 0.95, 1.1) : vec3(1.35, 0.95, 0.58);
-  vec3 r = c * (mix(0.85, 0.16, sqrt(deep)) * uDay * 0.75 + lamp * lit * mix(1.25, 0.8, deep) * mix(1.0, 0.45, uDay)) + c * 0.012;
-  float bl = fract(h * 7.3) < 0.55 && uShop < 0.5 ? fract(h2 * 5.7) * 0.75 : 0.0; if (f.y > 1.0 - bl) { vec3 b = mix(vec3(0.78, 0.74, 0.66), vec3(0.45, 0.47, 0.5), h3) * (0.82 + 0.18 * step(0.3, fract(f.y * uCell.y * 9.0))); r = b * (0.42 * uDay + lamp * lit * 0.5 + 0.01); }
-  return mix(r, wall * (0.22 * uDay + lamp * lit * 0.8), smoothstep(90.0, 260.0, dist));
-}` });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aS; varying float vSeed; varying vec3 vSoN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeed = aS; vSoN = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `vec4 soTx = texture2D(map, vUv); soG = clamp(1.0 - soTx.a / 0.88, 0.0, 1.0); soWl = clamp((1.0 - soTx.a) * 10.0, 0.0, 1.0) * (1.0 - soG); { vec3 V = vSoW - cameraPosition; float D = length(V); V /= D; vec3 N = normalize(vSoN); phT = vec3(N.z, 0.0, -N.x); phB = vec3(0.0, 1.0, 0.0); vec2 mt = vUv * uGrid * uCell; phUv = mt / uPh.x; soE = vec3(0.0);
-  // glass sits back in the wall: looking along the wall you see the side of the opening first
-  if (soG > 0.5 && D < 90.0) { vec2 sh = vec2(dot(V, phT), V.y) / max(0.12, -dot(V, N)) * 0.16; vec4 t2 = texture2D(map, vUv + sh / (uGrid * uCell)); float rv = smoothstep(0.55, 0.8, t2.a) * (1.0 - smoothstep(55.0, 90.0, D)); soTx.rgb = mix(soTx.rgb, t2.rgb * 0.42, rv); soG *= 1.0 - rv; }
-  if (soG > 0.02) soE = soRoom(vUv * uGrid, N, V, D) * uTintG * 1.7;
-  // brick, stone and plaster from photographs, then what weather does to them
-  if (soG < 0.98) { soTx.rgb *= mix(vec3(1.0), phCol(), soWl); float sd = vSeed * 91.0, st = soN(vec2(mt.x * 2.1 + sd, mt.y * 0.07 + sd)) * 0.6 + soN(vec2(mt.x * 6.3 - sd, mt.y * 0.16)) * 0.4, bg = soN(mt * 0.11 + sd), lo = exp(-max(vSoW.y, 0.0) * 0.8); soTx.rgb *= 1.0 - (0.34 * smoothstep(0.52, 0.86, st) + 0.16 * smoothstep(0.4, 0.8, bg)) * vec3(0.86, 0.95, 1.0); soTx.rgb *= 1.0 - 0.42 * lo * (0.5 + 0.8 * soN(mt * vec2(1.7, 3.0) + sd)); } } diffuseColor.rgb = soTx.rgb;`).replace('#include <color_fragment>', 'diffuseColor.rgb = diffuseColor.rgb * vColor + vec3(0.012, 0.016, 0.02) * soG;')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.06, soG);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = mix(material.specularColor, vec3(0.11, 0.12, 0.13), soG);').replace('#include <normal_fragment_maps>', PH.norm('soWl')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += soE * soG;');
-  }; m.customProgramCacheKey = () => 'soFacade'; return m;
-}
+/* ---------- walls with windows; the glass and the rooms behind it are in ph_windows.js ---------- */
+function soFacade(tex, cell, o = {}) { return PHWin.make(tex, cell, o); }
 /* ---------- plain city surfaces ---------- */
 function soMat(o = {}, ex = {}) {
   const ph = ex.ph || 'conc', base = new THREE.Color(ex.base || '#ffffff'), m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.9 }, o)); m.userData.dt = 0; Object.assign(m.userData, ex.ud || {}); const U = PH.uni(ph); U.uPhB = { value: base }; if (o.map || ex.key === 'lp' || ex.key === 'ne') U.uPh.value.set(3, 0, 0, 0); else if (ex.key === 'm') { U.uPh.value.y *= 0.25; U.uPh.value.z = 0.45; }
