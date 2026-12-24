@@ -19,7 +19,7 @@ const Gfx = {
   _scene: null,
   apply() {
     const P = this.preset(), dpr = window.devicePixelRatio || 1;
-    const pr = (P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr)) * (this.dyn || 1);
+    const q = (P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr)) * (this.dyn || 1), up = !!(P.post && Post.up && Post.ok), pr = up ? Math.min(dpr, Math.max(2, P.pr)) : q; Post.k = up ? Math.min(1, q / pr) : 1; // the screen keeps its own sharpness; only the city is drawn smaller
     if (R.renderer && Math.abs(R.renderer.getPixelRatio() - pr) > 0.01) { R.renderer.setPixelRatio(pr); R.renderer.setSize(innerWidth, innerHeight); }
     Post.enabled = P.post; Post.bloomOn = P.bloom; Post.samples = P.msaa; Post.resize();
     if (R.scene) this.applyScene(R.scene);
@@ -106,7 +106,7 @@ const Post = {
   resize() {
     if (!R.renderer) return;
     this.init();
-    const r = R.renderer, v = r.getDrawingBufferSize(new THREE.Vector2()), w = v.x, h = v.y;
+    const r = R.renderer, v = r.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, Math.round(v.x * (this.k || 1))), h = Math.max(2, Math.round(v.y * (this.k || 1)));
     const sameSize = this.rt && this.w === w && this.h === h && this.rt.samples === (this.ok ? this.samples : 0);
     if (!this.enabled || !this.ok) { this.free(); return; }
     if (sameSize) return;

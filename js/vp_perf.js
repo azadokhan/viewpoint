@@ -17,15 +17,25 @@ const VPPerf = {
   cars: new Map(),
   carG(k) { const id = k.type + k.color; let g = this.cars.get(id); if (g) return g; const m = k.meshes, T = k.T, wg = k.wheels[0] && k.wheels[0].children[0] ? k.wheels[0].children[0].geometry : null, L = [{ g: m.paint.geometry }]; if (m.trim) L.push({ g: m.trim.geometry }); if (m.glass) L.push({ g: m.glass.geometry, col: [0.012, 0.02, 0.028] }); if (wg) for (const w of k.tp.wheels) L.push({ g: wg, m: new THREE.Matrix4().makeTranslation(w.x, T.wr, w.z) }); g = this.weld(L, T.bike ? 0.07 : SL_TOUCH ? 0.16 : 0.13); this.cars.set(id, g); return g; },
   carFar(k, on) { if (on && !k._fm) { if (this.madeC > 0) return false; if (!this.cars.has(k.type + k.color)) this.madeC++; const M = this.cm || (this.cm = (() => { const q = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.3 }); q.userData.dt = 0; return q; })()); k._fm = new THREE.Mesh(this.carG(k), M); k._fm.receiveShadow = false; k.body.add(k._fm); } if (k._fm) k._fm.visible = on; const m = k.meshes; for (const n of ['paint', 'trim', 'glass', 'plates']) if (m[n]) m[n].visible = !on; for (const w of k.wheels) w.visible = !on; for (const c of k.body.children) if (c !== k._fm && c !== m.lamps && !(k.em && c.material && k.em.includes(c.material)) && c !== k.dummy && c.isMesh && ![m.paint, m.trim, m.glass, m.plates].includes(c)) c.visible = !on; return true; },
-  /* how long frames really take, from the browser's own clock */
+  /* how long frames really take, from the browser's own clock. Too slow: the city is drawn a step smaller, by as much as the numbers say; if a much smaller
+     picture did not make it faster, the picture was never the problem and gets its sharpness back. One governor, not two. */
+  d0: 0, m0: 0, keep: 0, ups: 0, LO: 0.62, LO2: 0.47,
   clock(now) {
-    const d = now - this.last; this.last = now; if (d > 250 || d < 2 || document.hidden || Game.mode !== OpenWorld || !Game.fps || UI.menuOpen) { this.wait = Math.max(this.wait, 1.2); return; } if ((this.wait -= d / 1000) > 0) return; this.ms = this.ms ? this.ms + (d - this.ms) * 0.04 : d; const g = Gfx.dyn || 1;
-    if (this.ms > (SL_TOUCH ? 22.6 : 21.5)) { this.slow += d / 1000; this.fast = 0; } else if (this.ms < 18.2) { this.fast += d / 1000; this.slow = Math.max(0, this.slow - d / 1000); } else { this.slow = Math.max(0, this.slow - d / 2000); this.fast = 0; }
-    if (this.slow > 1.0) { this.slow = 0; if (!this.half) { this.half = true; this.wait = 1; return; } if (g > (this.shed < 2 ? 0.67 : 0.52)) { Gfx.dyn = Math.max(this.shed < 2 ? 0.65 : 0.5, g - (this.ms > 33 ? 0.2 : 0.1)); this.flips++; this.set(); } else if (this.shed < 2) { this.shed++; this.set(); } } else if (this.fast > 14 && g < 1 && this.flips < 5) { this.fast = 0; Gfx.dyn = Math.min(1, g + 0.1); this.flips++; this.set(); }
+    const d = now - this.last; this.last = now; if (d > 250 || d < 2 || document.hidden || Game.mode !== OpenWorld || !Game.fps || UI.menuOpen) { this.wait = Math.max(this.wait, 1.2); return; } if ((this.wait -= d / 1000) > 0) return; const S = Gfx.s;
+    if (!S.q3) { S.q3 = 1; if (SL_TOUCH && S.gfx === 'low') { Gfx.set('gfx', 'medium'); this.set(); return; } } if (S.sharp) { if (Gfx.dyn !== 1 || this.shed) { Gfx.dyn = 1; this.shed = 0; this.set(); } return; }
+    this.keep -= d / 1000; this.ms = this.ms ? this.ms + (d - this.ms) * 0.05 : d; const g = Gfx.dyn || 1, T = SL_TOUCH ? 22.4 : 21.5;
+    if (this.ms > T) { this.slow += d / 1000; this.fast = 0; } else if (this.ms < 18.2) { this.fast += d / 1000; this.slow = Math.max(0, this.slow - d / 1000); } else { this.slow = Math.max(0, this.slow - d / 2000); this.fast = 0; }
+    if (this.slow > 0.9) {
+      this.slow = 0; if (!this.half) { this.half = true; this.wait = 1; return; }
+      if (this.d0 && g < this.d0 * 0.8 && this.ms > this.m0 * 0.93) { Gfx.dyn = this.d0; this.d0 = 0; this.keep = 60; if (this.shed < 2) this.shed++; this.set(); return; }
+      if (this.keep > 0) { if (this.shed < 2) { this.shed++; this.set(); } return; } if (!this.d0) { this.d0 = g; this.m0 = this.ms; }
+      const lo = this.shed < 2 ? this.LO : this.LO2; if (g > lo + 0.01) { Gfx.dyn = Math.max(lo, g * clamp(Math.sqrt(20 / this.ms), 0.74, 0.93)); this.set(); } else if (this.shed < 2) { this.shed++; this.set(); }
+    } else if (this.fast > 10 && g < 0.99 && this.ups < 5) { this.fast = 0; this.d0 = 0; this.ups++; Gfx.dyn = Math.min(1, g + 0.08); this.set(); }
   },
   set() { this.wait = 1.6; this.ms = 0; Gfx.apply(); if (this.shed > 0) { Post.bloomOn = false; if (typeof PHSurf !== 'undefined' && PHSurf.far) PHSurf.far.value = Math.min(PHSurf.far.value, this.shed > 1 ? 5 : 9); } }
 };
-if (SL_TOUCH) { window.SL_CAP = 13; Gfx.dyn = 0.9; }
+SLFx.noDR = true; if (SL_TOUCH) { window.SL_CAP = 13; Gfx.dyn = 0.8; Object.assign(GFX_PRESETS.low, { pr: 1.1 }); Object.assign(GFX_PRESETS.medium, { pr: 1.6 }); Object.assign(GFX_PRESETS.high, { pr: 2 }); Object.assign(GFX_PRESETS.ultra, { pr: 2.5 }); }
+{ const st = Gfx.set; Gfx.set = function (k) { if (k === 'gfx') { VPPerf.d0 = VPPerf.ups = VPPerf.shed = VPPerf.keep = VPPerf.slow = VPPerf.ms = 0; VPPerf.wait = 3; if (typeof PHSurf !== 'undefined') PHSurf.far.value = SL_TOUCH ? 12 : 25; } return st.apply(this, arguments); }; }
 {
   const rn = Post.render; Post.render = function () { const m = R.renderer.shadowMap, k = VPPerf.half && Game.mode === OpenWorld; if (k) { VPPerf.n++; m.autoUpdate = (VPPerf.n & 1) === 0; if (R.scene !== VPPerf.sc) { VPPerf.sc = R.scene; m.autoUpdate = true; } } else m.autoUpdate = true; return rn.apply(this, arguments); };
   const up = OpenWorld.update; OpenWorld.update = function (dt) { const r = up.apply(this, arguments); if (Game.mode === this && this.W && this.W.sora) { VPPerf.clock(performance.now()); if ((VPPerf.T -= dt) <= 0) { VPPerf.T = 0.22; try { VPPerf.lod(); } catch (e) { if (!VPPerf._w) { VPPerf._w = 1; console.error(e); } } } } return r; };

@@ -4,7 +4,7 @@ const PH = {
   T: {}, img: {}, w: {},
   tex(k, srgb, o = {}) {
     const id = k + (srgb ? 's' : ''); if (this.T[id]) return this.T[id]; const t = this.T[id] = new THREE.Texture(); t.wrapS = THREE.RepeatWrapping; t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; if (srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = SL_TOUCH ? 4 : 12; if (o.flat) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
-    this.load(k, im => { t.image = im; t.needsUpdate = true; if (o.then) o.then(t); }, SL_TOUCH && !o.full ? 0.5 : 1); return t;
+    this.load(k, im => { t.image = im; t.needsUpdate = true; if (o.then) o.then(t); }, SL_TOUCH && !o.full && !(srgb && /A$/.test(k)) ? 0.5 : 1); return t;
   },
   load(k, f, s) { const id = k + s; if (this.img[id]) return f(this.img[id]); const w = this.w[id]; if (w) { w.push(f); return; } this.w[id] = [f]; const im = new Image(); im.onload = () => { let r = im; if (s < 1) { r = document.createElement('canvas'); r.width = im.width * s; r.height = im.height * s; const g = r.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, r.width, r.height); } this.img[id] = r; for (const q of this.w[id]) q(r); this.w[id] = []; }; im.src = PH_D[k]; },
   /* name: picture, metres across, how hard light catches the relief, how much the picture shows, how deep the joints go in metres, picture of the heights */
