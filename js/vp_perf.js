@@ -23,7 +23,7 @@ const VPPerf = {
     if (this.ms > (SL_TOUCH ? 22.6 : 21.5)) { this.slow += d / 1000; this.fast = 0; } else if (this.ms < 18.2) { this.fast += d / 1000; this.slow = Math.max(0, this.slow - d / 1000); } else { this.slow = Math.max(0, this.slow - d / 2000); this.fast = 0; }
     if (this.slow > 1.0) { this.slow = 0; if (!this.half) { this.half = true; this.wait = 1; return; } if (g > (this.shed < 2 ? 0.67 : 0.52)) { Gfx.dyn = Math.max(this.shed < 2 ? 0.65 : 0.5, g - (this.ms > 33 ? 0.2 : 0.1)); this.flips++; this.set(); } else if (this.shed < 2) { this.shed++; this.set(); } } else if (this.fast > 14 && g < 1 && this.flips < 5) { this.fast = 0; Gfx.dyn = Math.min(1, g + 0.1); this.flips++; this.set(); }
   },
-  set() { this.wait = 1.6; this.ms = 0; Gfx.apply(); if (this.shed > 0) Post.bloomOn = false; }
+  set() { this.wait = 1.6; this.ms = 0; Gfx.apply(); if (this.shed > 0) { Post.bloomOn = false; if (typeof PHSurf !== 'undefined' && PHSurf.far) PHSurf.far.value = Math.min(PHSurf.far.value, this.shed > 1 ? 5 : 9); } }
 };
 if (SL_TOUCH) { window.SL_CAP = 13; Gfx.dyn = 0.9; }
 {
