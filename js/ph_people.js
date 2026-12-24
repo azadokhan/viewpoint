@@ -32,7 +32,7 @@
   };
   P.mat = function (pal, eye) {
     const fid = P._fid;
-    const m = m0.call(this, pal, eye), u = m.userData.u; u.tSkin = { value: PH.tex('skin', true, { clamp: 1 }) }; u.tHair = { value: PH.tex('hair', false, { clamp: 1 }) }; u.tCl = { value: PH.tex('concN', false) }; u.uRest = { value: fid >= 5 ? 0.40 : 0.24 }; { const h = u.uPal.value[6], q = {}; h.getHSL(q); if (q.s > 0.55 && q.l > 0.12) h.lerp(new THREE.Color(0.17, 0.062, 0.022), 0.8); } if (fid != null) { const c = new THREE.Color(ID(fid).c); u.uPal.value[0].copy(c).multiplyScalar(fid % 5 === 2 ? 1.0 : 0.70); } m.side = THREE.DoubleSide; const b0 = m.onBeforeCompile;
+    const m = m0.call(this, pal, eye), u = m.userData.u; u.tSkin = { value: PH.tex('skin', true, { clamp: 1 }) }; u.tHair = { value: PH.tex('hair', false, { clamp: 1 }) }; u.tCl = { value: PH.tex('concN', false) }; u.uRest = { value: fid >= 5 ? 0.40 : 0.24 }; { const h = u.uPal.value[6], q = {}; h.getHSL(q); if (q.s > 0.55 && q.l > 0.12) h.lerp(new THREE.Color(0.085, 0.030, 0.011), 0.92); } if (fid != null) { const c = new THREE.Color(ID(fid).c); u.uPal.value[0].copy(c).multiplyScalar(fid % 5 === 2 ? 1.0 : 0.70); } m.side = THREE.DoubleSide; const b0 = m.onBeforeCompile;
     m.onBeforeCompile = sh => {
       b0.call(m, sh); sh.vertexShader = sh.vertexShader.replace('attribute float aP, aT;', 'attribute float aP, aT; attribute vec3 aJ, aB; uniform float uOpen, uRest;').replace('vPart = aP;', 'transformed += aJ * uTalk * 0.42 + aB * (uRest + (1.0 - uRest) * (1.0 - uOpen)); vPart = aP;');
       sh.fragmentShader = sh.fragmentShader.replace('uniform vec3 uPal[12]', 'uniform sampler2D tSkin, tHair, tCl; float phSk, phCl; uniform vec3 uPal[12]').replace('int pi = int(vPart + 0.5); vec3 pc = uPal[pi];', 'int pi = int(vPart + 0.5); phSk = 0.0; phCl = 0.0; vec3 pc = uPal[pi > 11 ? 0 : pi];')
@@ -51,6 +51,6 @@ if (phCl < -0.5) normal = normalize(vNormal);
   };
   P.dress = function (hum, s) {
     if (!s.face || s.face.fid == null) { const F = s.face || {}, k = (new THREE.Color(s.pal[1]).getHex() * 0.61803 + new THREE.Color(s.pal[6]).getHex() * 0.3247) % 1, hc = new THREE.Color(s.pal[6]), grey = Math.abs(hc.r - hc.b) < 0.05 && hc.g > 0.2; s = Object.assign({}, s, { face: Object.assign({}, F, { fid: F.id != null ? F.id : P.faceOf(s.g, s.pal[0], k, grey) }) }); }
-P._fid = s.face.fid; try { return d0.call(this, hum, s); } finally { P._fid = null; }
+P._fid = s.face.fid; try { const r = d0.call(this, hum, s); if (s.suit) { const c = hum.sk.material.userData.u.uPal.value[5]; c.setRGB(c.r * 0.62, c.g * 0.34, c.b * 0.40); } return r; } finally { P._fid = null; }
   };
 }
