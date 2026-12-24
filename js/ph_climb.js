@@ -1,0 +1,54 @@
+'use strict';
+/* ph_climb.js: climbing like somebody with weight. Opposite hand and foot move together; whatever is holding stays exactly where it was put
+   until the body has gone past it; the reaching shoulder leads, the hips follow, and at rest one hand is high, one knee is up. */
+const PHClimb = {
+  // limb, side, how far out, middle of its range, share of the cycle offset
+  K: [['arm', 'L', 0.235, 1.53, 0], ['leg', 'R', -0.19, 0.42, 0.07], ['arm', 'R', -0.235, 1.53, 0.5], ['leg', 'L', 0.19, 0.42, 0.57]], X: V3(1, 0, 0), _b: new THREE.Matrix4(), _q: new THREE.Quaternion(), _q2: new THREE.Quaternion(), _p: new THREE.Quaternion(), _e: new THREE.Euler(),
+  /* metres climbed in one full cycle, and the share of it each limb holds on */
+  cycle(S) { return clamp(0.72 + 0.215 * S, 0.8, 2.3); }, duty(L, leg) { return clamp((leg ? 0.68 : 0.78) / L, 0.3, 0.6); },
+  /* the spot on the wall for a point near it: the wall itself, or the edge if there is no wall there */
+  touch(p, n, off, leg) { const o = p.clone().addScaledVector(n, 1.0), h = vpRay(o, n.clone().negate(), 1.9); if (!h) return null; o.addScaledVector(n, -h.t); const b = VPM.bo || 0, k = Math.max(b - 0.2, Math.min(b + 0.28, SoBump.out(o.x, o.z, n, 0, o.y - 0.09, o.y + (leg ? 0.04 : 0.12), 0.07))); return o.addScaledVector(n, Math.max(0, k) + off); },
+  /* point a hand or foot: y and z axes in the world, blended in by w */
+  aim(J, Y, Z, w) { const X = V3().crossVectors(Y, Z).normalize(), z = V3().crossVectors(X, Y); this._q.setFromRotationMatrix(this._b.makeBasis(X, Y, z)); J.parent.getWorldQuaternion(this._p).invert(); this._q.premultiply(this._p); J.quaternion.slerp(this._q, w); }
+};
+SLBody.prototype.climbHands = function (dt, pos, s) {
+  const C = PHClimb, h = this.h, j = h.j, n = s.n, T = V3(-n.z, 0, n.x), v = s.vel, vx = v.x * T.x + v.z * T.z, S = Math.hypot(vx, v.y), mv = S > 0.35, pz = h.root.scale.x, wd = s.wd == null ? 0.42 : s.wd; let G = this.gr;
+  if (!G) { G = this.gr = { ph: Math.random() < 0.5 ? 0 : 0.5, w: 0, D: [0, 1], L: C.K.map(() => null), side: 0, go: 0, still: 0, t: Math.random() * 20, hx: 0, hy: 0, a: 0 }; h.root.updateMatrixWorld(true); C.K.forEach((k, i) => { const p = V3(); j[(k[0] === 'arm' ? 'hand' : 'foot') + k[1]].getWorldPosition(p); G.L[i] = { p, a: p.clone(), u: -1, y: 0, jx: 0 }; }); }
+  G.t += dt; G.w = Math.min(1, G.w + dt / 0.16); const w = smooth(G.w), kd = 1 - Math.exp(-12 * dt); if (mv) { G.D[0] += (vx / S - G.D[0]) * kd; G.D[1] += (v.y / S - G.D[1]) * kd; } G.go = damp(G.go, mv ? 1 : 0, mv ? 10 : 6, dt); const dx = G.D[0], dy = G.D[1], sl = clamp((Math.abs(dx) - 0.3) / 0.5, 0, 1), cy = lerp(C.cycle(S), 0.86, sl); if (mv) G.ph = (G.ph + S * dt / cy) % 1; const f = G.ph * TAU, rs = Math.cos(f - 0.42 * TAU); // rs: 1 as the left hand arrives high, -1 as the right does
+  G.side = damp(G.side, mv ? rs * clamp(Math.abs(dy) + 0.35, 0, 1) : G.rest || 0, mv ? 16 : 5, dt); const sd = G.side, br = Math.sin(G.t * 1.7), idle = 1 - G.go, hard = clamp((S - 3) / 3, 0, 1);
+  // the body: chest in, hips a little out, weight over the hand that is holding
+  const E = C._e.set(0.17 + hard * 0.05 + br * 0.008 * idle, 0, (-dx * 0.16 * G.go + sd * 0.035) * w, 'YXZ'), q = h.root.quaternion.copy(this.q).multiply(C._q.setFromEuler(E)), piv = V3(0, 0.95 * pz, 0).applyQuaternion(q), pull = Math.sin(f * 2 - 0.9) * G.go; h.root.position.set(pos.x - piv.x, pos.y + 0.95 * pz - piv.y + (pull * (0.028 + hard * 0.03) * dy - 0.03 * idle + br * 0.006 * idle) * w, pos.z - piv.z).addScaledVector(T, -sd * 0.045 * w).addScaledVector(n, (0.02 + pull * 0.018 - br * 0.006 * idle) * w);
+  const set = (J, x, y, z) => { const r = j[J].rotation; r.set(lerp(r.x, x, w), lerp(r.y, y, w), lerp(r.z, z, w)); }; const look = clamp(dy * 0.42 * G.go + 0.12, -0.35, 0.5); set('hips', 0.05, sd * 0.16 * G.go, -sd * 0.13); set('spine', 0.06 + hard * 0.05, -sd * 0.26, sd * 0.2); set('chest', br * 0.016, -sd * 0.08, sd * 0.06);
+  { const gy = PHN.n(G.t * 0.33, 1) * 0.75 * idle, gx = PHN.n(G.t * 0.27, 2) * 0.22 * idle; G.hx = damp(G.hx, -look + gx + (dy < -0.4 ? 0.55 * G.go : 0), 6, dt); G.hy = damp(G.hy, dx * 0.7 * G.go + (dy < -0.4 ? 0.5 * G.go : 0) + gy + sd * 0.1, 6, dt); set('neck', G.hx * 0.45 - 0.05, G.hy * 0.4 + sd * 0.12, -sd * 0.08); set('head', G.hx * 0.6 - 0.08, G.hy * 0.6 + sd * 0.12, -sd * 0.08); }
+  h.root.updateMatrixWorld(true);
+  // the limbs
+  const base = V3(pos.x, pos.y, pos.z).addScaledVector(n, -wd), home = (k, ox, oy, off) => base.clone().addScaledVector(T, k[2] + ox).addScaledVector(n, off).setY(pos.y + (k[3] + oy) * pz); let busy = 0; for (const l of G.L) if (l.u >= 0) busy++; G.still = mv ? 0 : G.still + dt;
+  C.K.forEach((k, i) => {
+    const l = G.L[i], leg = k[0] === 'leg', off = leg ? 0.135 : 0.05, be = lerp(C.duty(cy, leg), 0.56, sl), pl = be * cy, p = (G.ph + 1 - k[4]) % 1, sw = 1 - be;
+    if (mv) { // swing: let go behind, arrive ahead of where the body will be
+      const inS = p < sw; if (inS && l.u < 0) { l.u = 0; l.t = null; l.a.copy(l.p); l.jx = (Math.random() - 0.5) * 0.07; l.st = 0; } if (l.u >= 0 && (inS || l.u < 0.999)) { const u = inS ? Math.max(l.u, p / sw) : Math.min(1, l.u + dt / 0.15); l.u = u; const rem = (1 - u) * sw * cy,  t0 = home(k, dx * (rem + pl * 0.5) + l.jx * (1 - sl) + Math.sign(k[2]) * sl * (leg ? 0.10 : 0.09), dy * (rem + pl * 0.5) + sl * (leg ? -0.08 : 0.1), off), t = C.touch(t0, n, off, leg); if (t) { if (l.t) l.t.lerp(t, 1 - Math.exp(-22 * dt)); else l.t = t; } else { l.t = t0; if (!leg) for (let y = t0.y; y > pos.y + 1; y -= 0.12) { const t2 = C.touch(t0.clone().setY(y), n, off, leg); if (t2) { l.t = t2; break; } } } const e = lerp(smooth(u), 1 - Math.pow(1 - u, 2.4), leg ? 0.25 : 0.5); l.p.lerpVectors(l.a, l.t, e).addScaledVector(n, Math.pow(Math.sin(u * Math.PI), 0.8) * (leg ? 0.09 : 0.15 + hard * 0.05)); if (u >= 1) { l.u = -1; l.p.copy(l.t); hit(leg, S); } } }
+    else { // hanging there: finish the move, then settle into a hold that looks held
+      if (l.u >= 0 && !l.st) { l.st = 1; l.a.copy(l.p); l.u = 0; l.t = null; busy = 9; } const hi = G.rest > 0 ? (k[1] === 'L') !== leg : (k[1] === 'R') !== leg; if (!l.r || l.u < 0) l.r = home(k, leg ? (hi ? Math.sign(k[2]) * 0.09 : 0) : Math.sign(k[2]) * (hi ? 0.02 : 0.09), leg ? (hi ? 0.27 : -0.21) : (hi ? 0.31 - (VPM.bo || 0) * 0.45 : -0.03), off); if (l.u < 0 && busy < 1 && G.still > 0.22 && l.p.distanceTo(l.r) > 0.13) { l.u = 0; l.a.copy(l.p); l.st = 1; busy++; } if (l.u >= 0) { l.u = Math.min(1, l.u + dt / 0.26); const t = l.t || (l.t = C.touch(l.r, n, off, leg) || l.r.clone()), e = smooth(l.u); l.p.lerpVectors(l.a, t, e).addScaledVector(n, Math.sin(l.u * Math.PI) * 0.08); if (l.u >= 1) { l.u = -1; l.t = null; hit(leg, 1); } } }
+    if (mv && l.u < 0) l.t = null; if (mv && i === 0) G.rest = rs > 0 ? 1 : -1;
+    // knees out and up, elbows down and out
+    const sx = Math.sign(k[2]), at = l.p, pole = leg ? V3(n.x * 0.5, 0.55, n.z * 0.5).addScaledVector(T, sx * 0.95) : V3(n.x * 0.55, -0.75, n.z * 0.55).addScaledVector(T, sx * 0.7); const J = j[(leg ? 'hip' : 'sh') + k[1]], far = J.getWorldPosition(V3()).distanceTo(at), mx = (leg ? 0.866 : 0.577) * pz; if (l.u < 0 && far > mx + 0.085 && w > 0.9 && mv) { l.u = 0; l.t = null; l.a.copy(l.p); l.st = 0; } VIK.reach(h, k[0], k[1], at, pole, w); h.root.updateMatrixWorld(true);
+    const air = l.u >= 0 ? Math.sin(clamp(l.u, 0, 1) * Math.PI) : 0; if (leg) { const o = T.clone().multiplyScalar(sx * 0.38); C.aim(j['foot' + k[1]], V3(n.x * 0.82, 0.5, n.z * 0.82), V3(-n.x * 0.5, 0.82, -n.z * 0.5).add(o).normalize(), w * (1 - air * 0.45)); } else { const F = V3(0, 0.95, 0).addScaledVector(T, sx * 0.16).addScaledVector(n, air * 0.55).normalize(), Y = F.clone().negate(), X = n.clone().multiplyScalar(sx); C.aim(j['hand' + k[1]], Y, V3().crossVectors(X, Y).normalize(), w * (1 - air * 0.35)); }
+  });
+  // what the limbs did becomes where the next pose starts from, so letting go of the wall never snaps
+  for (const J of ['shL', 'shR', 'elL', 'elR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'spine', 'hips', 'neck', 'head', 'handL', 'handR', 'footL', 'footR']) { const r = j[J].rotation, c = this.cur[J]; if (c) { c[0] = r.x; c[1] = r.y; c[2] = r.z; } } h.root.updateMatrixWorld(true);
+  function hit(leg, sp) { if (s !== inpHero()) return; Sfx.noise({ type: leg ? 'lowpass' : 'bandpass', freq: leg ? 420 : 900, q: 0.8, gain: (leg ? 0.045 : 0.03) + Math.min(0.03, sp * 0.005), dur: 0.05 }); }
+  function inpHero() { return Snap.body && Snap.body.h === h ? s : null; }
+};
+/* the scarf lies on the back instead of cutting through it */
+{
+  const tl = SLBody.prototype.tail; SLBody.prototype.tail = function (dt) {
+    const r = tl.apply(this, arguments), M = this.h.j.spine.matrixWorld, I = PHClimb._b.copy(M).invert(), p = this._sp || (this._sp = V3()); let ch = false; for (let i = 1; i < this.scarf.length; i++) { const q = this.scarf[i]; p.copy(q).applyMatrix4(I); if (Math.abs(p.x) < 0.27 && p.y < 0.52 && p.y > -0.95 && p.z > -0.215 && p.z < 0.24) { p.z = -0.215; p.applyMatrix4(M); this.old[i].add(p).sub(q); q.copy(p); ch = true; } } if (ch) this.rib.set(this.scarf); return r; };
+}
+/* over a roof lip: the right foot steps up onto it, the left swings over and finds the roof on the other side */
+{
+  const p0 = SLBody.prototype.pose; SLBody.prototype.pose = function (dt, pos, s) {
+    const r = p0.apply(this, arguments), K = VPM.kin; if (this !== Snap.body || !K || !K.lip) return r; const u = Math.min(1, K.t / K.d), [E, N, o, y, h] = K.lip, T = V3(N.z, 0, -N.x), at = (a, yy, b) => E.clone().addScaledVector(N, a).addScaledVector(T, b).setY(yy), H = this.h, top = y + h + 0.085, ease = (a, b) => smooth(clamp((u - a) / (b - a), 0, 1)), mix = (P, k) => { let i = 0; while (i < P.length - 2 && u > P[i + 1][0]) i++; const [a, A] = P[i], [b, B] = P[i + 1], e = smooth(clamp((u - a) / (b - a), 0, 1)); return A.clone().lerp(B, e).addScaledVector(V3(0, 1, 0), Math.sin(e * Math.PI) * k); };
+    const low = Math.max(K.p0.y + 0.55, y - 0.75), wall = 0.15, wR = ease(0.04, 0.16) * (1 - ease(0.82, 0.97)), wL = ease(0.04, 0.16) * (1 - ease(0.9, 1)), kn = V3(-N.x * 0.7, 0.7, -N.z * 0.7);
+    const f = mix([[0, at(o + wall, low, 0.16)], [0.3, at(o + wall, low, 0.16)], [0.52, at(o * 0.5, top, 0.13)], [0.8, at(o * 0.5, top, 0.13)], [1, at(-0.35, y + 0.09, 0.12)]], 0.12), g = mix([[0, at(o + wall, low - 0.35, -0.17)], [0.44, at(o + wall, low - 0.2, -0.17)], [0.66, at(o * 0.55, top + 0.14, -0.15)], [0.9, at(-0.5, y + 0.09, -0.13)], [1, at(-0.55, y + 0.09, -0.13)]], 0.06);
+    VIK.reach(H, 'leg', 'R', f, kn.clone().addScaledVector(T, 0.45), wR); VIK.reach(H, 'leg', 'L', g, kn.clone().addScaledVector(T, -0.45), wL); H.root.updateMatrixWorld(true); for (const J of ['hipL', 'hipR', 'kneeL', 'kneeR']) { const q = H.j[J].rotation, c = this.cur[J]; if (c) { c[0] = q.x; c[1] = q.y; c[2] = q.z; } } return r; };
+}
