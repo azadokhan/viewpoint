@@ -45,7 +45,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* ---------------- renderer ---------------- */
 const R = {
   init() {
-    const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const r = new THREE.WebGLRenderer({ antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     r.setSize(innerWidth, innerHeight);
     r.outputEncoding = THREE.sRGBEncoding;

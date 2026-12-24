@@ -2,12 +2,13 @@
 /* ph_carlook.js: what cars are made of. Lacquer over pigment with road dirt low down and behind the wheels, pressed creases and door gaps, dark glass
    that mirrors the street and lets you see the seats up close, lamps with a lens and a bulb that come on at dusk and brighten under braking, worn tyres and dusty rims. */
 const PHCarLook = (() => {
-  const HEAD = `varying vec3 vL, vLn, vZv; varying vec2 vT; uniform vec4 uC0, uC1, uC2, uC3; uniform float uSt; uniform sampler2D tLb; float clD, clK, clA, clB;
+  const HEAD = `varying vec3 vL, vLn, vZv; varying vec2 vT; uniform vec4 uC0, uC1, uC2, uC3, uDoor; uniform float uSt; uniform sampler2D tLb; float clD, clK, clA, clB;
 // what stands round a car in a street: road below, walls with windows either side, sky above them
 vec3 clStreet(vec3 sky, vec3 p, vec3 r, float k){ vec2 a = abs(r.xz) + 1e-3; float ax = step(a.x, a.y), t = 13.0 / max(a.x, a.y), h = p.y + r.y * t, u = mix(p.z + r.z * t, p.x + r.x * t, ax), sd = mix(step(0.0, r.x), 2.0 + step(0.0, r.z), ax), id = floor(u / 12.0) + sd * 37.0, H = 5.0 + 21.0 * soH(vec2(id, sd)), q = soH(vec2(id, 4.0));
   vec2 w = vec2(fract(u / 2.7), fract(h / 3.3)); float win = smoothstep(0.2, 0.27, w.x) * smoothstep(0.2, 0.27, 1.0 - w.x) * step(0.28, w.y) * step(w.y, 0.84), lit = step(0.72, soH(floor(vec2(u / 2.7, h / 3.3)) + sd)) * (1.0 - uDay);
   vec3 b = mix(vec3(0.34, 0.27, 0.21), vec3(0.33, 0.34, 0.35), q) * (0.05 + 0.75 * uDay); b = mix(b, b * 0.32 + vec3(0.9, 0.62, 0.32) * lit * 0.5, win * k); vec3 c = mix(sky, b, smoothstep(H + 0.7, H - 0.7, h) * 0.88); return mix(c, vec3(0.115, 0.112, 0.108) * (0.05 + 0.95 * uDay), smoothstep(0.5, -0.5, h)); }
 `, IN = `#include <normal_fragment_maps>
+  if (uDoor.x > 0.5 && uC3.w > 0.5) { bool dn = vL.x * uDoor.y > uC0.z * 0.52 && vL.z < uC1.x && vL.z > uC1.y && vL.y > uC1.w && vL.y < uDoor.z && abs(vLn.x) > 0.22; if (uDoor.x < 1.5 ? dn : !dn) discard; } if (uDoor.w > 0.5) { if (!gl_FrontFacing) { diffuseColor.rgb = vec3(0.030, 0.029, 0.028) * (0.7 + 0.6 * step(0.5, fract(vL.y * 6.0))); normal = -normal; } }
   vec3 P = vL, N0 = normalize(vLn), upV = viewMatrix[1].xyz, C = diffuseColor.rgb; clD = length(vSoW - cameraPosition); clK = 1.0 - smoothstep(9.0, 24.0, clD); float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
 `;
   const FS = {
@@ -46,7 +47,7 @@ vec3 clStreet(vec3 sky, vec3 p, vec3 r, float k){ vec2 a = abs(r.xz) + 1e-3; flo
   const tick = {};
   const make = (kind, u = {}) => {
     const m = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.3, metalness: 0 }); m.userData.dt = 0; m.userData.cl = kind;
-    const U = { uC0: { value: new THREE.Vector4(1.5, 0.35, 0.94, 0.75) }, uC1: { value: new THREE.Vector4() }, uC2: { value: new THREE.Vector4() }, uC3: { value: new THREE.Vector4(2.3, 0, 0, 0) }, uSt: { value: 1 }, tLb: { value: kind === 'trim' ? labels() : null } }; for (const k in u) U[k].value = u[k]; m.userData.U = U;
+    const U = { uDoor: { value: new THREE.Vector4() }, uC0: { value: new THREE.Vector4(1.5, 0.35, 0.94, 0.75) }, uC1: { value: new THREE.Vector4() }, uC2: { value: new THREE.Vector4() }, uC3: { value: new THREE.Vector4(2.3, 0, 0, 0) }, uSt: { value: 1 }, tLb: { value: kind === 'trim' ? labels() : null } }; for (const k in u) U[k].value = u[k]; m.userData.U = U;
     if (kind === 'glass') m.transparent = true;
     if (kind === 'lamp') { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     m.onBeforeCompile = sh => {
@@ -54,10 +55,10 @@ vec3 clStreet(vec3 sky, vec3 p, vec3 r, float k){ vec2 a = abs(r.xz) + 1e-3; flo
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aT; varying vec3 vL, vLn, vZv; varying vec2 vT; uniform float uDay, uSt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position; vLn = normal; vT = aT; vZv = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));');
       if (kind === 'lamp') sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
   if (color.r < 0.01) { vec4 q = modelMatrix * vec4(position, 1.0); q.y = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).y + 0.05; vec4 e = viewMatrix * q; gl_Position = uDay > 0.84 || uSt < 0.5 || e.z < -75.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * e; }`);
-      let f = sh.fragmentShader.replace('#include <normal_fragment_maps>', FS[kind]).replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n${kind === 'trim' || kind === 'wheel' ? '' : 'material.specularColor = vec3(0.052) * (1.0 - clA * 0.75);'}`);
-      if (kind !== 'wheel') f = f.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n{ vec3 cr = inverseTransformDirection(reflect(-geometry.viewDir, normal), viewMatrix), st = clStreet(radiance, vSoW, cr, clK); if (uGI > 0.5 && uIns < 0.5 && clD < 45.0) { vec3 am = (irradiance + iblIrradiance) * RECIPROCAL_PI; vec4 h = soHit(vSoW + vec3(0.0, 0.25, 0.0) + cr * 0.6, cr, am); vec3 q = mix(soSkyC(cr), h.rgb, h.a); st = mix(q, st, smoothstep(30.0, 45.0, clD)); } radiance = st; }');
+      let f = sh.fragmentShader.replace('if (uGI > 0.5 && uIns < 0.5 && phB.z < -0.5) { float od', 'if (false) { float od') /* a car does not stand in its own shade */.replace('#include <normal_fragment_maps>', FS[kind]).replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n${kind === 'trim' || kind === 'wheel' ? '' : 'material.specularColor = vec3(0.052) * (1.0 - clA * 0.75);'}`);
+      if (kind !== 'wheel') f = f.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n{ vec3 cr = inverseTransformDirection(reflect(-geometry.viewDir, normal), viewMatrix), st = clStreet(radiance, vSoW, cr, clK); if (uGI > 0.5 && uIns < 0.5 && clD < 45.0) { vec3 am = (irradiance + iblIrradiance) * RECIPROCAL_PI; vec4 h = soHit(vSoW + vec3(0.0, 0.25, 0.0) + cr * 0.6, cr, am); vec3 q = mix(soSkyC(cr), h.rgb, h.a); st = mix(q, st, smoothstep(30.0, 45.0, clD)); } radiance = (st.x >= 0.0 && st.y >= 0.0 && st.z >= 0.0) ? min(st, vec3(40.0)) : vec3(0.08) * uDay; }');
       if (kind === 'glass') f = f.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectSpecular /= diffuseColor.a; reflectedLight.directSpecular /= diffuseColor.a;');
-      if (kind === 'paint' || kind === 'trim' || kind === 'far') f = f.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.55 + 0.45 * smoothstep(0.1, 0.85, vL.y);');
+      if (kind === 'paint' || kind === 'trim' || kind === 'far') f = f.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.70 + 0.30 * smoothstep(0.1, 0.85, vL.y);\nif (uIns < 0.5) reflectedLight.indirectDiffuse = max(reflectedLight.indirectDiffuse, max(diffuseColor.rgb, vColor.rgb * 0.30) * vec3(0.150, 0.172, 0.200) * (0.03 + 0.97 * uDay) * (0.55 + 0.45 * smoothstep(0.1, 0.9, vL.y)));');
       sh.fragmentShader = f;
     };
     m.customProgramCacheKey = () => 'clCar_' + kind; return m;
@@ -77,7 +78,7 @@ vec3 clStreet(vec3 sky, vec3 p, vec3 r, float k){ vec2 a = abs(r.xz) + 1e-3; flo
     if (S && !S.bike && !S.flatCab) { const c = S.cab, ra = S.wr + 0.085, rf = Math.max(c[1][0], c[2][0]), rr = Math.min(c[1][0], c[2][0]), four = T.oc === 'sedan' || T.oc === 'suv' || T.oc === 'hatch', bp = (rf + rr) / 2 + (T.oc === 'van' ? 0 : 0.05), front = Math.max(...S.body.map(p => p[0])), belt = c[0][1], bl = Math.min(...S.body.map(p => p[1])); u.uC1 = new THREE.Vector4(Math.min(c[0][0] - 0.1, S.wx - ra - 0.05), T.oc === 'van' ? 0.62 : bp, four ? -S.wx + 0.34 : T.oc === 'van' ? -S.wx + ra + 0.1 : bp - 0.12, bl + 0.13); u.uC2 = new THREE.Vector4(belt, c[0][0] + 0.03, front - 0.2, T.oc === 'suv' || T.oc === 'hatch' || T.oc === 'van' ? -99 : c[3][0] - 0.06); u.uC3 = new THREE.Vector4(front, bl + (T.oc === 'suv' || T.oc === 'hatch' ? 0.36 : T.oc === 'van' ? 0.2 : 0.42), T.w * 0.4, 1); }
     s = { paint: make('paint', u), glass: make('glass', u), off: make('lamp', Object.assign({ uSt: 0 }, u)), run: make('lamp', Object.assign({ uSt: 1 }, u)), brk: make('lamp', Object.assign({ uSt: 2 }, u)) }; sets.set(id, s); return s;
   };
-  return { make, set, labels, PL, tick };
+  return { make, set, labels, PL, tick, sets };
 })();
 /* every car wears them */
 {

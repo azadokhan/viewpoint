@@ -25,14 +25,14 @@ const VPPerf = {
     if (!S.q3) { S.q3 = 1; if (SL_TOUCH && S.gfx === 'low') { Gfx.set('gfx', 'medium'); this.set(); return; } } if (S.sharp) { if (Gfx.dyn !== 1 || this.shed) { Gfx.dyn = 1; this.shed = 0; this.set(); } return; }
     this.keep -= d / 1000; this.ms = this.ms ? this.ms + (d - this.ms) * 0.05 : d; const g = Gfx.dyn || 1, T = SL_TOUCH ? 22.4 : 21.5;
     if (this.ms > T) { this.slow += d / 1000; this.fast = 0; } else if (this.ms < 18.2) { this.fast += d / 1000; this.slow = Math.max(0, this.slow - d / 1000); } else { this.slow = Math.max(0, this.slow - d / 2000); this.fast = 0; }
-    if (this.slow > 0.9) {
-      this.slow = 0; if (!this.half) { this.half = true; this.wait = 1; return; }
+    if (this.slow > 0.5) {
+      this.slow = 0; if (!this.half) { this.half = true; this.wait = 0.5; return; }
       if (this.d0 && g < this.d0 * 0.8 && this.ms > this.m0 * 0.93) { Gfx.dyn = this.d0; this.d0 = 0; this.keep = 60; if (this.shed < 2) this.shed++; this.set(); return; }
       if (this.keep > 0) { if (this.shed < 2) { this.shed++; this.set(); } return; } if (!this.d0) { this.d0 = g; this.m0 = this.ms; }
-      const lo = this.shed < 2 ? this.LO : this.LO2; if (g > lo + 0.01) { Gfx.dyn = Math.max(lo, g * clamp(Math.sqrt(20 / this.ms), 0.74, 0.93)); this.set(); } else if (this.shed < 2) { this.shed++; this.set(); }
-    } else if (this.fast > 10 && g < 0.99 && this.ups < 5) { this.fast = 0; this.d0 = 0; this.ups++; Gfx.dyn = Math.min(1, g + 0.08); this.set(); }
+      const lo = this.shed < 2 ? this.LO : this.LO2; if (g > lo + 0.01) { Gfx.dyn = Math.max(lo, g * clamp(Math.sqrt(17.5 / this.ms), 0.64, 0.93)); this.set(); } else if (this.shed < 2) { this.shed++; this.set(); }
+    } else if (this.fast > 6 && g < 0.99 && this.ups < 6) { this.fast = 0; this.d0 = 0; this.ups++; Gfx.dyn = Math.min(1, g + 0.08); this.set(); }
   },
-  set() { this.wait = 1.6; this.ms = 0; Gfx.apply(); if (this.shed > 0) { Post.bloomOn = false; if (typeof PHSurf !== 'undefined' && PHSurf.far) PHSurf.far.value = Math.min(PHSurf.far.value, this.shed > 1 ? 5 : 9); } }
+  set() { this.wait = 0.8; this.ms = 0; Gfx.apply(); if (this.shed > 0) { Post.bloomOn = false; if (typeof PHSurf !== 'undefined' && PHSurf.far) PHSurf.far.value = Math.min(PHSurf.far.value, this.shed > 1 ? 5 : 9); } }
 };
 SLFx.noDR = true; if (SL_TOUCH) { window.SL_CAP = 13; Gfx.dyn = 0.8; Object.assign(GFX_PRESETS.low, { pr: 1.1 }); Object.assign(GFX_PRESETS.medium, { pr: 1.6 }); Object.assign(GFX_PRESETS.high, { pr: 2 }); Object.assign(GFX_PRESETS.ultra, { pr: 2.5 }); }
 { const st = Gfx.set; Gfx.set = function (k) { if (k === 'gfx') { VPPerf.d0 = VPPerf.ups = VPPerf.shed = VPPerf.keep = VPPerf.slow = VPPerf.ms = 0; VPPerf.wait = 3; if (typeof PHSurf !== 'undefined') PHSurf.far.value = SL_TOUCH ? 12 : 25; } return st.apply(this, arguments); }; }

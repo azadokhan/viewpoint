@@ -19,7 +19,8 @@ const Gfx = {
   _scene: null,
   apply() {
     const P = this.preset(), dpr = window.devicePixelRatio || 1;
-    const q = (P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr)) * (this.dyn || 1), up = !!(P.post && Post.up && Post.ok), pr = up ? Math.min(dpr, Math.max(2, P.pr)) : q; Post.k = up ? Math.min(1, q / pr) : 1; // the screen keeps its own sharpness; only the city is drawn smaller
+    const px = Math.max(1, innerWidth * innerHeight), T = typeof SL_TOUCH !== 'undefined' && SL_TOUCH, g = this.s.gfx, lim = 1e6 * (T ? { low: 0.55, medium: 1.05, high: 1.8, ultra: 3.2 } : { low: 1.2, medium: 2.1, high: 3.3, ultra: 8 })[g] || 2e6; // a tablet has three times the screen of a phone, not three times the chip
+    const q = Math.min((P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr)), Math.sqrt(lim / px)) * (this.dyn || 1), up = !!(P.post && Post.up && Post.ok), pr = up ? Math.max(q, Math.min(dpr, Math.max(2, P.pr), T ? Math.sqrt(2.6e6 / px) : 9)) : q; Post.k = up ? Math.min(1, q / pr) : 1; // the screen keeps its own sharpness; only the city is drawn smaller
     if (R.renderer && Math.abs(R.renderer.getPixelRatio() - pr) > 0.01) { R.renderer.setPixelRatio(pr); R.renderer.setSize(innerWidth, innerHeight); }
     Post.enabled = P.post; Post.bloomOn = P.bloom; Post.samples = P.msaa; Post.resize();
     if (R.scene) this.applyScene(R.scene);

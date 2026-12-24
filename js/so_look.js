@@ -2,7 +2,7 @@
 /* so_look.js: how Sora City is lit and filmed. Soft sun shadows near you, a second shadow map for the whole skyline, blue sky in the shade,
    warm light off the sunny side of the street, air you can see the sun in, glass with rooms behind it; then one film for all of it:
    a gentle curve, real blacks, cool shade against warm light, motion blur, a trace of grain. */
-const SL_TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches || /[?&]touch=1/.test(location.search);
+const SL_TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches || navigator.maxTouchPoints > 1 && /Mac|iPad|iPhone/.test(navigator.platform || '') || /[?&]touch=1/.test(location.search);
 /* the sun lingers near the horizon: long golden evenings and a real blue hour, while the clock and the shops keep their own time */
 const skyHour = h => { const e = Math.sin((h - 6) / 12 * Math.PI), q = Math.asin(Math.sign(e) * Math.pow(Math.abs(e), 1.34)) * 12 / Math.PI; return h < 12 ? 6 + q : 18 - q; };
 const SOU = { uFarS: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 }, uFarPx: { value: 1 / 2048 }, uDay: { value: 1 }, uEnvK: { value: 1 }, uSoT: { value: 0 }, uRimC: { value: new THREE.Color('#cfe0ff') }, uIns: { value: 0 }, uSunD: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uPow: { value: 1 }, uKeyP: { value: new THREE.Vector4(0, -999, 0, 1) }, uKeyC: { value: new THREE.Color(0, 0, 0) }, uBnc: { value: new THREE.Color(0, 0, 0) }, uBncD: { value: new THREE.Vector3(0, 1, 0) } };
@@ -26,6 +26,8 @@ float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, floa
   /* the point-light half of the chunk sits inside an #if of its own already; close the guard we opened */
   C[k] = '#ifndef SO_PCF\n#define SO_PCF 6\n#endif\n' + C[k].replace(/#endif\s*$/, '#endif\n');
 }
+/* a lamp that is off, or too far away to matter, costs nothing */
+{ const C = THREE.ShaderChunk, k = 'lights_fragment_begin', s = C[k], d = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'); C[k] = s.slice(0, d).split('RE_Direct( directLight, geometry, material, reflectedLight );').join('if ( directLight.visible ) { RE_Direct( directLight, geometry, material, reflectedLight ); }') + s.slice(d); }
 const SO_FARGL = `
 varying vec3 vSoW; uniform sampler2D uFarS; uniform mat4 uFarM; uniform float uFarOn, uFarPx, uDay, uEnvK, uSoT, uIns, uPow; uniform vec3 uRimC, uSunD, uKeyC, uBnc, uBncD; uniform vec4 uKeyP;
 #define SO_W
