@@ -68,3 +68,7 @@ const PHMusic = {
   // switched to another app: the music stops with the game
   document.addEventListener('visibilitychange', () => { if (document.hidden) PHMusic.hush(); });
 }
+/* ---------- the people who made the sounds, named in Settings ---------- */
+{
+  const s0 = SLMenu.pSettings; SLMenu.pSettings = function (pg) { const r = s0.apply(this, arguments), p = (a, b) => h('p', { style: 'margin:0 0 8px;font-size:13px;line-height:1.45;opacity:.82' }, h('b', {}, a), h('br'), b); pg.append(h('h4', { style: 'margin-top:22px' }, 'Credits'), p('Music', '"Eclipse", "Discovery", "Intervention", "Sanctuary", "Moonlight" and "Felicity" by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au. "Clear Air" and "Movement Proposition" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0. All cut into loops.'), p('Sounds', '"Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0, cut and mixed. Kenney (kenney.nl), Landeplage, Ben Burnes (abstractionmusic.com) and felix.blume: CC0.'), p('Pictures and shapes', 'Poly Haven textures and skies, MakeHuman heads: CC0. CMU Motion Capture Database: mocap.cs.cmu.edu.')); return r; };
+}
