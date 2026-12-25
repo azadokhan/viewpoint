@@ -126,4 +126,4 @@ const VPCine = { on: false, p: V3(), l: V3(), f: 45, sm: null, play(fn, d, end) 
 }
 $('#slStyle').textContent += '#sobj::before{content:"";position:absolute;inset:-26px -70px -26px -60px;z-index:-1;background:radial-gradient(ellipse at 30% 45%,#0a0d11a8,#0a0d1100 70%)}#sobj em{display:block;font:500 13px/1.45 var(--ui);color:#aeb6c0;margin-top:5px;font-style:normal}#sobj em:empty{display:none}#vpboss{position:fixed;left:50%;top:26px;transform:translateX(-50%);width:min(420px,46vw);z-index:13;pointer-events:none;color:#fff;font:600 14px var(--disp);text-align:center;text-shadow:0 1px 8px #000a}#vpboss[hidden]{display:none}#vpboss u{display:block;height:4px;margin-top:7px;background:#ffffff2e;border-radius:2px;overflow:hidden}#vpboss i{display:block;height:100%;background:#d98a84;transform-origin:0 0;transition:transform .25s}.socine #vpboss{visibility:hidden}body.slt #sobj em{font-size:11.5px}';
 /* a new story, so an old save starts it from the top (gear, points and colours stay) */
-if (SLP.d.sv !== 2) { SLP.d.sv = 2; SLP.d.story = { ch: 0, st: 0, done: 0 }; SLP.save(); }
+
