@@ -8,7 +8,7 @@
 const PHStage = {
   on: null,
   /* a clear place to stand as near as possible to the one asked for */
-  free(p, r = 0.4) { for (let k = 0; k < 46; k++) { const a = k * 2.4, d = k ? 0.3 + k * 0.09 : 0, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, y = FlyEnv.surf(x, z, p.y + 1.5); if (!y.water && Math.abs(y.y - p.y) < 0.4 && VPM.clear(x, y.y + 0.05, z, 1.7, r)) return V3(x, y.y + 0.02, z); } return p.clone(); },
+  free(p, r = 0.4) { for (let k = 0; k < 46; k++) { const a = k * 2.4, d = k ? 0.3 + k * 0.09 : 0, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, y = FlyEnv.surf(x, z, p.y + 1.5); if (!y.water && Math.abs(y.y - p.y) < 0.23 && VPM.clear(x, y.y + 0.05, z, 1.7, r)) return V3(x, y.y + 0.02, z); } return p.clone(); },
   /* where somebody's eyes are; a place works too */
   pt(k, o = V3()) { if (typeof k === 'function') return o.copy(k()); if (k && k.isVector3) return o.copy(k); if (k === 'you') { if (Snap.body) return PHCam.eye(Snap.body.h, o); return o.copy(Player.pos).setY(Player.pos.y + 1.62); } const n = SoStory.npcs.get(k); return n ? PHCam.eye(n.h, o) : o.copy(Player.pos).setY(Player.pos.y + 1.62); },
   fwd(a, b, e, o) { if (b) { this.pt(b, o); o.sub(e); } else { const n = SoStory.npcs.get(a), y = a === 'you' ? (Snap.body ? Snap.body.yaw : 0) : n ? n.yaw : 0; o.set(Math.sin(y), 0, Math.cos(y)); } o.y = 0; if (o.lengthSq() < 1e-4) o.set(0, 0, 1); return o.normalize(); },
