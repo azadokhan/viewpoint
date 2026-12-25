@@ -3,9 +3,9 @@
    pockets, buttons and a real weave; light sinks into skin and comes out warm; eyes are wet; hair shines along its strands and lets the sun through.
    Everything is worked out per pixel from where the point sits on the body, so it costs no extra pieces to draw. */
 const PPeople = {
-  TOP: { tee: 0, hoodie: 1, coat: 2, suit: 3, apron: 4, cop: 5, vest: 6 }, LEG: { jeans: 0, slim: 1, jogger: 2 }, HEM: { coat: 0.52, hoodie: 0.915, suit: 0.83 },
+  TOP: { tee: 0, hoodie: 1, hoodieS: 1, coat: 2, suit: 3, apron: 4, cop: 5, vest: 6 }, LEG: { jeans: 0, slim: 1, jogger: 2 }, HEM: { coat: 0.52, hoodie: 0.915, hoodieS: 0.915, suit: 0.83 },
   /* cloth kinds: 0 cotton 1 ribbed knit 2 wool 3 check 4 stripes 5 quilted 6 cord 7 waxed 8 denim 9 pinstripe */
-  FAB: { tee: [0, 4, 3, 0, 1, 0], hoodie: [0, 5, 0, 8, 1, 0], coat: [2, 7, 2, 3, 2, 6], suit: [2, 9, 2, 6, 2], apron: [0, 4, 3], cop: [0], vest: [5, 0] },
+  FAB: { tee: [0, 4, 3, 0, 1, 0], hoodie: [0, 5, 0, 8, 1, 0], hoodieS: [0, 5, 0, 8, 1, 0], coat: [2, 7, 2, 3, 2, 6], suit: [2, 9, 2, 6, 2], apron: [0, 4, 3], cop: [0], vest: [5, 0] },
   MIX: ['#c9bfa8', '#2d3238', '#7a4a3a', '#4c5a4c', '#8d8f8c', '#a98f5e', '#3c4a5c', '#6b5147'],
   hash(s) { let h = 2166136261; for (const c of (s.pal || []).join('') + s.top + s.hair + s.g + (s.ex || []).join('')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; },
   kit(hum, s) {
