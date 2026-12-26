@@ -425,7 +425,7 @@ const Realism = {
     const day = smooth(clamp((el + 0.1) / 0.36, 0, 1)), dusk = clamp(1 - Math.abs(el) / 0.32, 0, 1), night = 1 - day;
     const st = this.raining, C = sk.c, cam = R.camera.position;
     // the sun by day, the moon by night (the same light, so shadows stay sharp)
-    const sd = V3(Math.cos(ang) * 0.85, Math.max(0.16, el), 0.42).normalize();
+    const sd = V3(Math.cos(ang) * 0.85, typeof PHMovie !== 'undefined' ? Math.max(0.10, PHMovie.low(el)) : Math.max(0.16, el), 0.42).normalize();
     const md = V3(-Math.cos(ang) * 0.6, 0.9, -0.3).normalize();
     const L = day > 0.04 ? sd : md;
     W.sunOff.set(L.x * 160, L.y * 160, L.z * 160);

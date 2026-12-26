@@ -36,7 +36,7 @@ const PHG = {
     P.vel.set(n.x * 7.5, 10.5, n.z * 7.5); P.onGround = false; Snap.air = true; Snap.airT = 0.3; Snap.dashN = 1; VPM.jumps = 0; VPFight.clip = { n: 'airkick', t: 0.06, k: 34 }; VPFight.clipD = 0.42; VPFight.face = Math.atan2(-n.x, -n.z); VPFight.iT = Math.max(VPFight.iT, 0.22); VPFight.combo++; VPFight.comboT = 4; VPFight.addFocus(0.12); Snap.stopT(0.09); OpenWorld.shake(0.7); Snap.cam.kick = 0.6; SLFx.hit = Math.max(SLFx.hit, 0.55);
     FX.particles(w.p, 22, FX.geo.spark, FX.mat('#ffd9a0', true), 10, 0.5, 9); FX.ring(w.p.clone(), '#fff3da', 3.2, 0.25); Sfx.punch(w.p); Sfx.tone({ freq: 190, to: 52, type: 'square', gain: 0.16, dur: 0.22 }); Sfx.noise({ type: 'bandpass', freq: 2600, q: 3, gain: 0.2, dur: 0.12 }); if (navigator.vibrate && SL_TOUCH) try { navigator.vibrate(30); } catch (e) { } if (g && !g.over && w.on) g.hurt(w, D);
   },
-  put(g, tip) { this.L.push(g); if (tip && !this.told) { this.told = 1; OpenWorld.later(2.2, () => { if (this.L.length) VPCity.say(SL_TOUCH ? 'Tap the fist near a marked spot' : 'Left click near a marked spot', 'Your line pulls you in, and you hit it. Keep off the red circles', 8); }); } return g; },
+  put(g, tip) { this.L.push(g); if (tip && !this.told) { this.told = 1; OpenWorld.later(2.2, () => { if (this.L.length) VPCity.say(SL_TOUCH ? 'Tap the fist near a marked spot' : 'Left click near a marked spot', 'Your vine pulls you in, and you hit it. Keep off the red circles', 8); }); } return g; },
   remove(g) { const i = this.L.indexOf(g); if (i >= 0) this.L.splice(i, 1); g.kill(); },
   clear() { for (const g of this.L.slice()) this.remove(g); for (const w of this.warns) { w.q.parent && w.q.parent.remove(w.q); this.wp.push(w.q); } this.warns.length = 0; },
   tick(dt) {

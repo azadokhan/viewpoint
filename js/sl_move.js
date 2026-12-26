@@ -6,8 +6,8 @@ const SLP = { // progress, kept apart from every other save
 };
 SLP.load();
 const SLPARTS = {
-  long: { slot: 'line', name: 'Long Spool', cost: 1, d: 'Reach goes from 58 m to 84 m.' }, winch: { slot: 'line', name: 'Fast Winch', cost: 2, d: 'Reeling in is 70% faster and flings you harder.' }, chain: { slot: 'line', name: 'Chain Clutch', cost: 3, d: 'Latch again within a second of letting go and you gain speed, up to three times.' },
-  yank: { slot: 'head', name: 'Yank Claw', cost: 1, d: 'Hit a person with the line and drag them to you.' }, shock: { slot: 'head', name: 'Shock Tip', cost: 2, d: 'A line hit stuns for a second. Hard to land, hard to ignore.' }, burst: { slot: 'head', name: 'Burst Anchor', cost: 2, d: 'Letting go sets off the anchor: a shove for anyone near it.' },
+  long: { slot: 'line', name: 'Long Vine', cost: 1, d: 'Reach goes from 58 m to 84 m.' }, winch: { slot: 'line', name: 'Quick Curl', cost: 2, d: 'Reeling in is 70% faster and flings you harder.' }, chain: { slot: 'line', name: 'Second Bloom', cost: 3, d: 'Latch again within a second of letting go and you gain speed, up to three times.' },
+  yank: { slot: 'head', name: 'Yank Claw', cost: 1, d: 'Hit a person with the vine and drag them to you.' }, shock: { slot: 'head', name: 'Shock Tip', cost: 2, d: 'A vine hit stuns for a second. Hard to land, hard to ignore.' }, burst: { slot: 'head', name: 'Burst Anchor', cost: 2, d: 'Letting go sets off the anchor: a shove for anyone near it.' },
   dash: { slot: 'boots', name: 'Air Dash', cost: 1, d: 'One dash in the air. Comes back when you latch or land.' }, wall: { slot: 'boots', name: 'Wall Runner', cost: 1, d: 'Run up any wall for a second instead of sliding off it.' }, soft: { slot: 'boots', name: 'Soft Soles', cost: 2, d: 'Land without losing speed, and slam the ground if you drop from high up.' },
   pulse: { slot: 'core', name: 'Pulse Guard', cost: 1, d: 'A short guard. Time it to a hit and the attacker gets stunned instead.' }, sling: { slot: 'core', name: 'Slingshot', cost: 2, d: 'Launch yourself hard where you look. Long recharge.' }, wing: { slot: 'core', name: 'Scarf Wing', cost: 2, d: 'Hold jump while falling to glide.' }
 };
@@ -137,7 +137,7 @@ const Snap = {
 };
 /* ---------- wiring ---------- */
 {
-  const upd = Input.set; Input.set = function (c, on) { if (c === 'Mouse2') { if (on && !this.mouse.r) this.mouse.rDown = true; this.mouse.r = !!on; return; } return upd.apply(this, arguments); }; const ef = Input.endFrame; Input.endFrame = function () { ef.call(this); this.mouse.rDown = false; };
+  const upd = Input.set; Input.set = function (c, on) { /* no mouse? R swings too */ if (c === 'KeyR' && (this.rk || Snap.live())) { this.rk = !!on; c = 'Mouse2'; } if (c === 'Mouse2') { if (on && !this.mouse.r) this.mouse.rDown = true; this.mouse.r = !!on; return; } return upd.apply(this, arguments); }; const ef = Input.endFrame; Input.endFrame = function () { ef.call(this); this.mouse.rDown = false; };
   const pm = Phys.move; Phys.move = function (e, dt) { if (e === Player && Snap.live() && !Snap.swim() && !Player.camLock) return Snap.move(e, dt, pm); return pm.apply(this, arguments); };
   // zoom belongs to nothing now: the right button is the line
   const uw = Player.updateWeapon; Player.updateWeapon = function (dt, sp) { const m = Input.mouse, r = m.r, l = m.l, ld = m.lDown; if (Snap.live()) { m.r = false; if (Snap.strike > 0) { m.l = m.lDown = false; } else if (ld && this.slot === 0 && !(Math.hypot(this.vel.x, this.vel.z) > 9 && !this.onGround)) this.selectSlot(2, true); } try { return uw.apply(this, arguments); } finally { m.r = r; m.l = l; m.lDown = ld; } };

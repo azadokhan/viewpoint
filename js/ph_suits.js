@@ -4,11 +4,11 @@
   const D = SLP.d, C = { stride: 2, reach: 2, spring: 3, grip: 2, force: 4, vane: 2, burn: 3, cell: 4 }; if (D.tup && D.tup.length) D.sparks = (D.sparks | 0) + D.tup.reduce((a, k) => a + (C[k] || 0), 0); if (D.tup || D.tech) { delete D.tup; delete D.tech; SLP.save(); }
 }
 const TFIT = [
-    { n: 'Courier', d: 'The one Mags sewed. Hood, wrist reels, nothing that rattles.', mask: 1, ex: ['kit'], team: 1 },
-    { n: 'Nightline', d: 'Soft matte weave and a deep hood, for roofs with guards on them.', mask: 1, ex: ['kit', 'tk_co_1'], pal: ['#14161a', '#22262c', '#0f1114', '#4d6a7d'], need: ['ko', 10], glow: '#9fc6dd' },
-    { n: 'Rampart', d: 'Hard plates on the shoulders and chest, pouches on the belt.', mask: 3, ex: ['kit', 'tk_sh_1.05', 'tk_ch_1', 'tk_po', 'tk_bo_1'], pal: ['#3d4438', '#7b7f6c', '#2b2f29', '#b98b3e'], need: ['ko', 30], glow: '#ffe2a8' },
-    { n: 'Phase', d: 'Lab prototype. A spine of cells stores what the swing gives back.', mask: 4, ex: ['kit', 'tk_sp', 'tk_vn', 'tk_ga_0.9'], pal: ['#e3e5e6', '#9aa3aa', '#5b636b', '#3f7f8f'], need: ['ch', 4], glow: '#a8ecf2' },
-    { n: 'Summit', d: 'White ceramic and brass, cut for one person. You.', mask: 5, ex: ['kit', 'tk_sh_0.9', 'tk_ch_0.6', 'tk_co_1.2', 'tk_ga_1', 'tk_bo_0.9'], pal: ['#1f2a3a', '#eceae3', '#16202e', '#b8904a'], need: ['ch', 7], glow: '#fff1cf' }];
+    { n: 'Courier', d: 'The one Mags sewed. Hood, wrist reels, nothing that rattles.', mask: 1, ex: [], team: 1 },
+    { n: 'Nightline', d: 'Soft matte weave and a deep hood, for roofs with guards on them.', mask: 1, ex: ['tk_co_1'], pal: ['#14161a', '#22262c', '#0f1114', '#4d6a7d'], need: ['ko', 10], glow: '#9fc6dd' },
+    { n: 'Rampart', d: 'Hard plates on the shoulders and chest, pouches on the belt.', mask: 3, ex: ['tk_sh_1.05', 'tk_ch_1', 'tk_po', 'tk_bo_1'], pal: ['#3d4438', '#7b7f6c', '#2b2f29', '#b98b3e'], need: ['ko', 30], glow: '#ffe2a8' },
+    { n: 'Phase', d: 'Lab prototype. A spine of cells stores what the swing gives back.', mask: 4, ex: ['tk_sp', 'tk_vn', 'tk_ga_0.9'], pal: ['#e3e5e6', '#9aa3aa', '#5b636b', '#3f7f8f'], need: ['ch', 4], glow: '#a8ecf2' },
+    { n: 'Summit', d: 'White ceramic and brass, cut for one person. You.', mask: 5, ex: ['tk_sh_0.9', 'tk_ch_0.6', 'tk_co_1.2', 'tk_ga_1', 'tk_bo_0.9'], pal: ['#1f2a3a', '#eceae3', '#16202e', '#b8904a'], need: ['ch', 7], glow: '#fff1cf' }];
 const TECH = {
   rot: 0, fi() { const f = SLP.d.tfit; return (f && f.web) | 0; }, fit() { return TFIT[this.fi()] || TFIT[0]; },
   got(f) { if (!f.need) return true; const [k, n] = f.need; return (k === 'ko' ? SLP.d.ko | 0 : SLP.d.story.done | 0) >= n; }, needT(f) { const [k, n] = f.need; return k === 'ko' ? `Knock out ${n} people (${Math.min(n, SLP.d.ko | 0)} so far)` : n >= 7 ? 'Finish the story' : `Finish chapter ${n}`; }

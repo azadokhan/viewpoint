@@ -63,7 +63,7 @@ function soFacade(tex, cell, o = {}) { return PHWin.make(tex, cell, o); }
 function soMat(o = {}, ex = {}) {
   const ph = ex.ph || 'conc', base = new THREE.Color(ex.base || '#ffffff'), m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.9 }, o)); m.userData.dt = 0; Object.assign(m.userData, ex.ud || {}); const U = PH.uni(ph); U.uPhB = { value: base }; if (o.map || ex.key === 'lp' || ex.key === 'ne') U.uPh.value.set(3, 0, 0, 0); else if (ex.key === 'm') { U.uPh.value.y *= 0.25; U.uPh.value.z = 0.45; }
   m.onBeforeCompile = sh => { soShade(sh, { pars: PH.pars + 'uniform vec3 uPhB;' + (ex.pars || '') }); Object.assign(sh.uniforms, U); if (ex.uni) Object.assign(sh.uniforms, ex.uni);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nphAim(vSoW); vec3 phC = phCol(); diffuseColor.rgb *= uPhB * phC;\n{ float g = soN(vSoW.xz * 0.9 + vSoW.y * 0.7) * 0.5 + soN(vSoW.xz * 0.13) * 0.5; diffuseColor.rgb *= 0.86 + 0.26 * g; }' + (ex.color || '')).replace('#include <normal_fragment_maps>', PH.norm('1.0')); if (ex.post) ex.post(sh); };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nphAim(vSoW); vec3 phC = mix(vec3(1.0), phCol(), 0.62); diffuseColor.rgb *= uPhB * phC;\n{ float g = soN(vSoW.xz * 0.9 + vSoW.y * 0.7) * 0.5 + soN(vSoW.xz * 0.13) * 0.5; diffuseColor.rgb *= 0.86 + 0.26 * g; }' + (ex.color || '')).replace('#include <normal_fragment_maps>', PH.norm('1.0')); if (ex.post) ex.post(sh); };
   m.customProgramCacheKey = () => 'soMat' + (ex.key || ''); return m; }
 
 /* ---------- the quality ladder ---------- */

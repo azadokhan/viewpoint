@@ -4,7 +4,7 @@ const PHPage = {
   /* why: before it is done. did: afterwards */
   RE: [
     ['You are Ren. You deliver noodles. You moved in with Mags on Sunday, and you do not remember much before that.', 'I delivered three bowls of noodles. The last parcel hums, and it is for the top of the Spire. The handwriting looks like mine.'],
-    ['One parcel left. It goes to Lab Four, at the top of the Spire.', 'The parcel broke something in the lab, and it got into my blood. I fell off the tower, and a line came out of my hand. That night I looked up. There is a city in the sky, upside down. It is OUR city.'],
+    ['One parcel left. It goes to Lab Four, at the top of the Spire.', 'The parcel broke something in the lab, and it got into my blood. I fell off the tower, and a vine came out of my hand. That night I looked up. There is a city in the sky, upside down. It is OUR city.'],
     ['Nobody else can see the city in the sky. Find out if it is real.', 'It is real. If I go high enough, I fall UP into it. Everybody up there is asleep, standing up, covered in moss. But at night there is one light on.'],
     ['Find out what the city in the sky is. There are five questions. The answers are in both cities, and you can look in any order.', 'It is one minute, from two years ago, just before a wave. Mrs Moy cut it out and hung it up, like a flower. I died in that wave. And on Sunday she wants to do it again, with everybody in it.'],
     ['Mrs Moy knows that you know. She is not going to wait for Sunday.', 'She tried it on the whole city. Now everybody can see it, and they remember who they have lost. They remember ME. Mags always did.'],

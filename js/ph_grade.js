@@ -69,7 +69,7 @@ const PHEye = {
       const f = c.getWorldDirection(this.d), lit = (this.L[0] + this.L[1] + this.L[2]) / 3, into = Math.max(0, f.dot(SOU.uSunD.value)); this.w = Inside.cur ? 1 : lerp(1, lerp(1.24, 0.91, lit) * (1 - 0.16 * into * into * into * lit) * (1 - 0.10 * clamp(f.y, 0, 1)), day * (1 - st * 0.7)); }
     this.k = damp(this.k, this.w, this.w > this.k ? 0.8 : 1.7, dt); SLFx.eye = this.k; PHDust.sun = damp(PHDust.sun, Math.max(0.12, this.L[0]) * day, 4, dt);
     // the line is cord: it has the day's light on it, no light of its own
-    const S = Snap; if (S.rope && S.rope.m && S.rope.m.material.color) { const q = lerp(0.10, lerp(0.42, 0.86, PHDust.sun), day); S.rope.m.material.color.setRGB(q, q * 0.965, q * 0.90); }
+    const S = Snap; if (S.rope && S.rope.m && S.rope.m.material && S.rope.m.material.color) { const q = lerp(0.10, lerp(0.42, 0.86, PHDust.sun), day); S.rope.m.material.color.setRGB(q, q * 0.965, q * 0.90); }
   }
 };
 { const up = OpenWorld.update; OpenWorld.update = function (dt) { const r = up.apply(this, arguments); if (Game.mode === this && this.active) { try { PHEye.tick(Math.min(dt, 0.05)); } catch (e) { if (!PHEye._e) { PHEye._e = 1; console.error(e); } } } return r; }; }

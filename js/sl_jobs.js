@@ -1,13 +1,13 @@
 'use strict';
 /* sl_jobs.js — contracts. All open from the start; each asks for something different, none tells you the route. */
 const SLJOBS = [
-  { id: 'warm', n: 'First Threads', d: 'Catch five lines in a row without touching the ground.', at: [-235, 115], t: [14, 22, 60] },
+  { id: 'warm', n: 'First Threads', d: 'Catch five vines in a row without touching the ground.', at: [-235, 115], t: [14, 22, 60] },
   { id: 'rings', n: 'Loose Threads', d: 'Eight lights over the city. Any order, your route.', at: [150, 35], t: [45, 65, 110] },
   { id: 'lava', n: 'Never Down', d: 'Get to the marked roof. Street level ends the run.', at: [325, 205], t: [22, 32, 70] },
   { id: 'glass', n: 'Handle With Care', d: 'Carry a crate of glass. Hard landings break it.', at: [-310, -160], t: [35, 50, 90] },
   { id: 'duel', n: 'Rooftop Duel', d: 'One runner, one roof. Watch for the ring, then move.', at: [505, 35], t: [25, 45, 180] },
-  { id: 'tag', n: 'Catch Me', d: 'A courier who never stops. Tag them three times with a line, a kick or a shot.', at: [-400, -60], t: [30, 50, 100] },
-  { id: 'few', n: 'Four Lines', d: 'Cross half the city on four lines or fewer.', at: [410, -130], t: [20, 30, 80] },
+  { id: 'tag', n: 'Catch Me', d: 'A courier who never stops. Tag them three times with a vine, a kick or a shot.', at: [-400, -60], t: [30, 50, 100] },
+  { id: 'few', n: 'Four Vines', d: 'Cross half the city on four vines or fewer.', at: [410, -130], t: [20, 30, 80] },
   { id: 'style', n: 'Show Off', d: 'Earn 3,000 style in a minute. Repeat yourself less, link more.', at: [230, 390], t: [30, 45, 60] },
   { id: 'crew', n: "Three's a Crowd", d: 'Three runners at once. Use the city against them.', at: [150, -370], t: [50, 80, 240] },
   { id: 'champ', n: 'The Champion', d: 'Vesper has not lost in two years.', at: [410, 295], t: [40, 70, 240] }
@@ -22,9 +22,9 @@ const SLJobs = {
   far(x, z, min, max) { const L = SLCity.anchors.filter(a => { const d = Math.hypot(a.x - x, a.z - z); return d > min && d < max; }); return (L.length ? L : SLCity.anchors)[Math.floor(Math.random() * (L.length || SLCity.anchors.length))]; },
   start(J) {
     if (this.cur) this.end(); SLRivals.clear(); Wanted.clear && Wanted.stars && Wanted.clear(); const C = this.cur = { J, t: 0, n: 0, need: 1, txt: '', wait: 1.6 }, [x, z] = J.at; Snap.style = 0; Snap.lines = 0; UI.banner(J.n.toUpperCase(), J.d);
-    if (J.id === 'warm') { C.need = 5; C.txt = 'Lines without landing'; }
+    if (J.id === 'warm') { C.need = 5; C.txt = 'Vines without landing'; }
     else if (J.id === 'rings') { C.need = 8; C.txt = 'Lights'; const used = []; for (let i = 0; i < 60 && used.length < 8; i++) { const a = this.far(x, z, 20, 130); if (used.every(u => u.distanceTo(a) > 28)) { used.push(a); const g = this.light(a.clone().add(V3(0, -3.5, 0))); g.on = true; } } C.need = used.length; }
-    else if (J.id === 'lava' || J.id === 'glass' || J.id === 'few') { const a = this.far(x, z, J.id === 'few' ? 120 : 90, J.id === 'few' ? 190 : 170), y = FlyEnv.surf(a.x + 1.5, a.z + 1.5, 200).y; C.goal = V3(a.x + 1.5, y + 2.6, a.z + 1.5); this.light(C.goal, '#8ef7ea'); C.txt = J.id === 'glass' ? 'Deliver the crate' : J.id === 'few' ? 'Lines left' : 'Stay off the street'; if (J.id === 'few') C.max = 4; if (J.id === 'glass') C.hp = 100; C.grace = 5; }
+    else if (J.id === 'lava' || J.id === 'glass' || J.id === 'few') { const a = this.far(x, z, J.id === 'few' ? 120 : 90, J.id === 'few' ? 190 : 170), y = FlyEnv.surf(a.x + 1.5, a.z + 1.5, 200).y; C.goal = V3(a.x + 1.5, y + 2.6, a.z + 1.5); this.light(C.goal, '#8ef7ea'); C.txt = J.id === 'glass' ? 'Deliver the crate' : J.id === 'few' ? 'Vines left' : 'Stay off the street'; if (J.id === 'few') C.max = 4; if (J.id === 'glass') C.hp = 100; C.grace = 5; }
     else if (J.id === 'style') { C.need = 3000; C.txt = 'Style'; C.limit = 60; }
     else { const n = J.id === 'crew' ? 3 : 1; C.need = J.id === 'tag' ? 3 : n; C.txt = J.id === 'tag' ? 'Tags' : 'Runners down'; C.rv = []; for (let i = 0; i < n; i++) C.rv.push(SLRivals.spawn(J.id === 'champ' ? { skill: 1.7, hp: 2.1, name: 'Vesper', seed: 0.313 } : J.id === 'tag' ? { flee: true, name: 'Courier' } : { skill: J.id === 'crew' ? 0.4 : 0.2 })); }
   },

@@ -58,8 +58,8 @@ const PHSound = {
   S.sfx('punch', 'punch', p => S.play('punch', 0.8, p)); S.sfx('flesh', 'punch', p => S.play('punch', 0.45, p)); S.sfx('hurt', 'punchH', () => { S.play('punchH', 0.6); S.play('cloth', 0.3); }); S.sfx('whoosh', 'swish', () => S.play('swish', 0.42)); S.sfx('glass', 'glass', p => S.play('glass', 0.9, p)); S.sfx('click', 'click', () => S.play('click', 0.5)); S.sfx('hover', 'click', () => S.play('click', 0.16, null, 1.2)); S.sfx('land', 'landL', () => S.play('landL', 0.4)); S.sfx('boom', 'landH', p => { S.play('landH', 1, p, 0.74); S.play('crash', 0.5, p, 0.7); });
   S.over(VPM, 'foot', 'conc', a => { if (Player.onGround) S.foot(clamp(a[0] || 0, 0, 1)); });
   S.over(Snap, 'touch', 'landL', a => S.land(-a[0].y));
-  S.over(PHSwing, 'snd', 'shoot', () => { S.play('shoot', 0.62); });
-  S.over(PHSwing, 'latch', 'taut', () => { S.play('taut', 0.5); S.play('cloth', 0.22, null, 1.1, 0.04); });
+  S.over(PHSwing, 'snd', 'shoot', () => { S.play('shoot', 0.20); });
+  S.over(PHSwing, 'latch', 'taut', () => { S.play('taut', 0.34); S.play('cloth', 0.22, null, 1.1, 0.04); });
   S.over(PHSwing, 'letGo', 'let', (a, r, st) => { if (st.t < 0.12) return; S.play('let', 0.5); S.play('swish', 0.3, null, 0.92, 0.03); });
   S.over(PHSwing, 'launch', 'swish', (a, r, st) => { if (Player.onGround) return; S.play('swish', 0.5); S.play('conc', 0.45); S.play('cloth', 0.35); });
   S.over(VPFight, 'spark', 'punch', a => { const p = a[0], k = a[1], ok = a[2], act = VPFight.act, big = k !== 'light' && k !== 'air'; if (!ok) S.play('block', 0.85, p); else S.play(act && /kick|knee|spin/.test(act.n) ? 'kick' : big ? 'punchH' : 'punch', big ? 1 : 0.85, p); });
