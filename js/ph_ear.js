@@ -61,3 +61,13 @@ const PHEar = {
   const s0 = SLMenu.pSettings; SLMenu.pSettings = function (pg) { const r = s0.apply(this, arguments), L = [...pg.querySelectorAll('.st1')], v = L.filter(e => /^(Volume|Music)/.test((e.querySelector('b') || {}).textContent || '')).pop(), out = h('span', {}, 'You should hear two notes, a low one and a high one.'), row = h('div', { class: 'st1' }, h('div', {}, h('b', {}, 'Test the sound'), out), h('div', { class: 'look' }, h('button', { onclick: () => PHEar.test(out) }, 'Play'))); if (v) v.after(row); else pg.append(row); return r; };
   document.head.append(h('style', {}, '#phear{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9500;border:0;border-radius:999px;padding:11px 20px;font:600 15px var(--ui,system-ui);color:#17181b;background:#ffd34d;box-shadow:0 4px 16px #0008}#phear[hidden]{display:none}'));
 }
+/* one of everything: what was made up before there were recordings goes quiet as soon as the recording is there, and the music makes room when somebody whistles */
+{
+  const w0 = SLWind.tick; SLWind.tick = function () { if (!PHSound.L.wind) return w0.apply(this, arguments); if (this.g && this.off !== this.g) { this.off = this.g; this.g.gain.cancelScheduledValues(0); this.g.gain.setTargetAtTime(0, Sfx.ctx.currentTime, 0.2); } };
+  const a0 = OpenWorld.audio; OpenWorld.audio = function () { const c = this.car; if (!c || !PHSound.L.engine) return a0.apply(this, arguments); this.car = null; try { return a0.apply(this, arguments); } finally { this.car = c; } };
+  const r0 = Realism.rainSound; Realism.rainSound = function () { if (PHSound.L.rain) return this.stopRainSnd(); return r0.apply(this, arguments); };
+  const s0 = Destruct.screech; Destruct.screech = function () { if (!PHSound.L.tyre) return s0.apply(this, arguments); if (this.scr && !this.scr.off) { this.scr.off = 1; this.silence(); } };
+  const am = Sfx.ambience; Sfx.ambience = function (k) { return am.call(this, k === 'outdoor' ? null : k); };
+  const tn = PHDay.tune; PHDay.tune = function (p = 'sohb', d = 0, st = 0.3) { PHMusic.lowT = Math.max(PHMusic.lowT, d + String(p).length * st * 4.6 + 0.8); return tn.apply(this, arguments); };
+  const wh = PHTale.whistle; PHTale.whistle = function () { PHMusic.lowT = Math.max(PHMusic.lowT, 2.4); return wh.apply(this, arguments); };
+}

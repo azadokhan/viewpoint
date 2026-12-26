@@ -1,6 +1,6 @@
 'use strict';
 /* ph_music.js: the recorded music. Eight pieces, one for each kind of moment: walking by day, walking by night, swinging, hiding, a fight, a chapter opening, a sad minute, the end.
-   VPScore.mood still decides what is going on; this file plays the piece that belongs to it and lets one melt into the next. Each piece is streamed by an audio element, so a long song costs
+   VPScore.mood still decides what is going on; this file plays the piece that belongs to it. One song at a time: the next one waits until the last one has gone. Each piece is streamed by an audio element, so a long song costs
    no memory, and loops on a bar line: the end and the start overlap for a moment, so there is no gap to hear. CREDITS_MUSIC.md says who wrote what. */
 const PHMusic = {
   /* L: where the loop closes, x: how long end and start overlap, g: level, by: who to thank */
@@ -14,8 +14,8 @@ const PHMusic = {
     sad: { L: 84, x: 4, g: 0.8, t: 'Moonlight', by: 'Scott Buckley' },
     end: { L: 48.034, x: 3, g: 0.8, t: 'Felicity', by: 'Scott Buckley' }
   },
-  /* fade in, fade out, in seconds: a fight cuts in, a walk drifts in */
-  IN: { fight: 0.35, swing: 1.6, open: 0.8, sad: 1.6 }, OUT: { fight: 2.2, swing: 2.4 },
+  /* fade in, fade out, in seconds: a fight cuts in, a walk drifts in. lat: how long a player needs to make its first sound, lowT: somebody is whistling, make room */
+  IN: { fight: 0.3, swing: 1.4, open: 0.8, sad: 1.6 }, OUT: { fight: 1.2, swing: 1.5 }, lat: 0.06, lowT: 0,
   P: [], url: {}, bl: {}, at: {}, cur: null, want: null, hold: 0, cueT: 0, cueN: null, ready: false,
   blob(n) {
     if (this.url[n]) return this.url[n]; const s = typeof PHMUSIC_DATA !== 'undefined' && PHMUSIC_DATA[n]; if (!s) return null;
@@ -29,38 +29,43 @@ const PHMusic = {
     this.ready = true;
   },
   /* put a piece on a free player; it picks up where it was left, unless it was long ago */
-  start(n, from, fade) {
-    const u = this.blob(n); if (!u) return null; let p = this.P.find(p => !p.n) || this.P.slice().sort((a, b) => a.v - b.v)[0]; if (!p) return null; p.n = n; p.v = 0; p.to = 1; p.r = 1 / Math.max(0.05, fade); p.end = false; if (p.g) p.g.gain.value = 0;
-    p.el.src = u; const go = () => { if (p.n === n && from > 0.1) try { p.el.currentTime = from; } catch (e) { } }; if (from > 0.1) p.el.addEventListener('loadedmetadata', go, { once: true }); const k = p.el.play(); k && k.then(() => { p.ok = true; }).catch(e => { if (p.n !== n) return; p.n = null; if (this.cur === p) this.cur = null; this.hold = 1.2; if (!this.soft && !(e && e.name === 'AbortError') && ((e && e.name === 'NotSupportedError') || (this.fail = (this.fail || 0) + 1) > 3)) this.softly(); }); return p;
+  start(n, from, fade, again) {
+    const u = this.blob(n); if (!u) return null; let p = (again && this.P.find(p => p.pre === n && !p.n)) || this.P.find(p => !p.n) || this.P.slice().sort((a, b) => a.v - b.v)[0]; if (!p) return null; const set = !!again && p.pre === n && !p.n; p.pre = null; p.n = n; p.v = 0; p.to = 1; p.r = 1 / Math.max(0.05, fade); p.end = false; if (p.g) p.g.gain.value = 0;
+    if (!set) p.el.src = u; p.w = performance.now(); p.t0 = again ? p.w : 0; const go = () => { if (p.n === n && from > 0.1) try { p.el.currentTime = from; } catch (e) { } }; if (from > 0.1) p.el.addEventListener('loadedmetadata', go, { once: true }); const k = p.el.play(); k && k.then(() => { p.ok = true; }).catch(e => { if (p.n !== n) return; p.n = null; if (this.cur === p) this.cur = null; this.hold = 1.2; if (!this.soft && !(e && e.name === 'AbortError') && ((e && e.name === 'NotSupportedError') || (this.fail = (this.fail || 0) + 1) > 3)) this.softly(); }); return p;
   },
+  /* the second copy for the loop is put ready a few seconds before it is needed */
+  ahead(n) { if (this.soft || this.P.some(p => p.pre === n)) return; const p = this.P.find(p => !p.n && p.ok); if (!p) return; p.pre = n; p.el.src = this.url[n]; try { p.el.load(); } catch (e) { } },
   stop(p, fade) { if (!p) return; p.to = 0; p.r = 1 / Math.max(0.05, fade); this.at[p.n] = { t: p.el.currentTime, w: performance.now() }; },
   play(n) {
-    if (this.cur && this.cur.n === n && this.cur.to) return; const o = this.cur, back = this.P.find(p => p.n === n && !p.end); if (o) this.stop(o, this.OUT[o.n] || 3.2); if (!n) { this.cur = null; return; }
-    if (back) { back.to = 1; back.r = 1 / (this.IN[n] || 2.4); this.cur = back; return; } const T = this.T[n], a = this.at[n], from = a && n !== 'fight' && n !== 'open' && n !== 'end' && n !== 'sad' && performance.now() - a.w < 240000 && a.t < T.L - 6 ? a.t : 0; this.cur = this.start(n, from, this.IN[n] || 2.4);
+    if (this.cur && this.cur.n === n && this.cur.to) return; const o = this.cur; if (o) { this.stop(o, n === 'fight' ? 0.4 : this.OUT[o.n] || 1.7); this.cur = null; } if (!n) return;
+    if (this.P.some(p => p.n && p.n !== n && p.v > 0.04)) return; const back = this.P.find(p => p.n === n && !p.end);
+    if (back) { back.w = performance.now(); back.to = 1; back.r = 1 / (this.IN[n] || 2.4); this.cur = back; return; } const T = this.T[n], a = this.at[n], from = a && n !== 'fight' && n !== 'open' && n !== 'end' && n !== 'sad' && performance.now() - a.w < 240000 && a.t < T.L - 6 ? a.t : 0; this.cur = this.start(n, from, this.IN[n] || 2.4);
   },
   /* the story asks for a piece by name: PHMusic.cue('sad', 40) */
   cue(n, sec = 30) { this.cueN = this.T[n] ? n : null; this.cueT = this.cueN ? sec : 0; },
   /* which piece belongs to this moment */
   pick(m) {
     if (this.cueT > 0) return m === 'fight' ? 'fight' : this.cueN; const c = SoStory.mode === 'story' && SoStory.cur; if (c && c.mus && this.T[c.mus]) return c.mus; if (m === 'rest') return null; if (m === 'fight') return 'fight'; if (m === 'fly') return 'swing'; if (m === 'hide' || m === 'dark') return 'hide';
-    if (m === 'talk') return this.cur && this.cur.n !== 'fight' && this.cur.n !== 'swing' ? this.cur.n : null; const h = Realism.hour; return h >= 19 || h < 6 ? 'night' : 'day';
+    if (m === 'talk') { const k = this.cur ? this.cur.n : this.want; return k && k !== 'fight' && k !== 'swing' ? k : null; } const h = Realism.hour; return h >= 19 || h < 6 ? 'night' : 'day';
   },
   tick(dt) {
     const A = Sfx.ctx; if (!A || A.state !== 'running' || !this.ready) return; const S = VPScore, sp = Snap.sp || 0, up = Game.mode === OpenWorld && !Player.onGround && !Sea.swimming && sp > 9; S.air = up ? Math.min(6, S.air + dt) : Math.max(0, S.air - dt * 0.4);
     // walking about: it plays for a while, then leaves you alone with the city
     S.play -= dt; if (S.play < -70) S.play = rand(150, 220); if (this.cueT > 0) this.cueT -= dt;
-    if ((this.mT = (this.mT || 0) - dt) <= 0) { this.mT = 0.2; const m = S.mood(); S.want = m; let n = this.pick(m); if (m === 'fly' || m === 'fight') S.play = Math.max(S.play, 20); if ((n === 'day' || n === 'night') && S.play < 0) n = null; if (n !== this.want) { this.want = n; this.hold = n === 'fight' || this.cueT > 0 ? 0 : this.cur && this.cur.n === 'fight' ? 3 : this.cur && this.cur.n === 'swing' ? 2.2 : 0.9; } }
+    if ((this.mT = (this.mT || 0) - dt) <= 0) { this.mT = 0.2; const m = S.mood(); S.want = m; let n = this.pick(m); if (m === 'fly' || m === 'fight') S.play = Math.max(S.play, 20); if ((n === 'day' || n === 'night') && S.play < 0) n = null; const c = this.cur, st = SoStory.mode === 'story' && SoStory.cur; /* a small change of mood does not change the song at once */ if (n !== this.want && (this.cueT > 0 || (st && st.mus) || !n || n === 'fight' || !c || !c.to || c.n === 'fight' || performance.now() - c.w > 15000)) { this.want = n; this.hold = n === 'fight' || this.cueT > 0 ? 0 : this.cur && this.cur.n === 'fight' ? 3 : this.cur && this.cur.n === 'swing' ? 2.2 : 0.9; } }
     if (this.hold > 0) this.hold -= dt; else if ((this.cur ? this.cur.n : null) !== this.want) this.play(this.want);
-    const menu = UI.menuOpen || (SLMenu.el && !SLMenu.el.hidden), dk = SoStory.lines ? 0.42 : VPCine.on ? 0.8 : menu ? 0.5 : 1; this.dk = (this.dk == null ? 1 : this.dk) + (dk - (this.dk == null ? 1 : this.dk)) * (1 - Math.exp(-dt / (dk < (this.dk || 1) ? 0.18 : 0.7))); this.mix(dt, clamp(Music.vol, 0, 1) * this.dk, A);
+    const menu = UI.menuOpen || (SLMenu.el && !SLMenu.el.hidden), dk = (this.lowT = Math.max(0, this.lowT - dt)) > 0 ? 0.12 : SoStory.lines ? 0.42 : VPCine.on ? 0.8 : menu ? 0.5 : 1; this.dk = (this.dk == null ? 1 : this.dk) + (dk - (this.dk == null ? 1 : this.dk)) * (1 - Math.exp(-dt / (dk < (this.dk || 1) ? 0.18 : 0.7))); this.mix(dt, clamp(Music.vol, 0, 1) * this.dk, A);
   },
   mix(dt, vol, A) {
-    const c = this.cur; if (c && c.n && c.to && !c.end) { const T = this.T[c.n]; if (c.el.currentTime >= T.L - 0.05) { c.end = true; this.stop(c, T.x); delete this.at[c.n]; this.cur = this.start(c.n, 0, Math.min(0.5, T.x * 0.3)); } else if (c.el.paused && c.ok && c.v > 0.2) { const k = c.el.play(); k && k.catch(() => { }); } }
-    for (const p of this.P) { if (!p.n) continue; p.v = clamp(p.v + (p.to ? 1 : -1) * p.r * dt, 0, 1); const T = this.T[p.n], g = Math.sin(p.v * Math.PI / 2) * T.g * vol; if (p.g) p.g.gain.setTargetAtTime(g, A.currentTime, 0.04); else try { p.el.volume = clamp(g * (Sfx.vol || 0), 0, 1); } catch (e) { } if (!p.to && p.v <= 0) { p.el.pause(); p.n = null; } }
+    const c = this.cur; if (c && c.n && c.to && !c.end) { const T = this.T[c.n], t = c.el.currentTime; if (t > T.L - 6) this.ahead(c.n); if (t >= T.L - this.lat) { c.end = true; this.stop(c, Math.min(T.x, 0.9)); delete this.at[c.n]; this.cur = this.start(c.n, 0, 0.2, 1); } else if (c.el.paused && c.ok && c.v > 0.2) { const k = c.el.play(); k && k.catch(() => { }); } }
+    for (const p of this.P) { if (!p.n) continue; if (p.t0 && p.el.currentTime > 0.02) { const l = (performance.now() - p.t0) / 1000 - p.el.currentTime; if (l >= 0 && l < 0.6) this.lat = clamp(this.lat * 0.4 + l * 0.6, 0.01, 0.4); p.t0 = 0; } p.v = clamp(p.v + (p.to ? 1 : -1) * p.r * dt, 0, 1); const T = this.T[p.n], g = Math.sin(p.v * Math.PI / 2) * T.g * vol; if (p.g) p.g.gain.setTargetAtTime(g, A.currentTime, 0.04); else try { p.el.volume = clamp(g * (Sfx.vol || 0), 0, 1); } catch (e) { } if (!p.to && p.v <= 0) { p.el.pause(); p.n = null; } }
   },
   hush() { for (const p of this.P) if (p.n) { p.el.pause(); } }
 };
 {
   VPScore.tick = dt => PHMusic.tick(dt); VPScore.sting = () => { };
+  // the title song of the first game: it waits for a title screen that is never there, so it played on under everything
+  Music.where = () => null; Music.init = async () => { };
   for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => { if (!PHMusic.P.length || PHMusic.P.some(p => !p.ok)) setTimeout(() => PHMusic.open(), 0); }, true);
   // a new chapter opens with its own piece; the last one closes with the hopeful one
   const ch = SoStory.chapter; SoStory.chapter = function (i, st = 0, boot) { const r = ch.apply(this, arguments); if (!st && (!boot || !i)) PHMusic.cue('open', 34); return r; };
