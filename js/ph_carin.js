@@ -12,7 +12,7 @@ const PHCarIn = {
   rig(c) {
     if (c.dr) return c.dr; const M = c.meshes, U0 = M.paint.material.userData.U, box = M.paint.geometry.boundingBox || (M.paint.geometry.computeBoundingBox(), M.paint.geometry.boundingBox), roof = box.max.y - 0.10, C1 = U0.uC1.value, g = new THREE.Group(), side = 1, hx = U0.uC0.value.z - 0.02; g.position.set(hx * side, 0, C1.x); const D = c.dr = { g, side, C1, old: {}, a: 0, parts: [], cp: [], seatZ: C1.y + (C1.x - C1.y) * 0.30, hx };
     for (const k of ['paint', 'trim', 'glass']) { const m = M[k]; if (!m || !m.material.userData.cl) continue; const u = {}, U = k === 'trim' ? U0 : m.material.userData.U; for (const q of ['uC0', 'uC1', 'uC2', 'uC3']) u[q] = (U[q] || U0[q]).value; const a = PHCarLook.make(k, Object.assign({}, u, { uDoor: new THREE.Vector4(1, side, roof, k === 'glass' ? 0 : 1) })), b = PHCarLook.make(k, Object.assign({}, u, { uDoor: new THREE.Vector4(2, side, roof, k === 'glass' ? 0 : 1) })); a.side = b.side = THREE.DoubleSide; D.old[k] = m.material; m.material = a; const q = new THREE.Mesh(m.geometry, b); q.position.set(-hx * side, 0, -C1.x); q.castShadow = false; q.receiveShadow = true; g.add(q); D.parts.push(a, b); D.cp.push([k, q]); }
-    const par = M.paint.parent; par.add(g); g.updateMatrixWorld(true); D.in = this.cabin(c, D, box); par.add(D.in); return D;
+    if (c.tp.nIn && M.trim && M.trim.geometry) { D.ig = M.trim.geometry; D.ig.setDrawRange(0, c.tp.nIn); } const par = M.paint.parent; par.add(g); g.updateMatrixWorld(true); D.in = this.cabin(c, D, box); par.add(D.in); return D;
   },
   /* what you see through the open door */
   cabin(c, D, box) {
@@ -24,7 +24,7 @@ const PHCarIn = {
     const cx = D.sx, cy = Math.min(belt + 0.03, roof - 0.40), cz = Math.min(z0 + 0.50, cab[0][0] - 0.42), R = 0.175; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, q = (i + 1) / 14 * TAU, P = t => [cx + Math.cos(t) * R, cy + Math.sin(t) * R * 0.92, cz + Math.sin(t) * R * 0.36]; b.bar('solid', P(a), P(q), 0.014, '#0f1011', false, 5); } b.bar('solid', [cx - R, cy, cz], [cx + R, cy, cz], 0.012, '#1c1d1f', false, 4); b.bar('metal', [cx, cy, cz], [cx, cy - 0.10, cz + 0.22], 0.022, '#2a2b2d', false, 5);
     b.flush(G, SoCity.M, []); G.traverse(o => { o.castShadow = false; o.frustumCulled = true; }); D.wh = [cx, cy, cz, R]; return G;
   },
-  unrig(c) { this.legs(true); const D = c.dr; if (!D) return; for (const k in D.old) if (c.meshes[k] && D.parts.includes(c.meshes[k].material)) c.meshes[k].material = D.old[k]; D.g.parent && D.g.parent.remove(D.g); D.in.parent && D.in.parent.remove(D.in); for (const m of D.parts) m.dispose(); c.dr = null; },
+  unrig(c) { this.legs(true); const D = c.dr; if (!D) return; for (const k in D.old) if (c.meshes[k] && D.parts.includes(c.meshes[k].material)) c.meshes[k].material = D.old[k]; D.g.parent && D.g.parent.remove(D.g); D.in.parent && D.in.parent.remove(D.in); for (const m of D.parts) m.dispose(); if (D.ig) D.ig.setDrawRange(0, Infinity); c.dr = null; },
   at(c, x, z, y, o = V3()) { o.set(x, y || 0, z); const m = (c.meshes.paint.parent).matrixWorld; return o.applyMatrix4(m); },
   /* shut, the car is one piece again; dents and broken glass show on the door too */
   split(c, on) { const D = c.dr; D.g.visible = on; for (let i = 0; i < D.parts.length; i += 2) D.parts[i].userData.U.uDoor.value.x = on ? 1 : 0; if (on) for (const [k, q] of D.cp) if (c.meshes[k]) q.geometry = c.meshes[k].geometry; },
