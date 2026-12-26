@@ -164,7 +164,7 @@ Object.assign(VPK, {
 }
 /* ---------- kinds of step ---------- */
 {
-  const S = SoStory, K = PHMis.K, T2 = (a, b) => SL_TOUCH ? b : a, near = (p, r, h2 = 3) => phFlat(Player.pos, p) < r && Math.abs(Player.pos.y - p.y) < h2;
+  const S = SoStory, K = PHMis.K, T2 = phT2, near = (p, r, h2 = 3) => phFlat(Player.pos, p) < r && Math.abs(Player.pos.y - p.y) < h2;
   /* a door, a lift, a seat on the bus: hold E, and you are somewhere else */
   K.lift = { begin(c) { c.p = c.at(); S.mark(c.p, 1); }, goal(c) { return c.p; }, opt(c) { return near(c.p, c.r || 3.4) && !c.go ? { id: 'lift', text: c.text || 'Take the lift', hold: 0.5, at: c.p.clone().add(V3(0, 1.1, 0)), fn: () => { if (c.go || c.over) return; c.go = 1; Player.enabled = false; UI.fade(true, 380).then(() => { const q = c.to(); Player.reset(q.clone().add(V3(0, 0.05, 0)), c.yaw != null ? c.yaw : Player.yaw); Player.vel.set(0, 0, 0); if (S.cur === c) PHMis.done(c); UI.fade(false, 520).then(() => { if (!VPCine.on && !S.lines) PHMis.free(); }); }); } } : null; } };
   /* nobody moves for a while */

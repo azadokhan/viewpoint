@@ -4,7 +4,7 @@
    Two years ago a young man who worked for her, and his friend Shun, stole the only finished Seed the one way she could not see: inside somebody who did not know. He asked Shun to take the memory out.
    He posted himself a parcel. That was Ren. (Clues, in order: the handwriting on the parcel, the scar, two years on this roof, "like it was measured", "you ALWAYS drop your left", the second signature.) */
 {
-  const S = SoStory, T2 = (a, b) => SL_TOUCH ? b : a, P = k => S.pick(k), L = (a, b) => S.loft(a, b), C = (x, z) => S.curb(x, z), SP = SOMAP.SPIRE, D = (x, z, up) => PHTale.deck(x, z, up), add = (p, x, z, y = 0) => p.clone().add(V3(x, y, z));
+  const S = SoStory, T2 = phT2, P = k => S.pick(k), L = (a, b) => S.loft(a, b), C = (x, z) => S.curb(x, z), SP = SOMAP.SPIRE, D = (x, z, up) => PHTale.deck(x, z, up), add = (p, x, z, y = 0) => p.clone().add(V3(x, y, z));
   const bo = () => C(150, -50), M = () => L(2, 1.2), Pi = () => L(-2, -3.2), me = () => Player.pos.clone(), by = (x, z) => () => me().add(V3(x, 0, z)), dry = (x, z) => () => S.near(me().add(V3(x, 0, z)));
   const free = p => { const W = SoCity.W, ok = (x, z) => !W.grid.near(x, z, 1.4).some(b => !b.car && x > b.min.x - 0.7 && x < b.max.x + 0.7 && z > b.min.z - 0.7 && z < b.max.z + 0.7 && b.min.y < p.y + 1.6 && b.max.y > p.y + 0.4) && Math.abs(FlyEnv.surf(x, z, p.y + 1).y - p.y) < 0.6; for (let r = 0; r < 13; r += 1.1) for (let a = 0; a < 10; a++) { const x = p.x + Math.cos(a * 0.628) * r, z = p.z + Math.sin(a * 0.628) * r; if (ok(x, z)) return V3(x, p.y, z); } return p; }, Rf = (x, z) => free(S.roof(x, z)), Fl = (x, z, h2) => free(S.flat(x, z, h2));
   /* the walk through the park, by number; the door of the Spire */
