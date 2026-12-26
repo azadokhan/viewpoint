@@ -1,0 +1,3 @@
+const fs=require('fs'),es=require('esbuild'),path=require('path'); const D='/home/claude/snap/js/',O='/home/claude/min/'; fs.mkdirSync(O,{recursive:true}); let a=0,b=0; const bad=[];
+for(const f of fs.readdirSync(D)){ if(!f.endsWith('.js'))continue; const s=fs.readFileSync(D+f,'utf8'); let r; try{ r=es.transformSync(s,{loader:'js',minifyWhitespace:true,minifySyntax:true,minifyIdentifiers:true,target:'es2021',charset:'utf8',legalComments:'none',logLevel:'silent'}).code }catch(e){ bad.push(f+': '+String(e.message).slice(0,160)); r=s } fs.writeFileSync(O+f,r); a+=s.length; b+=r.length }
+console.log('from',(a/1e6).toFixed(2),'to',(b/1e6).toFixed(2),'MB',bad.join(' | '))
