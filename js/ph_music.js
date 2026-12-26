@@ -16,22 +16,22 @@ const PHMusic = {
   },
   /* fade in, fade out, in seconds: a fight cuts in, a walk drifts in */
   IN: { fight: 0.35, swing: 1.6, open: 0.8, sad: 1.6 }, OUT: { fight: 2.2, swing: 2.4 },
-  P: [], url: {}, at: {}, cur: null, want: null, hold: 0, cueT: 0, cueN: null, ready: false,
+  P: [], url: {}, bl: {}, at: {}, cur: null, want: null, hold: 0, cueT: 0, cueN: null, ready: false,
   blob(n) {
     if (this.url[n]) return this.url[n]; const s = typeof PHMUSIC_DATA !== 'undefined' && PHMUSIC_DATA[n]; if (!s) return null;
-    const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); PHMUSIC_DATA[n] = null; return this.url[n] = URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' }));
+    const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); PHMUSIC_DATA[n] = null; return this.url[n] = URL.createObjectURL(this.bl[n] = new Blob([a], { type: 'audio/mpeg' }));
   },
   /* phones only let a player start after a touch, so the four players are opened by the first one, with a moment of silence */
   quiet() { const n = 800, a = new Uint8Array(44 + n).fill(128), d = new DataView(a.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) a[o + i] = s.charCodeAt(i); }; w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); return URL.createObjectURL(new Blob([a], { type: 'audio/wav' })); },
   open() {
-    const A = Sfx.ctx; if (!A) return; if (!this.P.length) { this.q = this.quiet(); for (let i = 0; i < 4; i++) { const el = new Audio(); el.preload = 'auto'; el.playsInline = true; this.P.push({ el, n: null, v: 0, to: 0, r: 1, ok: false }); } }
-    for (const p of this.P) { if (!p.g) try { const s = A.createMediaElementSource(p.el); p.g = A.createGain(); p.g.gain.value = 0; s.connect(p.g); p.g.connect(Sfx.master || A.destination); } catch (e) { p.g = null; } if (!p.ok && !p.n) { p.el.src = this.q; const k = p.el.play(); k && k.then(() => { p.ok = true; if (!p.n) p.el.pause(); }).catch(() => { }); } }
+    const A = Sfx.ctx; if (!A) return; if (this.soft) { if (!this.P.length) for (let i = 0; i < 4; i++) { const g = A.createGain(); g.gain.value = 0; g.connect(Sfx.master); this.P.push({ el: new PHTape(g), g, n: null, v: 0, to: 0, r: 1, ok: true }); } this.ready = true; return; } if (!this.P.length) { this.q = this.q || this.quiet(); for (let i = 0; i < 4; i++) { const el = new Audio(); el.preload = 'auto'; el.playsInline = true; this.P.push({ el, n: null, v: 0, to: 0, r: 1, ok: false }); } }
+    for (const p of this.P) { if (!p.g) try { const s = A.createMediaElementSource(p.el); p.g = A.createGain(); p.g.gain.value = 0; s.connect(p.g); p.g.connect(Sfx.master || A.destination); if (!this.heard) { p.an = A.createAnalyser(); p.an.fftSize = 256; s.connect(p.an); } } catch (e) { p.g = null; } if (!p.ok && !p.n) { p.el.src = this.q; const k = p.el.play(); k && k.then(() => { p.ok = true; if (!p.n) p.el.pause(); }).catch(e => { if (e && e.name === 'NotSupportedError') this.softly(); }); } }
     this.ready = true;
   },
   /* put a piece on a free player; it picks up where it was left, unless it was long ago */
   start(n, from, fade) {
     const u = this.blob(n); if (!u) return null; let p = this.P.find(p => !p.n) || this.P.slice().sort((a, b) => a.v - b.v)[0]; if (!p) return null; p.n = n; p.v = 0; p.to = 1; p.r = 1 / Math.max(0.05, fade); p.end = false; if (p.g) p.g.gain.value = 0;
-    p.el.src = u; const go = () => { if (p.n === n && from > 0.1) try { p.el.currentTime = from; } catch (e) { } }; if (from > 0.1) p.el.addEventListener('loadedmetadata', go, { once: true }); const k = p.el.play(); k && k.then(() => { p.ok = true; }).catch(() => { if (p.n === n) { p.n = null; if (this.cur === p) this.cur = null; this.hold = 1.2; } }); return p;
+    p.el.src = u; const go = () => { if (p.n === n && from > 0.1) try { p.el.currentTime = from; } catch (e) { } }; if (from > 0.1) p.el.addEventListener('loadedmetadata', go, { once: true }); const k = p.el.play(); k && k.then(() => { p.ok = true; }).catch(e => { if (p.n !== n) return; p.n = null; if (this.cur === p) this.cur = null; this.hold = 1.2; if (!this.soft && !(e && e.name === 'AbortError') && ((e && e.name === 'NotSupportedError') || (this.fail = (this.fail || 0) + 1) > 3)) this.softly(); }); return p;
   },
   stop(p, fade) { if (!p) return; p.to = 0; p.r = 1 / Math.max(0.05, fade); this.at[p.n] = { t: p.el.currentTime, w: performance.now() }; },
   play(n) {
@@ -63,7 +63,7 @@ const PHMusic = {
   VPScore.tick = dt => PHMusic.tick(dt); VPScore.sting = () => { };
   for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => { if (!PHMusic.P.length || PHMusic.P.some(p => !p.ok)) setTimeout(() => PHMusic.open(), 0); }, true);
   // a new chapter opens with its own piece; the last one closes with the hopeful one
-  const ch = SoStory.chapter; SoStory.chapter = function (i, st = 0, boot) { const r = ch.apply(this, arguments); if (!st && !boot) PHMusic.cue('open', 34); return r; };
+  const ch = SoStory.chapter; SoStory.chapter = function (i, st = 0, boot) { const r = ch.apply(this, arguments); if (!st && (!boot || !i)) PHMusic.cue('open', 34); return r; };
   const fi = SoStory.finish; SoStory.finish = function () { const last = this.i + 1 >= this.chapters().length, r = fi.apply(this, arguments); PHMusic.cue('end', last ? 90 : 16); return r; };
   // switched to another app: the music stops with the game
   document.addEventListener('visibilitychange', () => { if (document.hidden) PHMusic.hush(); });

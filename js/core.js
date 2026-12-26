@@ -378,13 +378,14 @@ const Input = {
 const Sfx = {
   ctx: null, master: null, vol: 0.6, noiseBuf: null, ambient: [],
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running') try { const p = this.ctx.resume(); p && p.catch && p.catch(() => { }); } catch (e) { } return; }
     try {
       const C = window.AudioContext || window.webkitAudioContext;
       this.ctx = new C();
       this.master = this.ctx.createGain(); this.master.gain.value = this.vol;
       const comp = this.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-      this.master.connect(comp); comp.connect(this.ctx.destination);
+      const up = this.ctx.createGain(), lim = this.fin = this.ctx.createDynamicsCompressor(); up.gain.value = 1.8; lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12; // loud enough for a tablet, and never too loud
+      this.master.connect(comp); comp.connect(up); up.connect(lim); lim.connect(this.ctx.destination);
       const len = this.ctx.sampleRate * 1.5;
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noiseBuf.getChannelData(0);
