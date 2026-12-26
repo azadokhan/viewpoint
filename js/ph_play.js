@@ -82,7 +82,7 @@ $('#slStyle').textContent += '#phz{position:absolute;left:0;top:0;width:0;height
       const a = this.act, P = Player, D = VPM.drive; if (a && a.home && !a.done && a.tg && !a.tg.dead && D) { const q = a.tg.pos, rem = Math.max(0.02, a.hit - a.t), dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz) || 1, k = clamp((d - a.home) / rem, -6, 52) / d; D.v.x = dx * k; D.v.z = dz * k; D.d = Math.max(D.d, a.hit + 0.02); if (D.y) D.v.y = clamp((q.y + 0.2 - P.pos.y) / rem, -52, 16); } }
     const n0 = this.kos; t0.apply(this, arguments);
     // the last one down gets a moment
-    if (this.kos !== n0) { const L = this.foes(30, 1).filter(e => e.isFoe && e.mood === 'fight'); if (!L.length && this.hot > 0 && !(this.act && this.act.silent) && this.cine <= 0) { this.slow = 0.62; this.slowK = 0.2; this.cine = 0.9; SLFx.hit = 0.6; Sfx.tone({ freq: 84, to: 40, type: 'sine', gain: 0.4, dur: 0.6 }); } }
+    if (this.kos !== n0) { const L = this.foes(30, 1).filter(e => e.isFoe && e.mood === 'fight'); if (!L.length && this.hot > 0 && !(this.act && this.act.silent) && !PHFrame.go('last', 58) && this.cine <= 0) { this.slow = 0.62; this.slowK = 0.2; this.cine = 0.9; SLFx.hit = 0.6; Sfx.tone({ freq: 84, to: 40, type: 'sine', gain: 0.4, dur: 0.6 }); } }
   };
   // they come one after another, not all at once
   const tk = VPFoes.token; VPFoes.token = function (e) { if (this.T.has(e)) return tk.call(this, e); const n = VPFight.clk || 0; if (n - last.t < (SL_TOUCH ? 1250 : 1000)) return false; if (this.count() < 3 && this.T.size >= 1) { this.clean(this.T); if (this.T.size >= 1) return false; } const r = tk.call(this, e); if (r) last.t = n; return r; };
