@@ -71,3 +71,5 @@ const PHEar = {
   const tn = PHDay.tune; PHDay.tune = function (p = 'sohb', d = 0, st = 0.3) { PHMusic.lowT = Math.max(PHMusic.lowT, d + String(p).length * st * 4.6 + 0.8); return tn.apply(this, arguments); };
   const wh = PHTale.whistle; PHTale.whistle = function () { PHMusic.lowT = Math.max(PHMusic.lowT, 2.4); return wh.apply(this, arguments); };
 }
+/* nothing runs behind the title until the button is pressed */
+{ const f = Game.frame; Game.frame = function () { if (SLTitle.hold) return; return f.apply(this, arguments); }; const r = R.render; R.render = function () { if (SLTitle.hold) return; return r.apply(this, arguments); }; }

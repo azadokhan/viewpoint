@@ -77,7 +77,7 @@ const PHSide = {
   const su = S.setup; S.setup = function () { PHSide.cur = null; PHSide.x(0); PHSide.who = []; PHTerrace.g = null; PHTerrace._p = null; for (const q of PHSide.Q) q._p = null; PHUp.close(); if (!this.mine) { this.mode = 'free'; if (SLP.d.sv !== 3) { SLP.d.sv = 3; SLP.d.wear = 'suit'; SLP.d.story = { ch: 0, st: 0, done: 0, pick: {} }; SLP.save(); } } const r = su.apply(this, arguments); PHUp.fit(); return r; };
   const bg = S.begin; S.begin = function (c) { if (c.hour != null) Realism.hour = c.hour; return bg.apply(this, arguments); };
   /* the title: one button until there is a story */
-  const rd = SLTitle.ready; SLTitle.ready = function () { const r = rd.apply(this, arguments); if (!S.mine) { this.go.textContent = 'Play'; this.go.onclick = () => { S.mode = 'free'; this.play(); }; this.fr.hidden = true; } return r; };
+  const rd = SLTitle.ready; SLTitle.ready = function () { const r = rd.apply(this, arguments); if (!S.mine) { this.go.textContent = 'Play'; this.go.onclick = () => { this.mode = 'free'; this.play(); }; this.fr.hidden = true; } return r; };
   const fo = OpenWorld.footOptions; OpenWorld.footOptions = function () { const q = PHSide.near; if (S.mode === 'free' && q && !this.car && Snap.live() && VPFight.hot <= 0 && !VPTalk.cur && !VPM.kin) { const n = S.npcs.get(q.who); if (n) return { id: 'sq' + q.id, text: 'Talk to ' + SoCast[q.who].name, at: V3(n.p.x, n.p.y + 1.7, n.p.z), fn: () => { PHSide.near = null; PHSide.start(q); } }; } return fo.apply(this, arguments); };
   const mk = VPCity.marks; VPCity.marks = function () { const L = mk.apply(this, arguments); if (S.mode === 'free') for (const q of PHSide.open()) if (q._p) L.push([q._p.x, q._p.y + 2.5, q._p.z, '#ffd36b', q.n, 1]); return L; };
 }

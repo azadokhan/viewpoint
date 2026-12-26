@@ -763,6 +763,8 @@ const OpenWorld = {
     else if (other.driver === 'ai' && v > 6) this.crime('smash');
   },
   carAt(p) { for (const c of Traffic.cars) { if (c === this.car || c.disposed) continue; const b = c.box; if (p.x > b.min.x - 0.1 && p.x < b.max.x + 0.1 && p.y > b.min.y - 0.1 && p.y < b.max.y + 0.1 && p.z > b.min.z - 0.1 && p.z < b.max.z + 0.1 && c.contains(p, 0.25)) return c; } return null; },
+  /* a car can only hit what is in front of it: not somebody who swings over it, or who stands on it */
+  level(c, p) { if (p.y + 1.6 < c.y) return false; const t = typeof CarShape !== 'undefined' && CarShape.topAt ? CarShape.topAt(c, p.x, p.z) : null; return p.y < (t != null ? t - 0.3 : c.y + c.T.h * 0.7); },
   /* moving cars against people, hydrants, gas tanks and spike strips */
   hazards(dt) {
     const W = this.W;
@@ -771,7 +773,7 @@ const OpenWorld = {
       const v = c.speed; if (v < 3.2) continue;
       const reach = c.T.len / 2 + 1.2, byMe = c.driver === 'player' || !!c._rhc;
       for (const e of Enemies.list) {
-        if (e.dead || Math.abs(e.pos.x - c.pos.x) > reach || Math.abs(e.pos.z - c.pos.z) > reach || !c.contains(e.pos, 0.35)) continue;
+        if (e.dead || Math.abs(e.pos.x - c.pos.x) > reach || Math.abs(e.pos.z - c.pos.z) > reach || !c.contains(e.pos, 0.35) || !this.level(c, e.pos)) continue;
         if (e._carT && this.t - e._carT < 0.6) continue;
         e._carT = this.t;
         const dir = c.vel.clone().normalize();
@@ -779,7 +781,7 @@ const OpenWorld = {
         Combat.damageEnemy(e, v * 11, { dir, force: v * 0.45, push: dir.clone().multiplyScalar(0.6), byMe, kind: 'car' });
         Sfx.punch(e.pos); c.vel.multiplyScalar(0.9); c.hit(v * 2, null, {});
       }
-      if (!this.car && !(typeof Ride !== 'undefined' && Ride.on) && !this.downing && Player.protT <= 0 && Math.abs(Player.pos.x - c.pos.x) < reach && Math.abs(Player.pos.z - c.pos.z) < reach && c.contains(Player.pos, 0.25) && v > 4) {
+      if (!this.car && !(typeof Ride !== 'undefined' && Ride.on) && !this.downing && Player.protT <= 0 && Math.abs(Player.pos.x - c.pos.x) < reach && Math.abs(Player.pos.z - c.pos.z) < reach && c.contains(Player.pos, 0.25) && v > 4 && this.level(c, Player.pos)) {
         Player.damage(v * 2.4, c.pos); Player.protT = 0.7; const d = Player.pos.clone().sub(c.pos); d.y = 0; d.normalize();
         if (v > 9 && !StreetLife.tum) {
           // a real hit sends you over the hood and down the road
