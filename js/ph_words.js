@@ -1,5 +1,5 @@
 'use strict';
-/* ph_words.js: the words that go with it. Hints, keys and a few story lines say what this version really does; your vines are kept for tomorrow. */
+/* ph_words.js: the words that go with it. Hints, keys and a few story lines say what this version really does; your vines wither after a minute (ph_tidy.js). */
 {
   const A = PHV.ride && !PHV.swing, B = PHV.leaf, C = PHV.swing, W = PHV.words = new Map(), put = (k, a, b, c) => { const v = A ? a : B ? b : c; if (v != null) W.set(k, v); };
   /* story hints: old text, then what it says in A, B and C */
