@@ -29,7 +29,7 @@ const PHOver = {
     const P = Player, s = side == null ? 1 - PHAbove.side : side; PHAbove.side = s; this.sync(); PHAsleep.set(s); if (this.f && this.f.stay) { if (this.ev) this.ev(s); return; } this.armed = false; this.low = 0; const q = this.near(P.pos, 9); this.lock = q ? this.D.indexOf(q) : -1; P.pos.y = PHAbove.M - 5; P.vel.set(P.vel.x * 0.5, -Math.max(15, Math.abs(P.vel.y) * 0.5), P.vel.z * 0.5); P.pitch = -0.62; P.onGround = false; Snap.st = 0; Snap.airT = 1; PHSwing.fly = true; PHSwing.zp = PHSwing.push = null; if (Snap.v0) Snap.v0.copy(P.vel); PHSound.quiet = 0; if (this.ev) this.ev(s);
   },
   /* are they still asleep up there? the story says so, step by step */
-  sync() { const S = SoStory, C = S.mode === 'story' && !PHSide.cur ? S.chapters()[S.i] : null, w = C ? (typeof C.woke === 'function' ? !!C.woke(S.s) : !!C.woke) : ((S.d && S.d.done) | 0) >= 9; if (w !== PHAsleep.woke) { PHAsleep.woke = w; if (PHAsleep.on) PHAsleep.set(1); } },
+  sync() { const S = SoStory, C = S.mode === 'story' && !PHSide.cur ? S.chapters()[S.i] : null, w = C ? (typeof C.woke === 'function' ? !!C.woke(S.s) : !!C.woke) : false, g = C ? !!C.gone : ((S.d && S.d.done) | 0) >= 9; if (w !== PHAsleep.woke || g !== PHAsleep.gone) { PHAsleep.woke = w; PHAsleep.gone = g; if (PHAsleep.on) PHAsleep.set(1); } },
   /* put somebody on the other side without the ride */
   put(s) { this.sync(); if (PHAbove.side !== s) { PHAbove.side = s; PHAsleep.set(s); } this.armed = true; this.lock = -1; },
   tick(dt) {

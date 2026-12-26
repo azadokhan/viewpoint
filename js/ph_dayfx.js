@@ -78,6 +78,6 @@ const PHCrew = {
   /* the old rules, for the new book */
   PHTale.noSuit = function () { return this.on && SoStory.i < 4 && !D.did('suit') && !((SLP.d.story || {}).done >= 4); };
   PHTale.tank = function () { if (!this.sw) return; const br = this.on && SoStory.i === 1 && SoStory.s > 1; if (br !== this.thad) { this.thad = br; if (br) this.sw.o.visible = false; else { this.sw.rest(); this.sw.U.sp.value = SoStory.i > 1 ? 0.3 : 1; } this.glass.visible = !br; } };
-  PHTale.fresh = () => { if (SLP.d.sv !== 7) { SLP.d.sv = 7; SLP.d.story = { ch: 0, st: 0, done: 0, pick: {} }; SLP.d.day = null; SLP.save(); } };
+  PHTale.fresh = () => { if (SLP.d.sv !== 8) { SLP.d.sv = 8; SLP.d.story = { ch: 0, st: 0, done: 0, pick: {} }; SLP.d.day = null; SLP.save(); } };
   const ch = S.chapter; S.chapter = function (i) { if (i === 0 && this.mine && !PHSide.cur && !(this.d.done > 0)) SLP.d.day = null; return ch.apply(this, arguments); };
 }
