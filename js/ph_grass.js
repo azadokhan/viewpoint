@@ -31,7 +31,7 @@ const PHGrass = {
     const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: THREE.DoubleSide }), gu = { uniforms: {}, vertexShader: '', fragmentShader: '' }; m.userData.dt = 0; SoCity.M.grass.onBeforeCompile(gu); const U = this.U = { tPa: gu.uniforms.tPa, uPh: gu.uniforms.uPh, uPhB: gu.uniforms.uPhB, tGC: { value: this.tC }, tGP: { value: this.tP }, tGH: { value: this.tH }, uGL: { value: this.K.map(() => new THREE.Vector4()) }, uGF: { value: this.ft }, uGE: { value: V3() }, uGW: { value: new THREE.Vector4(0.8, 0.6, 1, 0) } };
     m.onBeforeCompile = sh => { soShade(sh, { pars: 'varying vec3 vGc; varying vec2 vGk;' }); Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-attribute vec4 aR, aP; uniform sampler2D tPa, tGC, tGP; uniform highp sampler2D tGH; uniform vec4 uPh, uGL[3], uGF[8], uGW; uniform vec3 uPhB, uGE; uniform float uSoT; varying vec3 vGc; varying vec2 vGk;
+attribute vec4 aR, aP; uniform sampler2D tPa, tGC, tGP; uniform highp sampler2D tGH; uniform vec4 uPh, uGL[3], uGF[8], uGW; uniform vec3 uPhB, uGE; uniform float uSoT, uMoss; varying vec3 vGc; varying vec2 vGk;
 float gH(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float gN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gH(i), gH(i + vec2(1.0, 0.0)), f.x), mix(gH(i + vec2(0.0, 1.0)), gH(i + vec2(1.0)), f.x), f.y); }`).replace('#include <beginnormal_vertex>', `
 vec4 gl = uGL[int(aP.w + 0.5)]; float g4 = floor(aP.z * 4.0); vec2 gq = aR.xy; if (g4 > 1.5) gq = 1.0 - gq; if (mod(g4, 2.0) > 0.5) gq = vec2(gq.y, 1.0 - gq.x); gq = fract(gq + fract(aP.z * vec2(17.3, 71.7)));
@@ -41,7 +41,7 @@ if (gpk) gm = texture2D(tGP, (gw - vec2(240.0, -360.0)) / vec2(255.0, 220.0));
 // blades come up in tufts and lean out of them
 vec2 gc = floor(gw / 0.3), gp = (gc + 0.2 + 0.6 * vec2(gH(gc), gH(gc + 19.7))) * 0.3, gd = gw - gp; float gt = gH(gc + 5.3); gw = gp + gd * mix(mix(0.85, 0.5, gm.y), 1.0, gr.x * gr.x);
 if (gpk) { vec2 f = (gw - vec2(240.0, -360.0)) / 5.0, i = floor(f); f -= i; ivec2 k = ivec2(i); bool u = f.y > f.x; vec4 a = texelFetch(tGH, k, 0), c = texelFetch(tGH, k + 1, 0), b = texelFetch(tGH, k + (u ? ivec2(0, 1) : ivec2(1, 0)), 0); gg = u ? a + f.y * (b - a) + f.x * (c - b) : a + f.x * (b - a) + f.y * (c - b); }
-else gm.x = smoothstep(0.42, 0.8, texture2D(tGC, (gw + vec2(950.0, 760.0)) / vec2(1920.0, 1700.0)).r);
+else { vec4 qg = texture2D(tGC, (gw + vec2(950.0, 760.0)) / vec2(1920.0, 1700.0)); gm.x = smoothstep(0.42, 0.8, qg.r); gg.x -= 0.15 * qg.g; gm.y += 0.34 * uMoss * qg.r; }
 vec3 gn = vec3(gg.y, sqrt(max(0.0, 1.0 - gg.y * gg.y - gg.z * gg.z)), gg.z), gR = vec3(gw.x, gg.x - 0.012, gw.y); float gD = distance(uGE, gR), gs = position.y;
 float grow = (1.0 - smoothstep(gl.y, gl.z, gD + (g3 - 0.5) * (gl.z - gl.y) * 0.7)) * smoothstep(0.0, 0.12, gm.x - gr.y * 0.92);
 float gL = (0.085 + 0.36 * gm.y + 0.40 * gm.y * gm.y * gm.y) * (0.55 + 0.75 * gr.x) * (0.72 + 0.5 * gt) * (0.55 + 0.45 * gm.x) * grow;
