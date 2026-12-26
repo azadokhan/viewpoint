@@ -36,7 +36,7 @@ body.slt #sl .spd{right:auto;left:50%;bottom:16px;transform:translateX(-50%)}bod
 @media (max-height:480px){#slm nav{padding-top:14px;gap:4px 18px}#slm nav h1{font-size:15px;margin-right:12px}#slm nav button{font-size:13.5px}#slm .pg{margin:10px var(--sl) 12px}#slm .sls{grid-template-columns:84px repeat(3,1fr);gap:7px}#slm .spt{font-size:12px;padding:9px 11px}}
 @media (prefers-reduced-motion:reduce){#slm,#sl .tr div{animation:none}}
 `;
-document.title = 'VIEWPOINT'; document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700&display=swap' }), h('style', { id: 'slStyle' }, SLCSS)); if (SL_TOUCH) document.body.classList.add('slt');
+document.title = 'VIEWPOINT'; document.head.append(h('style', { id: 'slStyle' }, SLCSS)); if (SL_TOUCH) document.body.classList.add('slt');
 { const m = document.querySelector('meta[name=viewport]'); if (m) m.content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'; }
 const SLHud = {
   init() { if (this.el) return; const e = this.el = h('div', { id: 'sl', hidden: true }); const X = [[3, 15, 3, 3, 15, 3], [31, 3, 43, 3, 43, 15], [43, 31, 43, 43, 31, 43], [15, 43, 3, 43, 3, 31]].map(p => `M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}`).join(''); e.innerHTML = `<div class="x"><svg viewBox="0 0 46 46"><path class="c" d="${X}"/><path class="f" d="${X}"/><circle cx="23" cy="23" r="3.4" fill="#1b1c1f"/><circle cx="23" cy="23" r="1.9" fill="#fff"/></svg></div><div class="rng"></div><div class="hp"><div class="row"><span class="mo"></span><span class="sk"></span></div><div class="bar"><u></u><i></i><em></em></div><div class="fo"><i></i></div></div><div class="core"></div><div class="spd"><div class="am"></div><b>0</b><small>KM/H</small></div><div class="tr"></div><div class="job" hidden></div><div class="tip" hidden></div>`; document.body.append(e); this.q = k => e.querySelector(k); this.pins = []; for (let i = 0; i < 9; i++) { const p = h('div', { class: 'pin', hidden: true }); e.append(p); this.pins.push(p); } this.c = {}; },
@@ -89,12 +89,14 @@ const SLTitle = {
   async play() {
     if (!this.el || this.go.disabled) return; const s = Save.data, e = this.el; this.go.disabled = this.fr.disabled = true; Sfx.init(); UI.eyesSet(1); s.username = (this.nm.value.replace(/[^\w \-]/g, '').trim() || 'Hero' + (100 + Math.floor(Math.random() * 900))).slice(0, 14); s.introDone = s.customDone = s.tutorialDone = true; if (!s.ap || s._sl !== 1) { s._sl = 1; s.ap = Object.assign({}, DEFAULT_AP, { hair: 19, hairColor: 12, eyes: 1, skin: 1 }); } Save.write();
     if (SL_TOUCH) { try { const k = document.documentElement.requestFullscreen(); k && k.then(() => screen.orientation.lock('landscape')).catch(() => { }); } catch (x) { } } Input.lock(); Player.enabled = true;
-    SoStory.mode = this.mode || 'story'; SoStory.setup(OpenWorld.W); this.hold = 0; await wait(60); e.classList.add('out'); this.el = null; setTimeout(() => e.remove(), 900);
+    SoStory.mode = this.mode || 'story'; SoStory.setup(OpenWorld.W); this.hold = 0; await wait(60); e.classList.add('out'); this.el = null; setTimeout(() => { const v = e.querySelector('video'); if (v) { const u = v.src; try { v.pause(); v.removeAttribute('src'); v.load(); if (u) URL.revokeObjectURL(u); } catch (x) { } } e.remove(); }, 900);
   }
 };
 /* ---------- wiring ---------- */
 {
   if (SL_TOUCH) { Input.lock = function () { this.locked = true; }; Input.unlock = function () { this.locked = false; }; Object.defineProperty(Input, 'locked', { value: false, writable: true }); }
+  // the first game waited up to four seconds for other players before it did anything; there is nobody to wait for here
+  Net.init = async () => { };
   P2P.APP = 'snapline.p2p.v1'; for (const k of ['init', 'ready', 'status', 'leave', 'begin', 'layout']) TitleScreen[k] = function () { }; TitleScreen.phase = 'off'; TitleScreen.ready = () => { SLTitle.ready(); SLTitle.load(); };
   const en = OpenWorld.enter; OpenWorld.enter = async function () { const say = UI.dlg.say, rc = Game.requestControl, ob = UI.objective; UI.dlg.say = () => Promise.resolve(); UI.objective = () => { }; Game.requestControl = function () { Input.lock(); Player.enabled = true; return Promise.resolve(); }; try { const r = await en.apply(this, arguments); return r; } finally { UI.dlg.say = say; Game.requestControl = rc; UI.objective = ob; const cp = $('#clickPlay'); if (cp) cp.hidden = true; await wait(350); if (!Input.locked && !SL_TOUCH && !window.__slTest) Game.pause(); } };
   const sw = Game.setWorld; Game.setWorld = function (W) { const r = sw.apply(this, arguments); if (W && W.kind === 'oahu') { SLJobs.setup(W); this._sl = W; } return r; };
