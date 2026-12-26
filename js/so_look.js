@@ -55,7 +55,7 @@ function soShade(sh, o = {}) {
 }
 {
   const pr = THREE.MeshStandardMaterial.prototype, o0 = pr.onBeforeCompile;
-  pr.onBeforeCompile = function (sh, r) { o0.call(this, sh, r); sh.uniforms.uDtAmt.value *= 0.55; sh.uniforms.uSoSoft = { value: (this.userData && this.userData.slSoft) || 0 }; soShade(sh, { soft: true, pars: 'uniform float uSoSoft;' }); };
+  pr.onBeforeCompile = function (sh, r) { o0.call(this, sh, r); sh.uniforms.uDtAmt.value *= 0.55; sh.uniforms.uSoSoft = { value: (this.userData && this.userData.slSoft) || 0 }; soShade(sh, { soft: true, pars: 'uniform float uSoSoft;', noMoss: this.userData && this.userData.noMoss }); };
 }
 /* ---------- walls with windows; the glass and the rooms behind it are in ph_windows.js ---------- */
 function soFacade(tex, cell, o = {}) { return PHWin.make(tex, cell, o); }
