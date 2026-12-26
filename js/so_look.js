@@ -6,7 +6,7 @@ const SL_TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointe
 /* fingers only: once somebody types on a tablet, the hints name keys instead of buttons */
 const phT = () => SL_TOUCH && !window.phKeys && !(typeof PHMouse !== 'undefined' && PHMouse.used);
 /* a hint in two versions, keys and buttons: which one is shown is decided when it is shown */
-const phTW = new Map(), phT2 = (a, b) => { phTW.set(b, a); return phT() ? b : a; }, phSay = s => (SL_TOUCH && !phT() && phTW.get(s)) || s;
+const phTW = new Map(), phT2 = (a, b) => { phTW.set(b, a); return phT() ? b : a; }, phSay = s => { s = (SL_TOUCH && !phT() && phTW.get(s)) || s; return typeof PHV !== 'undefined' && PHV.w ? PHV.w(s) : s; };
 /* the sun lingers near the horizon: long golden evenings and a real blue hour, while the clock and the shops keep their own time */
 const skyHour = h => { const e = Math.sin((h - 6) / 12 * Math.PI), q = Math.asin(Math.sign(e) * Math.pow(Math.abs(e), 1.34)) * 12 / Math.PI; return h < 12 ? 6 + q : 18 - q; };
 const SOU = { uFarS: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 }, uFarPx: { value: 1 / 2048 }, uDay: { value: 1 }, uEnvK: { value: 1 }, uSoT: { value: 0 }, uRimC: { value: new THREE.Color('#cfe0ff') }, uIns: { value: 0 }, uSunD: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uPow: { value: 1 }, uKeyP: { value: new THREE.Vector4(0, -999, 0, 1) }, uKeyC: { value: new THREE.Color(0, 0, 0) }, uBnc: { value: new THREE.Color(0, 0, 0) }, uBncD: { value: new THREE.Vector3(0, 1, 0) } };
