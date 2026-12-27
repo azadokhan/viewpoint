@@ -1,8 +1,8 @@
-/* sw.js — keeps a copy of A Bizarre Heist so it opens without internet.
+/* sw.js — keeps a copy of VIEWPOINT so the web link opens without internet.
    Network first: online you always get the newest version (and the copy is refreshed);
-   offline, or when the network hangs, the saved copy is used and the game runs solo.
-   Only the game's own files and three.js are handled; online-play traffic is left alone. */
-const CACHE = 'abh-v1';
+   offline, or when the network hangs, the saved copy is used.
+   Only the game's own files are handled. */
+const CACHE = 'viewpoint-v1';
 const THREE = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
 const mine = url => url.origin === self.location.origin || url.href === THREE;
 
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     try {
-      const res = await fetch('./index.html', { cache: 'no-cache' });
+      const res = await fetch('./index.html');
       if (!res.ok) return;
       const html = await res.clone().text();
       await c.put('./index.html', res.clone());
@@ -30,7 +30,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('viewpoint-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
