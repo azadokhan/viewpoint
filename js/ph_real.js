@@ -7,10 +7,13 @@ const PHReal = {
     const E = (a, b) => { if (!f.includes(a)) { console.error('ph_real: not found: ' + a.slice(0, 60)); return; } f = f.replace(a, b); };
     E('uDof, uFocD, uMv, uMQ', 'uDof, uFocD, uMQ'); E('float vn(vec2 p){', 'uniform float uRl;\n#define uMv 0.0\nfloat vn(vec2 p){');
     // leaves: photographs of trees have far more red and less green in them than painters think
-    E('  vec3 s = film(c * uTint * uExp); s = mix(s, s * s * (3.0 - 2.0 * s), 0.20);', `  { float gx = max(c.g - max(c.r, c.b * 1.08), 0.0); c += vec3(0.20, -0.44, 0.04) * gx; }
-  vec3 s = film(c * uTint * uExp * uRl); s = mix(s, s * s * (3.0 - 2.0 * s), 0.34);`);
+    E('  vec3 s = film(c * uTint * uExp); s = mix(s, s * s * (3.0 - 2.0 * s), 0.20);', `  { float gx = max(c.g - max(c.r, c.b * 1.08), 0.0) * mix(1.0, 0.42, smoothstep(0.20, 0.85, c.g * uExp)); c += vec3(0.20, -0.44, 0.03) * gx; }
+  { float mb = max(c.b, 1e-4), bx = max(c.b - max(c.r, c.g), 0.0) / mb, l0 = dot(c, vec3(0.3, 0.59, 0.11)) * uExp; c.b -= bx * mb * 0.62 * (1.0 - smoothstep(0.45, 0.72, bx)) * (1.0 - smoothstep(0.12, 0.42, l0)); } // open shade is cool, not navy
+  vec3 s = film(c * uTint * uExp * uRl); s = mix(s, s * s * (3.0 - 2.0 * s), 0.42);`);
+    E('mix(vec3(l), c, 1.20)', 'mix(vec3(l), c, 1.27)');
     E('s += vec3(-0.010, 0.001, 0.014) * smoothstep(0.0, 0.10, L) * (1.0 - smoothstep(0.10, 0.45, L)) + vec3(0.018, 0.006, -0.014) * smoothstep(0.45, 1.0, L);', 's += vec3(-0.004, 0.000, 0.005) * smoothstep(0.0, 0.10, L) * (1.0 - smoothstep(0.10, 0.45, L)) + vec3(0.006, 0.002, -0.005) * smoothstep(0.45, 1.0, L);');
     E('if (uFr > 0.001 || uFl > 0.001) {', 'if (false) {'); // great moments are shown as they are, not as black shapes
+    E('float t = 0.35 + 0.5 * jt * mix(1.0, 0.4, pud);', 'float t = 0.35 + 0.5 * mix(0.5, jt, mix(0.45, 0.12, pud));');
     E('* (1.0 + (jt - 0.5) * mix(0.55, 0.05, pud))', '* (1.0 + (jt - 0.5) * mix(0.30, 0.03, pud))');
     if (SL_TOUCH) { E('for (int i = 0; i < 18; i++) { vec4 q4', 'for (int i = 0; i < 10; i++) { vec4 q4'); E('t *= 1.36; }', 't *= 1.72; }'); E('L0 < 150.0 && vd.y < -0.004', 'L0 < 90.0 && vd.y < -0.004'); E('smoothstep(90.0, 150.0, L0)); c = mix(c * (1.0 - 0.22', 'smoothstep(50.0, 90.0, L0)); c = mix(c * (1.0 - 0.22'); }
     return f;
@@ -40,7 +43,7 @@ for (const k of ['leafS', 'barkP', 'ivyC', 'ivyH']) PHReal.need(k, () => { });
 
 /* ---------- him: a worn waxed coat, hair the colour hair has, and small wild leaves that took root on his shoulders ---------- */
 {
-  PHCoat.hair = (c, k = 1) => { if (/^#ff7a1a$/i.test(c)) return '#' + new THREE.Color('#4e2c1c').multiplyScalar(k).getHexString(); const q = new THREE.Color(c), l = q.r * 0.3 + q.g * 0.59 + q.b * 0.11, s = Math.max(q.r, q.g, q.b) > 0.25 ? 0.46 : 0.85; q.setRGB(lerp(l, q.r, s), lerp(l, q.g, s), lerp(l, q.b, s)).multiplyScalar((s < 0.8 ? 0.34 : 1) * k); return '#' + q.getHexString(); };
+  PHCoat.hair = (c, k = 1) => { if (/^#ff7a1a$/i.test(c)) return '#' + new THREE.Color('#3a261b').multiplyScalar(k).getHexString(); const q = new THREE.Color(c), l = q.r * 0.3 + q.g * 0.59 + q.b * 0.11, s = Math.max(q.r, q.g, q.b) > 0.25 ? 0.46 : 0.85; q.setRGB(lerp(l, q.r, s), lerp(l, q.g, s), lerp(l, q.b, s)).multiplyScalar((s < 0.8 ? 0.34 : 1) * k); return '#' + q.getHexString(); };
   let mm = null; const moss = () => { if (mm) return mm; mm = PHGreen.leafMat(); const f = mm.onBeforeCompile; mm.onBeforeCompile = sh => { f(sh); sh.vertexShader = sh.vertexShader.split('0.022 *').join('0.0015 *').replace('0.010 * sin', '0.0008 * sin'); }; mm.customProgramCacheKey = () => 'phLeafCoat'; return mm; }; PHBig.cape = () => moss();
   const m0 = PHCoat.mantle; PHCoat.mantle = function (g, s) {
     const K = g + s.n, C = this._g2 || (this._g2 = {}); if (C[K]) return C[K]; const o = m0.call(this, g, s), R = SoPeople.bind(g), J = R.J, S = SoSDF, up = J.hips[1] - 0.915, cy = J.chest[1], B = SoPeople.bodyF(g, 0.030), r = mulberry32(77), sh = J.shL, fem = g === 'f', D = (x, y, z) => { const a = J[x > 0 ? 'shL' : 'shR']; return Math.min(B(x, y, z), S.ell(x, y, z, [a[0] * 0.98, a[1] + 0.004, a[2]], fem ? [0.076, 0.068, 0.076] : [0.093, 0.081, 0.089])); }, p = [], n = [], c = [], u = [], ix = [], col = new THREE.Color(), P = V3(), N = V3(), X = V3(), Y = V3(); void sh;
@@ -52,5 +55,5 @@ for (const k of ['leafS', 'barkP', 'ivyC', 'ivyH']) PHReal.need(k, () => { });
 
 /* ---------- streets are washed at night: at dusk and early in the morning the road is still damp and gives the lamps back ---------- */
 {
-  const t0 = SoSky.tick; SoSky.tick = function (W) { const r = t0.apply(this, arguments); try { const q = SoCity.wetU && SoCity.wetU.uWetR; if (q && W && W.sora) { const h = Realism.hour, n = 1 - (this.day == null ? 1 : this.day), dawn = smooth(clamp(1 - Math.abs(h - 6.6) / 2.2, 0, 1)); q.value = Math.max(q.value, 0.52 * n, 0.42 * dawn); } } catch (e) { void e; } return r; };
+  const t0 = SoSky.tick; SoSky.tick = function (W) { const r = t0.apply(this, arguments); try { const q = SoCity.wetU && SoCity.wetU.uWetR; if (q && W && W.sora) { const h = Realism.hour, n = 1 - (this.day == null ? 1 : this.day); PHMovie.U.uRl.value = lerp(1.0, 0.80, smooth(clamp((PHSky.sun.dir.y - 0.28) / 0.45, 0, 1)) * (1 - n)); const dawn = smooth(clamp(1 - Math.abs(h - 6.6) / 2.2, 0, 1)); q.value = Math.max(q.value, 0.52 * n, 0.42 * dawn); } } catch (e) { void e; } return r; };
 }

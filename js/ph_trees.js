@@ -76,7 +76,7 @@ const PHTree = {
   /* sun that comes through the leaves when you look toward it */
   GLOW: w => `#include <aomap_fragment>
 if (${w} < 0.5) { vec3 lv = normalize(vSoW - cameraPosition), wn = inverseTransformDirection(normal, viewMatrix); reflectedLight.indirectDiffuse *= mix(0.60, 1.14, smoothstep(-0.7, 0.9, inverseTransformDirection(normalize(vNormal), viewMatrix).y)); // less sky reaches the leaves underneath
-  float th = pow(max(dot(lv, uSunD), 0.0), 3.0), wr = max(-dot(wn, uSunD), 0.0); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.92, 0.30) * (th * 1.5 + wr * 0.4) * uDay * soFar(); }`,
+  float th = pow(max(dot(lv, uSunD), 0.0), 3.0), wr = max(-dot(wn, uSunD), 0.0); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.92, 0.30) * (th * 0.62 + wr * 0.20) * uDay * soFar(); reflectedLight.directDiffuse *= vec3(0.56, 0.54, 0.42); reflectedLight.indirectDiffuse.b *= 0.62; reflectedLight.directSpecular *= 0.10; reflectedLight.indirectSpecular *= 0.25; }`,
   mat(fd) {
     const m = new THREE.MeshStandardMaterial({ map: this.leafArt(), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.82 }), U = { tBk: { value: this.barkArt() }, uFd: { value: fd } }; m.userData.dt = 0;
     m.onBeforeCompile = sh => { soShade(sh, { pars: 'uniform sampler2D tBk; uniform vec4 uFd; varying float vWd, vFd; float bkH;' }); Object.assign(sh.uniforms, U);

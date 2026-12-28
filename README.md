@@ -33,7 +33,7 @@ Everything you grow withers after about a minute.
 - `title.html` is the title screen.
 - `python3 build.py` puts everything into `play/VIEWPOINT.html`. Add `--small` for a smaller file (needs Node and `npm install esbuild`).
 
-Some newer files to start with: `ph_ride.js` (vine riding), `ph_power.js` (powers), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering).
+Some newer files to start with: `ph_ride.js` (vine riding), `ph_power.js` (powers), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_real.js` (the realistic picture).
 
 The play link is the `gh-pages` branch: `play/VIEWPOINT.html` saved as `index.html`, plus `sw.js`, which keeps the offline copy.
 
@@ -41,3 +41,4 @@ The play link is the `gh-pages` branch: `play/VIEWPOINT.html` saved as `index.ht
 
 Built on [A Bizarre Heist](https://github.com/abizzareheist/abizzareheist.github.io) and OpenCity. 3D by [three.js](https://threejs.org) r149 (MIT).
 Music: [CREDITS_MUSIC.md](CREDITS_MUSIC.md). Sounds: [CREDITS_AUDIO.md](CREDITS_AUDIO.md).
+Leaf and bark photos: [EZ-Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT) and [Poly Haven](https://polyhaven.com) (CC0). Heads, skin and hair: [MakeHuman](http://www.makehumancommunity.org) (CC0).
