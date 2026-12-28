@@ -1,0 +1,26 @@
+'use strict';
+/* ph_mode.js: which game you are playing, the story or free roam, and how you get from one to the other. The title screen and the pause menu both ask PHGame. The old story (ph_tale*.js, ph_day*.js, ph_two.js) is not played any more; the new one (ph_lost*.js) uses its city, its people and its board. */
+const PHGame = {
+  /* change over while the city is already there */
+  go(m) { const S = SoStory; UI.fade(true, 380).then(() => { try { S.clear(); PHLost.leave(); S.mode = m; if (OpenWorld.car) OpenWorld.exitCar(true); PHOver.put(0); Player.enabled = true; S.setup(OpenWorld.W); if (m === 'free') Realism.hour = 9.5; Input.lock(); } catch (e) { console.error(e); } UI.fade(false, 600); }); },
+  again() { SLP.d.lost = null; SLP.save(); }
+};
+{
+  const S = SoStory, L = PHLost; /* the vine is his from the first minute: no swinging, no waiting for the powers */ PHTale.noSuit = function () { return !!this.nope; };
+  L.leave = function () { this.seq = null; this.bus0 = -1; this.shut(); this.noAsk(); if (this.bellUI) this.bellOff(); if (this.paper) { this.paper.remove(); this.paper = null; } this.film = null; this.shot0 = null; S.shot = null; this.eyes(0); PHOver.veil(0); if (this.wave) this.wave.visible = false; for (const o of this.ferns.concat(this.things)) o.g.visible = false; for (const o of this.signs) if (o.g) o.g.visible = false; PHBud.to = 0; if (PHBud.g) PHBud.set(0); PHTale.noBus(); PHAsleep.gone = false; document.body.classList.remove('lpon', 'socine', 'lpfilm', 'lpopt'); };
+  /* how much of the city in the sky there is: always, in the story and out of it; not in the pictures after the end */
+  { const g = Object.getOwnPropertyDescriptor(S, 'd'); Object.defineProperty(S, 'd', { configurable: true, get() { if (this.mode === 'story') return g.get.call(this); return { ch: 0, st: 0, done: this.mode === 'lost' ? (L.film === 'after' ? 0 : 6) : 6, pick: {} }; }, set(v) { SLP.d.story = v; } }); }
+  { const su = S.setup; S.setup = function (W) { const r = su.apply(this, arguments); if (this.mode === 'lost') try { L.setup(W); } catch (e) { console.error(e); } return r; }; }
+  { const sh = PHAbove.show; PHAbove.show = function (on, now) { return sh.call(this, on, now && !(L.on && L.film)); }; }
+  /* no jobs, no missions and no markers in the story, and no page of old chapters outside of it */
+  { const f = SLJobs.near; SLJobs.near = function () { return L.on ? null : f.apply(this, arguments); }; const t = SLJobs.tick; SLJobs.tick = function () { const r = t.apply(this, arguments); if (L.on) for (const b of this.beacons || []) b.B.visible = false; return r; }; const m = VPCity.marks; VPCity.marks = function () { return L.on ? [] : m.apply(this, arguments); }; PHPage.ok = () => false; }
+  /* the pause menu */
+  { const T = Object.getOwnPropertyDescriptor(SLMenu, 'T'); Object.defineProperty(SLMenu, 'T', { configurable: true, get() { return L.on ? ['Story', 'Map', 'Suit', 'Settings'] : T.get.call(this); } }); const op = SLMenu.open; SLMenu.open = function (t) { if (L.on && (L.seq || L.ask || L.paper || L.bellUI || (L.bd && !L.bd.hidden))) return; if (!this.T.includes(this.tab)) this.tab = this.T[0]; if (t && !this.T.includes(t)) t = this.T[0]; return op.call(this, t); };
+    SLMenu.pStory = function (pg) {
+      const d = SLP.d.lost, row = (t, x, b, f) => pg.append(this.row({ n: '', t, d: x, b, f })), n = d ? Object.keys(d.k || {}).filter(k => k[0] !== '~').length : 0, all = Object.values(L.F).reduce((a, q) => a + q.length, 0);
+      if (L.on) { pg.append(h('h2', {}, `${L.dow}, ${L.time()}`), h('p', { class: 'ld' }, `You know ${n} of ${all} things, and ${L.memos} of 7 people have got their Sunday back. There are no missions: look at things, talk to people, and find out who the things up there belong to.`)); row('The clue board', 'Everything you know, and what you have only heard of', 'Open', () => { this.close(); setTimeout(() => L.show(), 60); }); for (const id of L.carry()) { const o = L.THINGS.find(q => q.id === id); row(o.name, 'You are carrying this. Show it to somebody', 'Look', () => { this.close(); setTimeout(() => L.read({ title: o.title, text: o.text }), 80); }); } if (!L.seq && !PHAbove.side) row('Go home', 'Back to the roof', 'Go', () => { this.close(); L.to(L.places.bed(), 0, () => L.cast(true)); }); row('Free roam', 'The city without the story. Everything you know is kept', 'Go', () => { this.close(); PHGame.go('free'); }); }
+      else { pg.append(h('h2', {}, 'Free roam'), h('p', { class: 'ld' }, 'The city is yours.')); row(d && d.done ? 'The story, from the beginning' : 'The story: the missing day', d && d.done ? 'You have finished it. Play it again' : d ? `You know ${n} of ${all} things` : 'There is one day that nobody remembers', d && !d.done ? 'Go on' : 'Begin', () => { this.close(); if (d && d.done) PHGame.again(); PHGame.go('lost'); }); }
+    }; }
+  /* the title screen */
+  { const go = $('#slt .go'), rd = SLTitle.ready; if (go) go.onclick = () => { if (SLP.d.lost && SLP.d.lost.done) PHGame.again(); SLTitle.mode = 'lost'; SLTitle.play(); }; SLTitle.ready = function () { const r = rd.apply(this, arguments), d = SLP.d.lost; if (this.go) this.go.textContent = !d ? 'Begin' : d.done ? 'Play again' : 'Go on'; return r; }; }
+}
