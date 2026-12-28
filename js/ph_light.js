@@ -33,7 +33,7 @@ vec4 soHit(vec3 p, vec3 r, vec3 am){ if (uGI < 0.5) return vec4(0.0); if (uTr < 
 float soOpen = 1.0, soSunB = exp(-max(vSoW.y, 0.0) * 0.022);
 if (uGI > 0.5 && uIns < 0.5) { vec3 gw = inverseTransformDirection(normal, viewMatrix); float gy = max(vSoW.y, 0.0); vec2 g1 = (vSoW.xz + gw.xz * 2.8 - uCityR.xy) * uCityR.zw, g2 = (vSoW.xz + gw.xz * 9.0 - uSunR.xy) * uSunR.zw;
   if (abs(g1.x - 0.5) < 0.499 && abs(g1.y - 0.5) < 0.499) { soOpen = soLay(texture2D(tSkyV, g1), gy); soOpen = clamp(soOpen * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(vec3(0.40, 0.385, 0.37), vec3(1.13, 1.13, 1.14), soOpen); reflectedLight.indirectSpecular *= mix(0.30, 1.0, soOpen);
-    if (uDay < 0.75) { vec4 gg = texture2D(tGlow, (vSoW.xz + gw.xz * 0.8 - uCityR.xy) * uCityR.zw); float nk = (1.0 - uDay) * uPow, up = 0.45 + 0.55 * clamp(gw.y, 0.0, 1.0); reflectedLight.indirectDiffuse += diffuseColor.rgb * nk * (vec3(1.0, 0.63, 0.33) * gg.r * (gy < 7.0 ? 1.0 : exp((7.0 - gy) * 0.35)) * up * 0.40 + vec3(1.0, 0.79, 0.52) * gg.b * exp(-gy * 0.30) * (1.0 - 0.5 * clamp(gw.y, 0.0, 1.0)) * 0.16); } }
+    if (uDay < 0.75) { vec4 gg = texture2D(tGlow, (vSoW.xz + gw.xz * 0.8 - uCityR.xy) * uCityR.zw); float nk = (1.0 - uDay) * uPow, up = 0.45 + 0.55 * clamp(gw.y, 0.0, 1.0); reflectedLight.indirectDiffuse += diffuseColor.rgb * nk * (vec3(1.0, 0.80, 0.57) * 0.88 * gg.r * (gy < 7.0 ? 1.0 : exp((7.0 - gy) * 0.35)) * up * 0.40 + vec3(1.0, 0.87, 0.68) * gg.b * exp(-gy * 0.30) * (1.0 - 0.5 * clamp(gw.y, 0.0, 1.0)) * 0.16); } }
   float s1 = abs(g2.x - 0.5) < 0.49 && abs(g2.y - 0.5) < 0.49 ? soLay(texture2D(tSunV, g2), gy) : 0.35; soSunB = 0.16 + 2.1 * s1; }
 `,
   /* feet, people and cars stand on the ground: the closer something is to it, the less sky gets in between */

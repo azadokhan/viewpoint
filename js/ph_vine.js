@@ -2,11 +2,11 @@
 /* ph_vine.js: the line is alive. A twisted vine shoots out of his hand, takes hold of the wall and puts out leaves while it carries him. When he lets go it stays there and hangs,
    and where it took hold ivy grows on the wall. Leaves in the wind go everywhere he goes. One leaf, a few pools, a handful of draw calls. */
 const PHVine = {
-  N: SL_TOUCH ? 100 : 150, SEG: SL_TOUCH ? 34 : 44, H: SL_TOUCH ? 5 : 8, C: ['#2f5a1f', '#3f7024', '#547f2a', '#2a4f22', '#6f8f35', '#3b6328'],
+  N: SL_TOUCH ? 100 : 150, SEG: SL_TOUCH ? 34 : 44, H: SL_TOUCH ? 5 : 8, C: ['#33451f', '#3f5226', '#4c5d2b', '#2b3c1d', '#5f6a34', '#394a24'],
   /* a real ivy leaf: five lobes, a fold along the middle, paler veins */
   leaf() {
     if (this._g) return this._g; const O = [[0, 0], [0.15, -0.1], [0.33, -0.07], [0.47, 0.05], [0.41, 0.19], [0.51, 0.33], [0.6, 0.47], [0.41, 0.5], [0.29, 0.57], [0.21, 0.73], [0.1, 0.9], [0, 1.04], [-0.1, 0.9], [-0.21, 0.73], [-0.29, 0.57], [-0.41, 0.5], [-0.6, 0.47], [-0.51, 0.33], [-0.41, 0.19], [-0.47, 0.05], [-0.33, -0.07], [-0.15, -0.1]], z = (x, y) => 0.20 * Math.abs(x) - 0.16 * (y - 0.4) * (y - 0.4) - 0.10 * Math.abs(x) * y, M = [[0, 0.16], [0, 0.46], [0, 0.74]], p = [], n = [], c = [], ix = [], V = (x, y, s) => { p.push(x, y - 0.02, z(x, y)); const e = 0.01, dx = (z(x + e, y) - z(x - e, y)) / (2 * e), dy = (z(x, y + e) - z(x, y - e)) / (2 * e), l = Math.hypot(dx, dy, 1); n.push(-dx / l, -dy / l, 1 / l); c.push(s * 0.98, s, s * 0.92); return p.length / 3 - 1; };
-    const o = O.map(q => V(q[0], q[1], 0.80 + 0.22 * Math.abs(q[0]))), m = M.map(q => V(q[0], q[1], 1.55)); const near = i => (O[i][1] < 0.24 ? 0 : O[i][1] < 0.6 ? 1 : 2);
+    const o = O.map(q => V(q[0], q[1], 0.80 + 0.22 * Math.abs(q[0]))), m = M.map(q => V(q[0], q[1], 1.02)); const near = i => (O[i][1] < 0.24 ? 0 : O[i][1] < 0.6 ? 1 : 2);
     for (let i = 0; i < O.length; i++) { const j = (i + 1) % O.length, a = m[near(i)], b = m[near(j)]; ix.push(a, o[i], o[j]); if (a !== b) ix.push(a, o[j], b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const uv = []; for (let i = 0; i < p.length; i += 3) uv.push(p[i], p[i + 1] + 0.02); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return this._g = g;
   },
   /* the ribs of a leaf, drawn from where you are on it */
@@ -15,9 +15,9 @@ float soVein(vec2 p){ if (p.x > 4.0) return 0.0; float fw = fwidth(p.x) + fwidth
 `,
   /* sun shines through a leaf when you look toward it */
   mat() {
-    if (this._m) return this._m; const m = this._m = soMat({ roughness: 0.46, side: THREE.DoubleSide }, { key: 'vine', post: sh => { sh.vertexShader = 'varying vec2 vLf;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLf = uv;'); sh.fragmentShader = 'varying vec2 vLf;\n' + PHVine.VEIN + sh.fragmentShader.replace('#include <emissivemap_fragment>', `{ float ve = soVein(vLf); diffuseColor.rgb = mix(diffuseColor.rgb * 0.94, diffuseColor.rgb * 1.7 + vec3(0.050, 0.062, 0.020), ve * 0.62); }
+    if (this._m) return this._m; const m = this._m = soMat({ roughness: 0.50, side: THREE.DoubleSide }, { key: 'vine', uni: { tLf: { value: PH.tex('leafR', false, { clamp: 1 }) } }, post: sh => { sh.vertexShader = 'varying vec2 vLf;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLf = uv;'); sh.fragmentShader = 'varying vec2 vLf; uniform sampler2D tLf;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `if (vLf.x < 4.0) { float lv = pow(texture2D(tLf, vec2(0.51 + vLf.x * 0.72, 0.14 + vLf.y * 0.72)).g * 2.008, 2.2), e = length(vLf - vec2(0.0, 0.34)); diffuseColor.rgb *= clamp(1.0 + (lv - 1.0) * 2.1, 0.25, 2.2) * mix(vec3(0.92), vec3(1.16, 1.06, 0.90), smoothstep(0.2, 0.7, e)); if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))) * vec3(1.05, 1.15, 0.85), 0.45) * 1.25; }
 #include <emissivemap_fragment>
-{ vec3 vv = normalize(vSoW - cameraPosition); float bl = max(dot(vv, uSunD), 0.0), li = uFarOn > 0.5 ? soFarS(vSoW + uSunD * 0.5, 0.002) : 1.0; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.25, 1.30, 0.42) * uSunC * uDay * li * (0.10 + 0.62 * bl * bl); }`); } }); return m;
+{ vec3 vv = normalize(vSoW - cameraPosition); float bl = max(dot(vv, uSunD), 0.0), li = uFarOn > 0.5 ? soFarS(vSoW + uSunD * 0.5, 0.002) : 1.0; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.10, 1.12, 0.45) * uSunC * uDay * li * (0.05 + 0.42 * bl * bl); }`); } }); return m;
   },
   stem() { return this._s || (this._s = soMat({ roughness: 0.8 }, { key: 'vstem' })); },
   q: new THREE.Quaternion(), e: new THREE.Euler(), M: new THREE.Matrix4(), s: V3(), a: V3(), b: V3(), c: V3(), t: V3(), u: V3(), w: V3()
