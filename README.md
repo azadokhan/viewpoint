@@ -25,7 +25,7 @@ Or download [`play/VIEWPOINT.html`](play/VIEWPOINT.html). The whole game is in t
 | Switch power | `Z`, or `1` to `5` | Swipe over the green button |
 | Fight | Left click | The fist |
 
-Everything you grow withers after about a minute.
+A vine only grows so far: the green ring shows what is left, going up uses it faster, and standing on anything grows it back. Everything you grow withers after about a minute.
 
 ## Work on it
 
