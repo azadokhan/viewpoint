@@ -77,3 +77,5 @@ const PHOak = {
   rows(row, go) { row('The old tree', 'A huge angry tree sleeps in the park. Wake it up, better with friends', 'Wake it', go(() => this.start()), this.wins ? `Beaten ${this.wins}` : ''); }
 };
 PHGames.T.oak = PHOak;
+/* the fist, while something big is awake: the vine pulls him to the spot he looks at */
+{ const l0 = VPFight.light; VPFight.light = function () { if (PHG.L.length && !PHTale.noSuit()) { if (PHG.z) return; const w = PHG.aim(); if (w) { const e = this.pick(3.4, 1.2); if (!e || w.p.distanceTo(Snap.chest()) < 6) { if (PHRide.on) PHRide.stop('hand'); if (PHGlide.on) PHGlide.stop('hand'); PHG.zip(w); return; } } } return l0.apply(this, arguments); }; }
