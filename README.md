@@ -6,6 +6,8 @@ An open world game about a courier who can grow plants. Ride a vine up walls and
 
 It runs in a browser, on a computer, an iPad or a phone. No install.
 
+**Multiplayer:** make a server on the title screen, send the six letter code to up to three friends, and roam the city together. Tap the microphone (or press `N`) to talk.
+
 ## Play
 
 **https://azadokhan.github.io/viewpoint/**
@@ -44,3 +46,4 @@ The play link is the `gh-pages` branch: `play/VIEWPOINT.html` saved as `index.ht
 Built on [A Bizarre Heist](https://github.com/abizzareheist/abizzareheist.github.io) and OpenCity. 3D by [three.js](https://threejs.org) r149 (MIT).
 Music: [CREDITS_MUSIC.md](CREDITS_MUSIC.md). Sounds: [CREDITS_AUDIO.md](CREDITS_AUDIO.md).
 Leaf and bark photos: [EZ-Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT) and [Poly Haven](https://polyhaven.com) (CC0). Heads, skin and hair: [MakeHuman](http://www.makehumancommunity.org) (CC0).
+Multiplayer connections: [Trystero](https://github.com/dmotz/trystero) by Dan Motzenbecker (MIT).
