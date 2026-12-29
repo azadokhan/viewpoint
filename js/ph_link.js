@@ -21,8 +21,8 @@ const PHLink = {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return ['no internet', 'You are offline.'];
     if (s > 9 && up === 0) return ['this network blocks multiplayer', 'Your network does not let the game out. Try another wifi or a phone hotspot, and turn off a VPN.'];
     if (this.bad && Date.now() - this.bad < 90000) return ['found your friend, but the networks block each other', 'One of you should try another wifi or a phone hotspot. Turn off a VPN if you use one.'];
-    if (made) return ['waiting for friends', s > 20 ? 'Keep the game on your screen while they join. It stops when you go to another app.' : 'Nobody is here yet. Your friends can see you in the list.'];
-    return s > 25 ? ['nobody answers', 'The one who made the server has to have the game on the screen, not in the background.'] : ['looking for your friends', 'This can take half a minute.'];
+    if (made) return ['waiting for friends', s > 20 && typeof SL_TOUCH !== 'undefined' && SL_TOUCH ? 'Keep the game on your screen while they join. It stops when you go to another app.' : 'Nobody is here yet. Your friends can see you in the list.'];
+    return s > 25 ? ['nobody answers', 'The one who made the server has to have the game open.'] : ['looking for your friends', 'This can take half a minute.'];
   }
 };
 PHLink.sign();

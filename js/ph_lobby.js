@@ -3,7 +3,7 @@
    Whoever wants to come in knocks, and the owner lets him in or not. Only then does he get the secret code of the room, locked so that nobody else can read it. */
 const PHLobby = {
   TOPIC: 'viewpoint-sora-lobby-1', N: 7, S: new Map(), R: new Map(), seen: new Map(), no: new Set(), Q: [], look: 0, me: null, ask: null, tA: 0, tK: 0, t0: 0, last: 0,
-  get host() { return PHNet.on && !!PHNet.made && SLP.d.hide !== 1 && this.live && !document.hidden; }, live: false,
+  get host() { return PHNet.on && !!PHNet.made && SLP.d.hide !== 1 && this.live; }, live: false,
   name() { const i = $('#slt input'); return PHNet.name(i && i.value || Save.data.username || ''); },
   up() { let n = 0; for (const s of this.S.values()) if (s.readyState === 1) n++; return n; },
   b64(a) { return btoa(String.fromCharCode(...new Uint8Array(a))); }, un(s) { return Uint8Array.from(atob(String(s)), c => c.charCodeAt(0)); },
@@ -29,8 +29,8 @@ const PHLobby = {
   tell() { this.last = Date.now(); this.say({ t: 'r', n: this.name(), c: PHNet.F.size + 1 }); },
   async letin(q) { try { const k = await this.pair(), iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.key(k.privateKey, q.q), new TextEncoder().encode(PHNet.code))), b = new Uint8Array(12 + c.length); b.set(iv); b.set(c, 12); const m = { t: 'y', to: q.p, q: await this.raw(k), c: this.b64(b) }; this.say(m); setTimeout(() => this.say(m), 1500); PHNet.say(q.n + ' is coming in', 'Give it a few seconds', 5); } catch (e) { PHNet.oops(e); } },
   door() {
-    this.Q = this.Q.filter(q => q === this.cur || Date.now() - q.at < 80000); const G = PHGames; if (this.cur) { if (!G.kA || G.kA !== this.kf || !this.host || Date.now() - this.cur.at > 90000) { if (G.kA === this.kf) G.shut(); this.Q = this.Q.filter(q => q !== this.cur); this.cur = null; } return; }
-    const q = this.Q[0]; if (!q) return; if (!this.host) { this.Q = []; return; } if (PHNet.F.size >= PHNet.MAX - 1) { this.say({ t: 'n', to: q.p }); this.Q.shift(); return; } if (G.cur || G.ask || G.kA || VPCine.on || SLMenu.el && !SLMenu.el.hidden) return; this.cur = q; const end = () => { this.Q = this.Q.filter(x => x !== q); this.cur = null; G.shut(); }; G.tone(660); G.card(q.n + ' wants to come in', 'Only let in people you know.', [], ['Let in', () => { end(); this.letin(q); }], ['Not now', () => { end(); this.no.add(q.p); this.say({ t: 'n', to: q.p }); }]); this.kf = G.kA;
+    this.Q = this.Q.filter(q => q === this.cur || Date.now() - q.at < 80000); const G = PHGames; if (this.cur && document.hidden) { if (!this.tl) this.tl = document.title; const t = Math.floor(Date.now() / 1000) % 2 ? this.cur.n + ' wants to come in' : 'VIEWPOINT'; if (document.title !== t) document.title = t; if (Date.now() - (this.tb || 0) > 6000) { this.tb = Date.now(); G.tone(660); } } else if (this.tl) { document.title = this.tl; this.tl = ''; } if (this.cur) { if (!G.kA || G.kA !== this.kf || !this.host || Date.now() - this.cur.at > 90000) { if (G.kA === this.kf) G.shut(); this.Q = this.Q.filter(q => q !== this.cur); this.cur = null; } return; }
+    const q = this.Q[0]; if (!q) return; if (!this.host) { this.Q = []; return; } if (PHNet.F.size >= PHNet.MAX - 1) { this.say({ t: 'n', to: q.p }); this.Q.shift(); return; } if (G.cur || G.ask || G.kA || VPCine.on) return; this.cur = q; const end = () => { this.Q = this.Q.filter(x => x !== q); this.cur = null; G.shut(); }; G.tone(660); G.card(q.n + ' wants to come in', 'Only let in people you know.', [], ['Let in', () => { end(); this.letin(q); }], ['Not now', () => { end(); this.no.add(q.p); this.say({ t: 'n', to: q.p }); }]); this.kf = G.kA;
   },
 
   /* ---------- the one who wants to come in ---------- */
