@@ -50,7 +50,7 @@ const TECH = {
   const op = SLMenu.open; SLMenu.open = function () { TECH.rot = 0; return op.apply(this, arguments); };
   const ps0 = SLMenu.pSuit; SLMenu.pSuit = function (pg, D) {
     const lock = PHTale.noSuit(), box = h('div', { class: 'tfs' }), redo = () => { SLP.save(); Sfx.click(); Snap.setup(OpenWorld.W); this.draw(); };
-    pg.append(h('h2', {}, 'Coats'), h('p', { class: 'ld' }, 'Drag the picture to turn around.')); TFIT.forEach((f, i) => { const ok = TECH.got(f), on = TECH.fi() === i; box.append(h('button', { class: 'spt' + (on ? ' on' : ok ? '' : ' no'), onclick: () => { if (!ok) { Sfx.deny(); return; } SLP.d.tfit = { web: i }; if (!lock) SLP.d.wear = 'suit', SoStory.wn = 'suit'; redo(); } }, h('b', {}, f.n), f.d, h('u', {}, on ? 'Wearing' : ok ? '' : TECH.needT(f)))); }); pg.append(box);
+    pg.append(h('h2', {}, 'Coats'), h('p', { class: 'ld' }, 'Drag the picture to turn around.')); TFIT.forEach((f, i) => { const ok = TECH.got(f), on = TECH.fi() === i; box.append(h('button', { class: 'spt' + (on ? ' on' : ok ? '' : ' no'), onclick: () => { if (!ok && !(TECH.buy && TECH.buy(f))) { Sfx.deny(); return; } SLP.d.tfit = { web: i }; if (!lock) SLP.d.wear = 'suit', SoStory.wn = 'suit'; redo(); } }, h('b', {}, f.n), f.d, h('u', {}, on ? 'Wearing' : ok ? '' : TECH.needT(f)))); }); pg.append(box);
     if (TECH.fi()) { const w = h('div', { class: 'look' }); ['Standard', 'Dark', 'Alternate'].forEach((n, i) => w.append(h('button', { class: (SLP.d.tvar | 0) === i ? 'on' : '', onclick: () => { SLP.d.tvar = i; redo(); } }, n))); pg.append(h('h4', {}, 'Finish'), w); }
     const n0 = pg.children.length; ps0.apply(this, arguments); const h2 = pg.children[n0]; if (h2) h2.textContent = 'Look';
   };
