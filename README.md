@@ -1,6 +1,8 @@
 # VIEWPOINT
 
-An open world game about a courier who can grow plants. Ride a vine up walls and over roofs, fight with roots, and find out what Trellis did to the city.
+An open world game about a courier who can grow plants. Ride a vine up walls and over roofs, fight with roots, and find out what happened on the one day that nobody remembers.
+
+**The story** has no missions, no markers and no locked places. There is a second city in the sky, upside down, and it is a day that everybody has forgotten. Go up, find things that people left there, bring them down, and work out who they belong to. Press `B` (or tap Clues) for the board with everything you have found out. **Free roam** is the city without the story.
 
 It runs in a browser, on a computer, an iPad or a phone. No install.
 
@@ -33,7 +35,7 @@ A vine only grows so far: the green ring shows what is left, going up uses it fa
 - `title.html` is the title screen.
 - `python3 build.py` puts everything into `play/VIEWPOINT.html`. Add `--small` for a smaller file (needs Node and `npm install esbuild`).
 
-Some newer files to start with: `ph_ride.js` (vine riding), `ph_power.js` (powers), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_real.js` (the realistic picture).
+Some newer files to start with: `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (powers), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_real.js` (the realistic picture).
 
 The play link is the `gh-pages` branch: `play/VIEWPOINT.html` saved as `index.html`, plus `sw.js`, which keeps the offline copy.
 
