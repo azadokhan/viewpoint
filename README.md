@@ -6,7 +6,9 @@ An open world game about a courier who can grow plants. Ride a vine up walls and
 
 It runs in a browser, on a computer, an iPad or a phone. No install.
 
-**Multiplayer:** make a server on the title screen, send the six letter code to up to three friends, and roam the city together. Tap the microphone (or press `N`) to talk.
+**Multiplayer:** make a server on the title screen, send the six letter code to up to three friends, and roam the city together. Tap the microphone (or press `T`) to talk.
+
+**Play:** vine races on your own or with friends, hide and seek where you can be a bush, and a rooftop garden that you grow with the seeds you win.
 
 ## Play
 
