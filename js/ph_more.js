@@ -1,11 +1,13 @@
 'use strict';
-/* ph_more.js: seven more things to do. This file: tag, gliding on a leaf, coats for seeds, and storm nights. ph_raid.js has the garden raids, ph_pet.js the pet, ph_oak.js the old tree. */
+/* ph_more.js: six more things to do. This file: tag, gliding on a leaf, coats for seeds, and storm nights. ph_raid.js has the garden raids, ph_oak.js the old tree. */
+/* there was a pet for one version: whoever had one gets the seeds back */
+if (SLP.d.pet) { let n = 8; for (let i = 1; i < (SLP.d.pet.lv | 0); i++) n += i * 3; delete SLP.d.pet; SLP.d.seeds = (SLP.d.seeds == null ? 14 : SLP.d.seeds) + n; SLP.save(); }
 const PHMore = {
   free() { return PHGames.free() && !PHGames.cur; }, night() { const h = Realism.hour; return h > 20.3 || h < 5; },
   /* the rows in the Play page */
   rows(row, go, fr) {
     row('Tag', fr ? 'One of you is it. The least time as it wins' : 'For two to four people. Make a server first', fr ? 'Play' : 'Friends', fr ? go(() => PHTag.start()) : () => { SLMenu.tab = 'Friends'; SLMenu.draw(); });
-    if (typeof PHOak !== 'undefined') PHOak.rows(row, go); if (typeof PHPet !== 'undefined') PHPet.rows(row, go);
+    if (typeof PHOak !== 'undefined') PHOak.rows(row, go);
     row('Storm night', PHStorm.on ? 'It is all around you right now' : 'Faster vines, tougher gangs, more seeds', PHStorm.on ? 'Stop it' : 'Start', go(() => PHStorm.on ? PHStorm.stop(1) : PHStorm.start(1)));
     row('New outfits', 'Cherry blossom, cactus, mushroom', 'Look', () => { SLMenu.tab = SLMenu.T.includes('Suit') ? 'Suit' : SLMenu.tab; SLMenu.draw(); });
   }

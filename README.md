@@ -50,4 +50,4 @@ Music: [CREDITS_MUSIC.md](CREDITS_MUSIC.md). Sounds: [CREDITS_AUDIO.md](CREDITS_
 Leaf and bark photos: [EZ-Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT) and [Poly Haven](https://polyhaven.com) (CC0). Heads, skin and hair: [MakeHuman](http://www.makehumancommunity.org) (CC0).
 Multiplayer connections: [Trystero](https://github.com/dmotz/trystero) by Dan Motzenbecker (MIT).
 
-**More in free roam (menu, Play):** Garden raids (gangs try to wreck your roof garden, plants fight back), Tag, the old tree in the park, a leaf pet you hatch and feed, storm nights, and outfits you buy with seeds. Hold jump in the air to glide on a leaf.
+**More in free roam (menu, Play):** Garden raids (gangs try to wreck your roof garden, plants fight back), Tag, the old tree in the park, storm nights, and outfits you buy with seeds. Hold jump in the air to glide on a leaf.
