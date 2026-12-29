@@ -51,7 +51,7 @@ const PHGames = {
   tryBush() { if (this.bush) { this.setBush(0); return; } if (!Player.onGround || PHRide.on || Math.hypot(Player.vel.x, Player.vel.z) > 7) { Sfx.deny(); return; } Player.vel.set(0, 0, 0); this.setBush(1); },
 
   tick(dt) {
-    { const D = document.body.classList, a = !!this.t0 && this.t0 !== '|', e = typeof PHBase !== 'undefined' && !!PHBase.edit, b = e || !!this.bs || !!this.ask; if (a !== this.c1) D.toggle('phup', this.c1 = a); if (b !== this.c2) D.toggle('phlow', this.c2 = b); if (e !== this.c3) D.toggle('phbld', this.c3 = e); }
+    { const D = document.body.classList, a = !!this.t0 && this.t0 !== '|', e = typeof PHBase !== 'undefined' && !!PHBase.edit, b = e || !!this.bs || !!this.ask || PHG.L.length > 0 || this.cur && this.cur.n === 'Garden raid' || false; if (a !== this.c1) D.toggle('phup', this.c1 = a); if (b !== this.c2) D.toggle('phlow', this.c2 = b); if (e !== this.c3) D.toggle('phbld', this.c3 = e); }
     if (!$('#sl')) return; const c = this.cur, a = this.ask; if (a && (a.t -= dt) <= 0) { if (a.host) { if (a.yes.length > 1) this.launch(); else { PHNet.ev('g', 'x'); this.stop(); VPCity.say('Nobody answered', '', 3); } } else { this.ask = null; this.shut(); } }
     if (this.kA && Input.rawPressed && Input.rawPressed('Enter')) { const f = this.kA; f(); } else if (this.kB && Input.rawPressed && Input.rawPressed('Backspace')) { const f = this.kB; f(); }
     if (!c) return; if (!OpenWorld.active || SoStory.mode !== 'free' || (Inside && Inside.cur)) { this.stop(); return; } PHGang.t = Math.max(PHGang.t, 20); VPCity.evT = Math.max(VPCity.evT, 20); if (this.hold) { Player.enabled = false; Player.vel.set(0, Math.min(0, Player.vel.y), 0); }
