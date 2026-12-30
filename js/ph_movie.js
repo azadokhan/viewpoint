@@ -13,6 +13,8 @@ const PHMovie = {
   U: { uMv: { value: 1 }, uMSk: { value: new THREE.Color() }, uMHz: { value: new THREE.Color() }, uMSu: { value: new THREE.Color() }, uMSh: { value: new THREE.Color() }, uMLi: { value: new THREE.Color() }, uMKey: { value: new THREE.Vector3(1, 0, 0) }, uMQ: { value: 0.5 }, uMLf: { value: 0 }, uMNt: { value: 0.1 }, uMCi: { value: 0 }, uMist: { value: 0.0016 }, uMRim: { value: new THREE.Color() }, uMSd: { value: new THREE.Vector3() } },
   c: null, k: 1, on: true, _a: new THREE.Color(), _b: new THREE.Color(), _v: V3(),
   /* the sun never climbs high: half way up is as far as it goes */
+  /* evening and morning sun stands at the end of the cross streets, not behind the houses */
+  az(el) { return lerp(0.07, 0.42, smooth(clamp((el - 0.12) / 0.50, 0, 1))); },
   low(el) { return el > 0 ? 0.40 * (1 - Math.exp(-el * 2.6)) / 0.9257 : el; },
   place() { if (PHAbove.side) return 'up'; const P = Player.pos, k = SOMAP.PARK; if (P.x > k[0] && P.x < k[2] && P.z > k[1] && P.z < k[3]) return 'park'; const q = SOMAP.kind(P.x, P.z); return this.K[q] ? q : 'old'; },
   /* one more pass over the last picture */
