@@ -60,7 +60,7 @@ float gl0 = dot(gC, vec3(0.3, 0.6, 0.1)); vec3 gS = mix(gC * vec3(0.86, 1.08, 0.
 vGc = gC * mix(mix(0.72, 0.34, gf), mix(1.12, 1.42, gf), gs * (1.0 - 0.35 * gz)); vGk = vec2(gs * (0.35 + 0.65 * gf), gs);`).replace('#include <begin_vertex>', 'vec3 transformed = gPos;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = vGc;').replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;').replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 // sun on a blade, and sun through it
-void gDirect(const in IncidentLight l, const in GeometricContext g, const in PhysicalMaterial m, inout ReflectedLight r){ float t = max(dot(-g.viewDir, l.direction), 0.0); t = 0.10 + 0.9 * t * t * t; r.directDiffuse += l.color * RECIPROCAL_PI * m.diffuseColor * (max(dot(g.normal, l.direction), 0.0) + vec3(1.15, 1.25, 0.42) * t * vGk.x); }
+void gDirect(const in IncidentLight l, const in GeometricContext g, const in PhysicalMaterial m, inout ReflectedLight r){ float t = max(dot(-g.viewDir, l.direction), 0.0); t = 0.10 + 0.9 * t * t * t; r.directDiffuse += l.color * RECIPROCAL_PI * m.diffuseColor * (max(dot(g.normal, l.direction), 0.0) + vec3(1.20, 1.18, 0.48) * t * vGk.x); }
 #undef RE_Direct
 #define RE_Direct gDirect`); }; m.customProgramCacheKey = () => 'phGrass'; return m;
   },
