@@ -58,5 +58,5 @@ for (const k of ['leafS', 'barkP', 'ivyC', 'ivyH']) PHReal.need(k, () => { });
 
 /* ---------- streets are washed at night: at dusk and early in the morning the road is still damp and gives the lamps back ---------- */
 {
-  const t0 = SoSky.tick; SoSky.tick = function (W) { const r = t0.apply(this, arguments); try { const q = SoCity.wetU && SoCity.wetU.uWetR; if (q && W && W.sora) { const h = Realism.hour, n = 1 - (this.day == null ? 1 : this.day); PHMovie.U.uRl.value = lerp(1.0, 0.80, smooth(clamp((PHSky.sun.dir.y - 0.28) / 0.45, 0, 1)) * (1 - n)); const dawn = smooth(clamp(1 - Math.abs(h - 6.6) / 2.2, 0, 1)); q.value = Math.max(q.value, 0.52 * n, 0.42 * dawn); } } catch (e) { void e; } return r; };
+  const t0 = SoSky.tick; SoSky.tick = function (W) { const r = t0.apply(this, arguments); try { const q = SoCity.wetU && SoCity.wetU.uWetR; if (q && W && W.sora) { const h = Realism.hour, n = 1 - (this.day == null ? 1 : this.day); PHMovie.U.uRl.value = lerp(1.0, 0.97, smooth(clamp((PHSky.sun.dir.y - 0.28) / 0.45, 0, 1)) * (1 - n)); const dawn = smooth(clamp(1 - Math.abs(h - 6.6) / 2.2, 0, 1)); q.value = Math.max(q.value, 0.50 * smooth(clamp((n - 0.78) / 0.2, 0, 1)), 0.36 * dawn * (h < 7.4 ? 1 : 0.6)); } } catch (e) { void e; } return r; };
 }
