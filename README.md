@@ -8,7 +8,7 @@ It runs in a browser, on a computer, an iPad or a phone. No install.
 
 **Multiplayer:** make a server on the title screen. It shows up in the list of live servers, others ask to come in and you let them in (up to four people). Tap the microphone (or press `T`) to talk.
 
-**Play:** vine races on your own or with friends, hide and seek where you can be a bush, and a rooftop garden that you grow with the seeds you win.
+**Play:** vine races on your own or with friends (alone, your best run races next to you as a ghost), hide and seek where you can be a bush, and a rooftop garden that you grow with the seeds you win.
 
 ## Play
 
@@ -23,13 +23,19 @@ Or download [`play/VIEWPOINT.html`](play/VIEWPOINT.html). The whole game is in t
 
 ## Controls
 
-| | Keyboard | Touch |
-|---|---|---|
-| Ride a vine where you look | Hold right click or `R` | Hold the big button |
-| Leap off, and again in the air for a leaf boost | `Space` | Jump |
-| Use a power | `X` | Tap the green button |
-| Switch power | `Z`, or `1` to `5` | Swipe over the green button |
-| Fight | Left click | The fist |
+| | Keyboard | Controller | Touch |
+|---|---|---|---|
+| Move and look | `W` `A` `S` `D`, mouse | Left stick, right stick | Left side, right side |
+| Ride a vine where you look | Hold right click or `R` | Hold `RT` | Hold the big button |
+| Leap off, and again in the air for a leaf boost | `Space` | `A` | Jump |
+| Use a power | `X` | `RB` | Tap the green button |
+| Switch power | `Z`, or `1` to `5` | `LB` | Swipe over the green button |
+| Fight | Left click | `X` | The fist |
+| Dodge | `Q` | `LT` | The arrow |
+| Talk, open, take a car | `E` | `Y` | The button that shows up |
+| Menu | `Tab` | Menu button | The menu button |
+
+Any controller the browser knows works: press a button and the hints on the screen change to its names. It rumbles, and stick speed, rumble and flipped look are in Settings.
 
 A vine only grows so far: the green ring shows what is left, going up uses it faster, and standing on anything grows it back. Everything you grow withers after about a minute.
 
@@ -39,7 +45,7 @@ A vine only grows so far: the green ring shows what is left, going up uses it fa
 - `title.html` is the title screen.
 - `python3 build.py` puts everything into `play/VIEWPOINT.html`. Add `--small` for a smaller file (needs Node and `npm install esbuild`).
 
-Some newer files to start with: `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (powers), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_real.js` (the realistic picture).
+Some newer files to start with: `ph_taa.js` (smooth edges that hold still), `ph_shops.js` (what is in the shop windows), `ph_ghost.js` (racing your own best run), `ph_pad.js` (controllers), `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (powers), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_real.js` (the realistic picture).
 
 The play link is the `gh-pages` branch: `play/VIEWPOINT.html` saved as `index.html`, plus `sw.js`, which keeps the offline copy.
 

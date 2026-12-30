@@ -72,7 +72,7 @@ const PHTree = {
   WIND: `#ifdef USE_INSTANCING
  { vec2 q = instanceMatrix[3].xz; float h = max(0.0, position.y - 1.2), k = min(h * h * 0.0026, 0.24); transformed.x += (sin(uSoT * 0.9 + q.x * 0.13) + 0.45 * sin(uSoT * 2.2 + q.y * 0.21 + position.y * 0.7 + position.x)) * k; transformed.z += (cos(uSoT * 0.75 + q.y * 0.11) + 0.45 * sin(uSoT * 1.9 + q.x * 0.17 + position.z)) * k * 0.8; if (aW < 0.5) transformed += 0.03 * vec3(sin(uSoT * 5.3 + position.x * 4.1 + q.x), sin(uSoT * 6.3 + position.z * 3.7 + position.x * 2.0), cos(uSoT * 4.7 + position.z * 4.3 + q.y)); }
 #endif`,
-  FADE: '{ float dz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (dz >= clamp((vFd - uFd.x) / (uFd.y - uFd.x), 0.0, 1.0) || dz < clamp((vFd - uFd.z) / (uFd.w - uFd.z), 0.0, 1.0)) discard; }',
+  FADE: '{ float dz = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uTaF * 5.588238, vec2(0.06711056, 0.00583715)))); if (dz >= clamp((vFd - uFd.x) / (uFd.y - uFd.x), 0.0, 1.0) || dz < clamp((vFd - uFd.z) / (uFd.w - uFd.z), 0.0, 1.0)) discard; }',
   /* sun that comes through the leaves when you look toward it */
   GLOW: w => `#include <aomap_fragment>
 if (${w} < 0.5) { vec3 lv = normalize(vSoW - cameraPosition), wn = inverseTransformDirection(normal, viewMatrix); reflectedLight.indirectDiffuse *= mix(0.60, 1.14, smoothstep(-0.7, 0.9, inverseTransformDirection(normalize(vNormal), viewMatrix).y)); // less sky reaches the leaves underneath

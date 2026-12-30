@@ -9,7 +9,7 @@ const PHReal = {
     // leaves: photographs of trees have far more red and less green in them than painters think
     E('  vec3 s = film(c * uTint * uExp); s = mix(s, s * s * (3.0 - 2.0 * s), 0.20);', `  { float gx = max(c.g - max(c.r, c.b * 1.08), 0.0) * mix(1.0, 0.80, smoothstep(0.20, 0.85, c.g * uExp)); c += vec3(0.20, -0.44, 0.03) * gx; }
   { float mb = max(c.b, 1e-4), bx = max(c.b - max(c.r, c.g), 0.0) / mb, l0 = dot(c, vec3(0.3, 0.59, 0.11)) * uExp; c.b -= bx * mb * 0.80 * (1.0 - smoothstep(0.45, 0.72, bx)) * (1.0 - smoothstep(0.12, 0.42, l0)); } // open shade is cool, not navy
-  vec3 s = film(c * uTint * uExp * uRl); s = mix(s, s * s * (3.0 - 2.0 * s), 0.30);`);
+  vec3 s = film(c * uTint * uExp * uRl); s = mix(s, s * s * (3.0 - 2.0 * s), 0.36); s = max(s, 0.0) * 1.16; s /= pow(vec3(1.0) + pow(s, vec3(8.0)), vec3(0.125)); /* white paper in the sun is white */`);
     // humid air: far hills fade into blue-grey, more with every hundred metres
     E('* uDens * mix(0.55, 1.0, hh))) * (1.0 - sky)', '* uDens * mix(0.55, 1.0, hh) - max(L0 - 130.0, 0.0) * 0.00030 * mix(0.62, 1.0, hh))) * (1.0 - sky)');
     E('c = mix(c, hz, f);', 'hz *= mix(vec3(1.0), vec3(0.62, 0.76, 0.92), smoothstep(250.0, 1100.0, L0)); c = mix(c, hz, f);');

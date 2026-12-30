@@ -6,7 +6,7 @@ const PHTaa = {
   on: false, i: 0, h: null, hi: 0, has: false, N: 14, j: new THREE.Vector2(), last: null, fr: 0, A: [], SEQ: (() => { const H = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, L = []; for (let i = 1; i <= 16; i++) L.push([H(i, 2) - 0.5, H(i, 3) - 0.5]); return L; })(),
   want() { const g = Gfx.s.gfx; return Gfx.s.taa !== false && !!Post.cA && !!(Post.rt && Post.rt.depthTexture) && !(typeof TS !== 'undefined' && TS.needPost && TS.needPost()) && (SL_TOUCH ? g === 'high' || g === 'ultra' : g !== 'low'); },
   /* before the city is drawn: a step to the side, smaller than a pixel */
-  jit(cam) { this.on = this.want(); this.j.set(0, 0); if (!this.on) { this.has = false; return; } const s = this.SEQ[this.i = (this.i + 1) % 16], e = cam.projectionMatrix.elements; this.j.set(s[0], s[1]); this.e8 = e[8]; this.e9 = e[9]; e[8] += 2 * s[0] / Post.w; e[9] += 2 * s[1] / Post.h; },
+  jit(cam) { this.on = this.want(); this.j.set(0, 0); if (!this.on) { this.has = false; SOU.uTaF.value = 0; return; } const s = this.SEQ[this.i = (this.i + 1) % 16]; SOU.uTaF.value = this.i; const e = cam.projectionMatrix.elements; this.j.set(s[0], s[1]); this.e8 = e[8]; this.e9 = e[9]; e[8] += 2 * s[0] / Post.w; e[9] += 2 * s[1] / Post.h; },
   unjit(cam) { if (!this.on) return; const e = cam.projectionMatrix.elements; e[8] = this.e8; e[9] = this.e9; },
   free() { if (this.h) for (const t of this.h) t.dispose(); this.h = null; this.has = false; },
   /* who moved since the last picture: you first, then the nearest cars and people */
@@ -47,4 +47,8 @@ void main(){
   const f0 = Post.free; Post.free = function () { PHTaa.free(); return f0.apply(this, arguments); };
   /* rain and sparks last one picture: they leave a mark in the alpha so that the pile-up lets them through */
   const br = Realism.buildRain; Realism.buildRain = function () { const r = br.apply(this, arguments), one = m => { m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor; m.blendEquation = m.blendEquationAlpha = THREE.AddEquation; }; try { one(this.rain.m.material); for (const s of this.rain.spl) one(s.s.material); } catch (e) { void e; } return r; };
+}
+/* a switch for it on the settings page, under Picture */
+{
+  const ps = SLMenu.pSettings; SLMenu.pSettings = function (pg) { const r = ps.apply(this, arguments), g = Gfx.s, w = h('div', { class: 'look' }); if (g.gfx === 'low') return r; for (const [q, v] of [['On', true], ['Off', false]]) w.append(h('button', { class: (g.taa !== false) === v ? 'on' : '', onclick: () => { Gfx.set('taa', v); Sfx.click(); this.draw(); } }, q)); const e = h('div', { class: 'st1' }, h('div', {}, h('b', {}, 'Smooth edges'), h('span', {}, 'Uses the last few frames to calm down thin lines and leaves.')), w), k = [...pg.querySelectorAll('h4.gp')].find(x => x.textContent === 'Sound'); pg.insertBefore(e, k || null); return r; };
 }

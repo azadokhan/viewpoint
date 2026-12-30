@@ -26,7 +26,7 @@ Object.assign(SOU, PHTen.U);
     U.uEnvT.value.set(lerp(1 + 0.20 * g, 0.62, n), lerp(1 - 0.13 * g, 0.72, n), lerp(1 - 0.34 * g, 1.0, n));
   };
   /* low sun is amber on the walls, and the streets are washed before dark: the road is wet while the light is best */
-  const k0 = SoSky.tick; SoSky.tick = function (W) { const r = k0.apply(this, arguments), g = PHTen.gold; if (W && W.sora && W.sun && !Inside.cur && g > 0.01) { W.sun.color.r *= 1 + 0.08 * g; W.sun.color.g *= 1 - 0.13 * g; W.sun.color.b *= 1 - 0.36 * g; W.sun.intensity *= 1 + 0.22 * g; const q = SoCity.wetU && SoCity.wetU.uWetR; if (q && Realism.hour > 12) q.value = Math.max(q.value, 0.50 * g); } return r; };
+  const k0 = SoSky.tick; SoSky.tick = function (W) { const r = k0.apply(this, arguments), g = PHTen.gold; if (W && W.sora && W.sun && !Inside.cur && g > 0.01) { W.sun.color.r *= 1 + 0.08 * g; W.sun.color.g *= 1 - 0.13 * g; W.sun.color.b *= 1 - 0.36 * g; W.sun.intensity *= 1 + 0.22 * g; const q = SoCity.wetU && SoCity.wetU.uWetR; if (q && Realism.hour > 12) q.value = Math.max(q.value, 0.40 * g); } return r; };
   /* mornings and evenings are the best light there is: the clock lingers there */
   const s0 = Realism.skyUpdate; Realism.skyUpdate = function (dt) { const h = this.hour; if (this.s.dayNight && this.W && this.W.sora && (h > 15.9 && h < 18.1 || h > 6.4 && h < 8.0)) this.hour -= dt / 60 * 0.6; return s0.apply(this, arguments); };
 }
@@ -35,7 +35,7 @@ Object.assign(SOU, PHTen.U);
 {
   PHWin.pars = PHWin.pars.replace('float fk = smoothstep(40.0, 62.0, dist)', 'float fk = smoothstep(uRmF * 0.68, uRmF, dist)');
   const W0 = 'rc = mix(rc, rh.rgb, rh.a);', W1 = 'vec4 rh = soHit(vSoW + vec3(0.0, 0.08, 0.0), wr, am);';
-  if (!PHLight.wet.includes(W0) || !PHLight.wet.includes(W1)) console.error('ph_ten: wet'); PHLight.wet = PHLight.wet.replace(W1, `vec4 pl = vec4(0.0); if (uPlK > 0.5) { vec4 pq = uPlM * vec4(vSoW, 1.0); vec2 pu = pq.xy / pq.w + wn.xz * vec2(0.9, 1.6) * mix(0.35, 1.0, smoothstep(2.0, 30.0, wd)); float j = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))); for (int i = 0; i < 4; i++) { float o = (float(i) + j) / 4.0 - 0.35; pl += texture2D(tPl, clamp(pu + vec2((j - 0.5) * 0.012, o * 0.11) * (1.0 - pud * 0.94), 0.002, 0.998)); } pl *= 0.25; }
+  if (!PHLight.wet.includes(W0) || !PHLight.wet.includes(W1)) console.error('ph_ten: wet'); PHLight.wet = PHLight.wet.replace(W1, `vec4 pl = vec4(0.0); if (uPlK > 0.5) { vec4 pq = uPlM * vec4(vSoW, 1.0); vec2 pu = pq.xy / pq.w + wn.xz * vec2(0.9, 1.6) * mix(0.35, 1.0, smoothstep(2.0, 30.0, wd)); float j = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy) + uTaF * 5.588238, vec2(0.06711056, 0.00583715)))); for (int i = 0; i < 4; i++) { float o = (float(i) + j) / 4.0 - 0.35; pl += texture2D(tPl, clamp(pu + vec2((j - 0.5) * 0.012, o * 0.11) * (1.0 - pud * 0.94), 0.002, 0.998)); } pl *= 0.25; }
   vec4 rh = pl.a > 0.97 ? vec4(0.0) : soHit(vSoW + vec3(0.0, 0.08, 0.0), wr, am);`).replace(W0, W0 + ' rc = mix(rc, pl.rgb / max(pl.a, 0.01), pl.a);');
   const s0 = soShade; soShade = function (sh, o = {}) {
     s0(sh, Object.assign({}, o, { pars: 'uniform float uTn, uLan, uPlK, uRmF; uniform vec3 uEnvT; uniform sampler2D tPl; uniform mat4 uPlM;\n' + (o.pars || '') }));

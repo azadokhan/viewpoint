@@ -9,7 +9,7 @@ const phT = () => SL_TOUCH && !window.phKeys && !(typeof PHMouse !== 'undefined'
 const phTW = new Map(), phT2 = (a, b) => { phTW.set(b, a); return phT() ? b : a; }, phSay = s => { s = (SL_TOUCH && !phT() && phTW.get(s)) || s; return typeof PHV !== 'undefined' && PHV.w ? PHV.w(s) : s; };
 /* the sun lingers near the horizon: long golden evenings and a real blue hour, while the clock and the shops keep their own time */
 const skyHour = h => { const e = Math.sin((h - 6) / 12 * Math.PI), q = Math.asin(Math.sign(e) * Math.pow(Math.abs(e), 1.34)) * 12 / Math.PI; return h < 12 ? 6 + q : 18 - q; };
-const SOU = { uFarS: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 }, uFarPx: { value: 1 / 2048 }, uDay: { value: 1 }, uEnvK: { value: 1 }, uSoT: { value: 0 }, uRimC: { value: new THREE.Color('#cfe0ff') }, uIns: { value: 0 }, uSunD: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uPow: { value: 1 }, uKeyP: { value: new THREE.Vector4(0, -999, 0, 1) }, uKeyC: { value: new THREE.Color(0, 0, 0) }, uBnc: { value: new THREE.Color(0, 0, 0) }, uBncD: { value: new THREE.Vector3(0, 1, 0) } };
+const SOU = { uFarS: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 }, uFarPx: { value: 1 / 2048 }, uDay: { value: 1 }, uEnvK: { value: 1 }, uSoT: { value: 0 }, uTaF: { value: 0 }, uRimC: { value: new THREE.Color('#cfe0ff') }, uIns: { value: 0 }, uSunD: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uPow: { value: 1 }, uKeyP: { value: new THREE.Vector4(0, -999, 0, 1) }, uKeyC: { value: new THREE.Color(0, 0, 0) }, uBnc: { value: new THREE.Color(0, 0, 0) }, uBncD: { value: new THREE.Vector3(0, 1, 0) } };
 /* ---------- shadows: a soft filter near you, the city-wide map beyond it ---------- */
 {
   const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', s = C[k], a = s.indexOf('float getShadow('), b = s.indexOf('vec2 cubeToUV(');
@@ -20,7 +20,11 @@ const SOU = { uFarS: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFa
 float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
   shadowCoord.xyz /= shadowCoord.w; shadowCoord.z += shadowBias; vec2 e = abs(shadowCoord.xy - 0.5) * 2.0; float m = max(e.x, e.y);
   if (m >= 1.0 || shadowCoord.z > 1.0) return soFar();
-  vec2 t = 1.0 / shadowMapSize; float an = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832, s = texture2DCompare(shadowMap, shadowCoord.xy, shadowCoord.z);
+  vec2 pxi = gl_FragCoord.xy;
+#ifdef SO_W
+  pxi += uTaF * 5.588238; // the grain moves every frame, and the frames are laid on top of each other
+#endif
+  vec2 t = 1.0 / shadowMapSize; float an = fract(52.9829189 * fract(dot(pxi, vec2(0.06711056, 0.00583715)))) * 6.2832, s = texture2DCompare(shadowMap, shadowCoord.xy, shadowCoord.z);
   for (int i = 0; i < SO_PCF; i++) { float r = sqrt((float(i) + 0.6) / float(SO_PCF)) * shadowRadius * mix(1.0, 3.6, m * m), q = an + float(i) * 2.39996; s += texture2DCompare(shadowMap, shadowCoord.xy + vec2(cos(q), sin(q)) * r * t, shadowCoord.z); }
   s /= float(SO_PCF) + 1.0; float f = smoothstep(0.86, 1.0, m); return f > 0.0 ? mix(s, soFar(), f) : s;
 }
@@ -33,7 +37,7 @@ float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, floa
 /* a lamp that is off, or too far away to matter, costs nothing */
 { const C = THREE.ShaderChunk, k = 'lights_fragment_begin', s = C[k], d = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'); C[k] = s.slice(0, d).split('RE_Direct( directLight, geometry, material, reflectedLight );').join('if ( directLight.visible ) { RE_Direct( directLight, geometry, material, reflectedLight ); }') + s.slice(d); }
 const SO_FARGL = `
-varying vec3 vSoW; uniform sampler2D uFarS; uniform mat4 uFarM; uniform float uFarOn, uFarPx, uDay, uEnvK, uSoT, uIns, uPow; uniform vec3 uRimC, uSunD, uKeyC, uBnc, uBncD; uniform vec4 uKeyP;
+varying vec3 vSoW; uniform sampler2D uFarS; uniform mat4 uFarM; uniform float uFarOn, uFarPx, uDay, uEnvK, uSoT, uIns, uPow, uTaF; uniform vec3 uRimC, uSunD, uKeyC, uBnc, uBncD; uniform vec4 uKeyP;
 #define SO_W
 float soFarS(vec3 wp, float bias){ if (uFarOn < 0.5) return 1.0; vec4 q = uFarM * vec4(wp, 1.0); vec3 p = q.xyz * 0.5 + 0.5; vec2 e = abs(p.xy - 0.5) * 2.0; if (max(e.x, e.y) > 0.995 || p.z > 1.0) return 1.0; vec2 g = p.xy / uFarPx - 0.5, f = fract(g); g = (floor(g) + 0.5) * uFarPx; float z = p.z - bias;
   float a = step(z, texture2D(uFarS, g).r), b = step(z, texture2D(uFarS, g + vec2(uFarPx, 0.0)).r), c = step(z, texture2D(uFarS, g + vec2(0.0, uFarPx)).r), d = step(z, texture2D(uFarS, g + vec2(uFarPx)).r); return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), 1.0, smoothstep(0.9, 0.995, max(e.x, e.y))); }

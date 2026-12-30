@@ -22,10 +22,10 @@ const PHGrit = {
   cell(ix, iz) {
     const { N, S, K, O, C, m } = this, w = ((ix % N) + N) % N * N + ((iz % N) + N) % N; for (let j = 0; j < K; j++) {
       const s = w * K + j, h = this.h(ix * 5 + j * 1.7, iz * 3 - j), h2 = this.h(ix - j * 3.1, iz * 7 + 11), h3 = this.h(ix * 2 + 40, iz + j * 13.3), h4 = this.h(iz * 1.3 + j, ix * 0.7); let x = (ix + h) * S, z = (iz + h2) * S, y = 0, r = 0.004 + 0.013 * h3 * h3 * h3, ok = true;
-      if (this.roof) { const q = FlyEnv.surf(x, z, this.py); y = q.y; ok = !q.water && Math.abs(y - this.py) < 0.2; r *= 0.8; }
+      if (this.roof) { const q = FlyEnv.surf(x, z, this.py); y = q.y; ok = !q.water && Math.abs(y - this.py) < 0.2; r *= 0.7; if (h4 > 0.45) ok = false; }
       else { const q = this.kerb(x, z), on = this.walk(x, z); if (!on && q.d < 1.7 && q.d > 0.001) { const t = 0.17 + 0.3 * h4 * h4; x += q.nx * (t - q.d); z += q.nz * (t - q.d); } else if (q.d < 0.3) ok = false; else if (on ? h4 > 0.4 : h4 > 0.42) ok = false; if (on) r *= 0.72; const f = FlyEnv.surf(x, z, 1.5); y = on ? 0.15 : 0; if (f.water || Math.abs(f.y - y) > 0.17 || SoGround.flat(x, z) > 0.16) ok = false; }
       if (!ok) { O.position.set(x, -50, z); O.scale.setScalar(0); } else { O.position.set(x, y + r * 0.34, z); O.rotation.set((h2 - 0.5) * 0.7, h3 * 6.283, (h - 0.5) * 0.7); O.scale.set(r * (0.8 + 0.7 * h), r * (0.6 + 0.6 * h2), r * (0.8 + 0.5 * h4)); }
-      O.updateMatrix(); m.setMatrixAt(s, O.matrix); C.copy(this.P[Math.floor(h * 7.99)]).multiplyScalar(0.42 + 0.34 * h2); m.setColorAt(s, C);
+      O.updateMatrix(); m.setMatrixAt(s, O.matrix); C.copy(this.P[Math.floor(h * 7.99)]).multiplyScalar(0.20 + 0.22 * h2); m.setColorAt(s, C);
     }
   },
   tick(dt) {
