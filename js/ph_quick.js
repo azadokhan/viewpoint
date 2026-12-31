@@ -15,7 +15,10 @@ const PHQuick = {
     this.on = Math.max(this.on, performance.now() - t); if (n) this.next();
   },
   /* small things that would otherwise stop the game the first time you see them */
-  jobs() { return []; },
+  jobs() {
+    const J = [], add = f => J.push(f); for (const [t] of PHCrowd.types) add(() => PHCrowd.shape(t)); const N = {}; for (const e of ['taxi', 'compact', 'suv', 'hatch', 'coupe', 'post', 'bus', 'truck', 'van']) if (CAR_TYPES[e]) add(() => { if (VPPerf.kinds.has(e)) return; const C = CAR_TYPES[e].colors, c = C ? C[0] : '#888', r = buildCar(e, c); VPPerf.carG({ type: e, color: c, T: CAR_TYPES[e], meshes: r.meshes, wheels: r.wheels, tp: r.tp }); for (const g of r.own) g.dispose(); }); void N;
+    for (let k = 0; k < 4; k++) add(() => PHTrunk.parts(k)); return J;
+  },
   /* the game wants its city now */
   take() { if (this.g) { const t = performance.now(); try { let q; do q = this.g.next(); while (!q.done); this.W = q.value || SoCity.W; this.log.push(['rest', Math.round(performance.now() - t)]); } catch (e) { console.error('early', e); this.W = null; } this.g = null; } const W = this.W; this.W = null; this.J = null; return W; }
 };

@@ -445,13 +445,20 @@ function carTemplate(type) {
   CarKit._plateUV = Array.from(uv); g.dispose();
 })();
 
+/* a car's own copy of a shape: the numbers are shared with every other car of its kind until this one gets a dent */
+function shareGeo(src, own = []) {
+  const g = new THREE.BufferGeometry(), at = src.attributes; g.userData = src.userData; g._sh = new Set(); for (const k in at) { if (own.includes(k)) g.setAttribute(k, at[k].clone()); else { g.setAttribute(k, at[k]); g._sh.add(k); } } if (src.index) { g.setIndex(src.index); g._sh.add('#'); } for (const q of src.groups) g.addGroup(q.start, q.count, q.materialIndex);
+  if (!src.boundingSphere) src.computeBoundingSphere(); g.boundingSphere = src.boundingSphere.clone(); if (src.boundingBox) g.boundingBox = src.boundingBox.clone();
+  g.dispose = function () { for (const k of this._sh) if (k === '#') this.index = null; else delete this.attributes[k]; this._sh.clear(); THREE.BufferGeometry.prototype.dispose.call(this); }; return g;
+}
+function ownGeo(g) { if (!g._sh) return; for (const k of g._sh) if (k !== '#') g.setAttribute(k, g.attributes[k].clone()); const i = g._sh.has('#'); g._sh.clear(); if (i) g._sh.add('#'); }
 function buildCar(type, color) {
   const T = CAR_TYPES[type], K = CarKit, tp = carTemplate(type);
   const root = new THREE.Group(), tilt = grp(root, 0, T.h / 2, 0), base = grp(tilt, 0, -T.h / 2, 0), susp = grp(base);
-  const paintG = tp.paint.clone(); paintG.userData = tp.paint.userData;
+  const paintG = shareGeo(tp.paint, ['color']);
   { const c = new THREE.Color(color), ca = paintG.attributes.color.array, pm = tp.paint.userData.paint; for (let i = 0; i < pm.length; i++) if (pm[i]) { ca[i * 3] = c.r; ca[i * 3 + 1] = c.g; ca[i * 3 + 2] = c.b; } }
-  const trimG = tp.trim.clone(); trimG.userData = tp.trim.userData;
-  const glassG = tp.glass ? tp.glass.clone() : null;
+  const trimG = shareGeo(tp.trim, ['aT']);
+  const glassG = tp.glass ? shareGeo(tp.glass) : null;
   const mPaint = mesh(paintG, K.paintM(), susp); mPaint.castShadow = true; mPaint.receiveShadow = false;
   const mTrim = mesh(trimG, K.trimM(), susp); mTrim.castShadow = true;
   const mGlass = glassG ? mesh(glassG, K.glassM(), susp) : null;
@@ -720,7 +727,7 @@ class Car {
     const ox = wx - this.pos.x, oz = wz - this.pos.z, lx = ox * c - oz * s, lz = ox * s + oz * c, ly = wy - this.y;
     const ddx = dx * c - dz * s, ddz = dx * s + dz * c;
     const R = 0.5 + Math.min(1.1, v * 0.04), depth = Math.min(0.26, (v - 3) * 0.012);
-    if (!this.orig) this.orig = this.own.map(g => g.attributes.position.array.slice());
+    if (!this.orig) { this.own.forEach(ownGeo); this.orig = this.own.map(g => g.attributes.position.array.slice()); }
     const scuff = new THREE.Color('#6e7072');
     this.own.forEach((g, gi) => {
       const pa = g.attributes.position.array, o = this.orig[gi], na = g.attributes.normal.array, ca = g.attributes.color ? g.attributes.color.array : null, pm = g.userData && g.userData.paint;
@@ -748,7 +755,7 @@ class Car {
   }
   detach(name, dx = 0, dz = 0, v = 8) {
     const g = this.meshes.trim.geometry, r = g.userData.ranges && g.userData.ranges[name], spec = this.tp.parts[name]; if (!r || !spec) return;
-    this.detached[name] = true;
+    this.detached[name] = true; ownGeo(g);
     const pa = g.attributes.position.array, [o, n] = r;
     for (let i = o; i < o + n; i++) { pa[i * 3] = pa[o * 3]; pa[i * 3 + 1] = pa[o * 3 + 1]; pa[i * 3 + 2] = pa[o * 3 + 2]; }
     if (this.orig) this.orig[1].set(pa.subarray(o * 3, (o + n) * 3), o * 3);

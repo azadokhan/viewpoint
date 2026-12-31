@@ -120,7 +120,12 @@ const Post = {
     this.mComp.uniforms.uRes.value.set(w, h);
   },
   free() { if (this.rt) this.rt.dispose(); for (const l of this.lv) { l.a.dispose(); l.b.dispose(); } this.rt = null; this.lv = []; this.w = this.h = 0; },
-  pass(mat, target) { this.quad.material = mat; R.renderer.setRenderTarget(target); R.renderer.render(this.scene, this.cam); },
+  pass(mat, target) {
+    const r = R.renderer; this.quad.material = mat; r.setRenderTarget(target);
+    // every pass paints its whole target, so the old contents need not be fetched first (a tablet chip would)
+    if (target && !target.samples && !target.scissorTest && !mat.transparent) { const gl = r.getContext(); if (gl.invalidateFramebuffer) gl.invalidateFramebuffer(gl.FRAMEBUFFER, this._inv || (this._inv = [gl.COLOR_ATTACHMENT0])); }
+    r.render(this.scene, this.cam);
+  },
   render(dt) {
     const r = R.renderer, U = this.mComp.uniforms;
     this.t += dt || 0.016;

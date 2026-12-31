@@ -335,9 +335,9 @@ const Inside = {
       B0(0.13, 0.2, 0.12, w / 2 + 0.28, 1.75, 0.08, '#22262a'); B0(0.09, 0.13, 0.13, w / 2 + 0.28, 1.78, 0.085, '#ffe6b0');
     }
     if (!parts.length) return;
-    this.mesh = new THREE.Mesh(OC.merge(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })); this.mesh.receiveShadow = true; W.scene.add(this.mesh);
+    this.mesh = new THREE.Mesh(OC.merge(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })); this.mesh.receiveShadow = true; W.scene.add(this.mesh); if (W.sora && typeof SoCells !== 'undefined') SoCells.adopt(this.mesh, 48, SL_TOUCH ? 430 : 700);
   },
-  nearDoor(p) { if (this.cur) return null; let best = null, bd = 1.7; for (const d of this.doors) { const k = Math.hypot(d.ox - p.x, d.oz - p.z); if (k < bd && Math.abs(p.y - d.y) < 1.2) { bd = k; best = d; } } return best; },
+  nearDoor(p) { if (this.cur) return null; let best = null, bd = 1.7; for (const d of this.doors) { if (d.ox - p.x > 1.7 || p.x - d.ox > 1.7) continue; const k = Math.hypot(d.ox - p.x, d.oz - p.z); if (k < bd && Math.abs(p.y - d.y) < 1.2) { bd = k; best = d; } } return best; },
   hour() { return typeof Realism !== 'undefined' && Realism.s && Realism.s.dayNight ? Realism.hour : 13; },
   shut(d) { const h = this.hour(); return d.kind === 'house' || d.kind === 'apartment' || h < 7 || h >= 20; },
   room(d) {
