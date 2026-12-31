@@ -2,6 +2,12 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'A lot faster', [
+      'It looks exactly the same, but the game draws less than half as much for every picture. What stands behind a house or behind your back is left alone now',
+      'Fewer hiccups: new cars, people and chests arrive one at a time instead of all at once',
+      'Shadows and puddles cost a lot less too',
+      'Hide and seek: nobody starts inside a wall any more'
+    ]],
     ['31 December 2026', 'Hide and seek: C works', [
       'Pressing C made you crouch instead of turning you into the thing next to you. Now it does what it says',
       'Bursting out throws you a good bit further'
