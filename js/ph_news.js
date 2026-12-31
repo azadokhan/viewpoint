@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'No more garden raids', [
+      'Gangs do not come for your garden any more, not at night and not from the menu. What you grow stays where it is',
+      'The seed spitter, the grabber bush and the thorn wall are still there to plant. They go for anybody who follows you home for a fight'
+    ]],
     ['31 December 2026', 'The leaves ask first', [
       'The columns of leaves that go up to the sky city do not take you along any more just because you walk into one',
       'Stand in the leaves and press E if you want to go up. Up there it is the same way back down'

@@ -1,5 +1,5 @@
 'use strict';
-/* ph_more.js: six more things to do. This file: tag, gliding on a leaf, coats for seeds, and storm nights. ph_raid.js has the garden raids, ph_oak.js the old tree. */
+/* ph_more.js: more things to do. This file: tag, gliding on a leaf, coats for seeds, and storm nights. ph_oak.js has the old tree. */
 /* there was a pet for one version: whoever had one gets the seeds back */
 if (SLP.d.pet) { let n = 8; for (let i = 1; i < (SLP.d.pet.lv | 0); i++) n += i * 3; delete SLP.d.pet; SLP.d.seeds = (SLP.d.seeds == null ? 14 : SLP.d.seeds) + n; SLP.save(); }
 const PHMore = {
