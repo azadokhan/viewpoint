@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'Hide and seek: C works', [
+      'Pressing C made you crouch instead of turning you into the thing next to you. Now it does what it says',
+      'Bursting out throws you a good bit further'
+    ]],
     ['31 December 2026', 'Hide and seek, all new', [
       'Somebody has put his furniture out on the street, and you are one of the chairs. Press C next to a thing and you turn into it: a sofa, a fridge, a piano, an arcade machine',
       'A real border: a hedge grows around the block and nobody gets out. It is 50 metres across instead of 150, in seven places in the city',
