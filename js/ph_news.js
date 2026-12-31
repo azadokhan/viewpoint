@@ -2,6 +2,14 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', '50 new chains, and real chests', [
+      '84 chains in all, each with its own pendant: a skull with ruby eyes, a pocket planet, a cassette, a dragon claw round a fire stone',
+      'Real gold, silver, enamel and cut stones, and thick curb chains, leather cords, beads and rows of stones to hang them on. You see them round your neck too',
+      'New abilities: call a comet, send a wave, open a hole that pulls everybody in, breathe fire, freeze people, or let fireflies fight for you',
+      'You can wear four at once when you own 25',
+      'Chests are made of boards and iron now, with coins under the lid. There is a fourth kind that the roots got hold of. It is rare, and it holds two boxes',
+      'Chain boxes open in front of you: a leather case, a lid that flies up, and the chain comes out of it'
+    ]],
     ['30 December 2026', 'No more beasts', [
       'The falcon, wolves, bulls, sailfish and the bite are gone. You have your fists, your vines and your plants',
       'The Wolf Fang chain is a Long Thorn now: your plants hit harder. If you had one, you still have it'
