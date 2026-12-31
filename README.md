@@ -8,7 +8,7 @@ It runs in a browser, on a computer, an iPad or a phone. No install.
 
 **Multiplayer:** make a server on the title screen. It shows up in the list of live servers, others ask to come in and you let them in (up to four people). Tap the microphone (or press `T`) to talk.
 
-**Play:** vine races on your own or with friends (alone, your best run races next to you as a ghost), hide and seek where you can be a bush, and a rooftop garden that you grow with the seeds you win.
+**Play:** vine races on your own or with friends (alone, your best run races next to you as a ghost), hide and seek where you can be a bush, and a roof of your own, where you grow plants with the seeds you win and build a house with your coins.
 
 ## Play
 
@@ -33,7 +33,7 @@ Or download [`play/VIEWPOINT.html`](play/VIEWPOINT.html). The whole game is in t
 | Dodge | `Q` | `LT` | The arrow |
 | Talk, open, take a car | `E` | `Y` | The button that shows up |
 | Mouse lock on or off | `L`, or the button in the corner | | |
-| In your garden: turn, grid, put down | `R`, `G`, left click | `RT`, down on the d-pad, `X` | The buttons |
+| When you build: choose, page, look, turn, floor, put down, take away | `←` `→` or the wheel, `1` to `6`, `V`, `R`, `↑` `↓`, left click, `Backspace` | Left and right on the d-pad, `LB` `RB`, `Y`, `RT`, up and down on the d-pad, `X`, `B` | The buttons |
 | Menu | `Tab` | Menu button | The menu button |
 
 Any controller the browser knows works: press a button and the hints on the screen change to its names. It rumbles, and stick speed, rumble and flipped look are in Settings, Keys.
@@ -48,7 +48,7 @@ A vine only grows so far: the green ring shows what is left, going up uses it fa
 - `title.html` is the title screen.
 - `python3 build.py` puts everything into `play/VIEWPOINT.html`. Add `--small` for a smaller file (needs Node and `npm install esbuild`).
 
-The fun update: `ph_chain.js` and `ph_chain2.js` (chains, boxes, coins, and what each chain does), `ph_gem.js` and `ph_pend.js` (metal, stones and the pendants), `ph_studio.js` (the pictures of them and the box that opens), `ph_chest.js` (chests), `ph_villain.js` and `ph_bounty.js` (villains, bounties, small jobs), `ph_rooms.js` (a door on every building), `ph_party.js` and `ph_isles.js` (party games, brawl, hitting other players, computer players, the islands in the sky), `ph_quick.js` and `vendor/lazy.py` (a quicker start), `ph_menu.js` (the pause screen), `ph_dots.js` (comic dots and brighter colours).
+The fun update: `ph_chain.js` and `ph_chain2.js` (chains, boxes, coins, and what each chain does), `ph_gem.js` and `ph_pend.js` (metal, stones and the pendants), `ph_studio.js` (the pictures of them and the box that opens), `ph_chest.js` (chests), `ph_make.js` and `ph_build.js` (everything you can build on your roof, and how you build it), `ph_villain.js` and `ph_bounty.js` (villains, bounties, small jobs), `ph_rooms.js` (a door on every building), `ph_party.js` and `ph_isles.js` (party games, brawl, hitting other players, computer players, the islands in the sky), `ph_quick.js` and `vendor/lazy.py` (a quicker start), `ph_menu.js` (the pause screen), `ph_dots.js` (comic dots and brighter colours).
 
 Some newer files to start with: `ph_taa.js` (smooth edges that hold still), `ph_shops.js` (what is in the shop windows), `ph_ghost.js` (racing your own best run), `ph_pad.js` (controllers), `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (plant powers), `ph_moves.js` (his moves and the list), `ph_see.js` (seeing the driver inside a car), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_real.js` (the realistic picture).
 

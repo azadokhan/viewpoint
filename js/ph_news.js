@@ -2,6 +2,14 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'Build a house on your roof', [
+      'Your garden has a real builder now: walls, windows, doors, stairs, floors and roofs, up to six floors high. Look at a place and click',
+      '51 new things in three pages more: sofas, a kitchen, a fireplace, neon signs, a pool, a hot tub, a jukebox, an arcade machine you can play',
+      'They do things. The trampoline throws you, the launch pad throws you further, and you can climb into the cannon and fire yourself across the city',
+      'No time to build? Ready made has a log cabin, a glass loft, a party deck and a pool garden. One click each, and you can change everything afterwards',
+      'A coin tree grows a coin every five minutes, also while you are away',
+      'Things cost coins, plants still cost seeds, and taking something away gives you all of it back. You get 250 coins to start with'
+    ]],
     ['31 December 2026', '50 new chains, and real chests', [
       '84 chains in all, each with its own pendant: a skull with ruby eyes, a pocket planet, a cassette, a dragon claw round a fire stone',
       'Real gold, silver, enamel and cut stones, and thick curb chains, leather cords, beads and rows of stones to hang them on. You see them round your neck too',
