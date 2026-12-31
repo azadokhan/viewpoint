@@ -2,6 +2,13 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'Hide and seek, all new', [
+      'Somebody has put his furniture out on the street, and you are one of the chairs. Press C next to a thing and you turn into it: a sofa, a fridge, a piano, an arcade machine',
+      'A real border: a hedge grows around the block and nobody gets out. It is 50 metres across instead of 150, in seven places in the city',
+      'Creep along when nobody looks, whistle for points, or burst out and run when it gets too close. You can hear your own heart when they come near',
+      'When you look: hit the thing in the yellow ring. A wrong one breaks and costs four seconds. Every twelve seconds everybody who hides gets the hiccups, so keep your eyes open',
+      'Everybody gets a turn at looking. It works with friends and also alone, against three bots who are quite good at being a lamp'
+    ]],
     ['31 December 2026', 'New gear for your vine', [
       'All the old gear from when you hung on a vine is gone, and you got the points back. There are twelve pieces, and each one does something for the way you move and fight now',
       'Vine: ride longer, ride faster, or race up walls. Plants: leaves that grow back sooner, thorns that hurt whoever you hold, seeds that split into three',

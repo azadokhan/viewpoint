@@ -8,7 +8,7 @@ It runs in a browser, on a computer, an iPad or a phone. No install.
 
 **Multiplayer:** make a server on the title screen. It shows up in the list of live servers, others ask to come in and you let them in (up to four people). Tap the microphone (or press `T`) to talk.
 
-**Play:** 14 party games on islands in the sky against bots or friends, vine races on your own or with friends (alone, your best run races next to you as a ghost), hide and seek where you can be a bush, and a roof of your own, where you grow plants with the seeds you win and build a house with your coins.
+**Play:** 14 party games on islands in the sky against bots or friends, vine races on your own or with friends (alone, your best run races next to you as a ghost), hide and seek where you turn into the furniture that stands around, and a roof of your own, where you grow plants with the seeds you win and build a house with your coins.
 
 ## Play
 
@@ -51,7 +51,7 @@ A vine only grows so far: the green ring shows what is left, going up uses it fa
 
 The fun update: `ph_chain.js` and `ph_chain2.js` (chains, boxes, coins, and what each chain does), `ph_gem.js` and `ph_pend.js` (metal, stones and the pendants), `ph_studio.js` (the pictures of them and the box that opens), `ph_chest.js` (chests), `ph_make.js` and `ph_build.js` (everything you can build on your roof, and how you build it), `ph_villain.js` and `ph_bounty.js` (villains, bounties, small jobs), `ph_rooms.js` (a door on every building), `ph_party.js`, `ph_party2.js` and `ph_isles.js` (party games, brawl, hitting other players, computer players, the islands in the sky), `ph_quick.js` and `vendor/lazy.py` (a quicker start), `ph_menu.js` (the pause screen), `ph_dots.js` (comic dots and brighter colours).
 
-Some newer files to start with: `ph_taa.js` (smooth edges that hold still), `ph_shops.js` (what is in the shop windows), `ph_ghost.js` (racing your own best run), `ph_pad.js` (controllers), `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (plant powers), `ph_moves.js` (his moves and the list), `ph_see.js` (seeing the driver inside a car), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_gear.js` (what the gear in the menu does), `ph_real.js` (the realistic picture).
+Some newer files to start with: `ph_taa.js` (smooth edges that hold still), `ph_shops.js` (what is in the shop windows), `ph_ghost.js` (racing your own best run), `ph_pad.js` (controllers), `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (plant powers), `ph_moves.js` (his moves and the list), `ph_see.js` (seeing the driver inside a car), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_gear.js` (what the gear in the menu does), `ph_hide.js` (hide and seek), `ph_real.js` (the realistic picture).
 
 The play link is the `gh-pages` branch: `play/VIEWPOINT.html` saved as `index.html`, plus `sw.js`, which keeps the offline copy.
 
