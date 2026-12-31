@@ -2,18 +2,21 @@
 /* so_streets.js: the ground itself, then everything that stands on it. Fills in the world object the rest of the game expects. */
 Object.assign(SoCity, {
   RD: '#ffffff',
-  build() {
+  /* in steps, so that the title screen can start on it a little at a time (ph_quick.js) */
+  build() { const g = this.steps(); while (!g.next().done); return this.W; },
+  *steps() {
     const W = newWorld({ bg: '#a9cde3', kind: 'oahu' }), S = W.scene, HW = OAHU.HW, rr = mulberry32(4471); this.W = W; W.sora = true; S.fog = new THREE.Fog('#c4d8e4', 1e6, 2e6); W.bounds = { minX: -895, maxX: 915, minZ: -728, maxZ: 940 };
     W.map = { roads: [], blds: [], pois: [], blocks: [], polys: [] }; for (const k of ['rings', 'parking', 'lotSpots', 'fixedCars', 'locs', 'ints', 'doors', 'explodables', 'smash', 'shops', 'props', 'wireSpans', 'signs', 'lampHeads']) W[k] = []; if (typeof OahuShops !== 'undefined') OahuShops.reset(); W.shopLight = point(W, '#fff1dc', 0, V3(0, -40, 0), 14, 1.4); W.merylPos = V3(0, -300, 0); W.merylYaw = 0; W.safeZone = { x0: 1e6, x1: 1e6 + 1, z0: 1e6, z1: 1e6 + 1 }; W.plateZone = { x0: 1e6, x1: 1e6 + 1, z0: 1e6, z1: 1e6 + 1 };
     SLCity.W = W; SLCity.anchors = []; SLCity.build = () => { }; this.trees = []; this.lots = []; this.halo = []; this.boardN = 0; this.moving = [];
     // sky and light
     W.sky = SoSky.make(S); W.sunDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 8), new THREE.MeshBasicMaterial({ transparent: true })); W.sunDisc.visible = false; S.add(W.sunDisc); S.add(W.hemi = new THREE.HemisphereLight('#d8ecff', '#6d6650', 0.72)); const sun = W.sun = new THREE.DirectionalLight('#fff0d4', 2.35); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -62; sc.right = 62; sc.top = 62; sc.bottom = -62; sc.near = -320; sc.far = 420; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.shadow.radius = 1.5; sun.position.set(70, 120, 45); S.add(sun, sun.target); W.sunOff = V3(70, 120, 45); S.environment = SoSky.env();
     const emW = MAT.basic('#fff1d2'), emC = MAT.basic('#eaf6ff'); emW.toneMapped = false; emC.toneMapped = false; W.M = { emWarm: emW, emCool: emC, white: MAT.std('#f2f0ea', 0.7), dark: MAT.std('#2a2c30', 0.6, 0.3), metal: MAT.std('#9aa0a6', 0.45, 0.75), water: MAT.std('#2a7598', 0.2) };
-    SoShore.build(); const net = W.net = soNet(), M = this.mats(), B = this.B = new SoMesh(170), walk = [], FC = [];
+    yield; SoShore.build(); const net = W.net = soNet(), M = this.mats(), B = this.B = new SoMesh(170), walk = [], FC = [];
     for (const e of net.edges) W.map.roads.push([e.a.x, e.a.z, e.b.x, e.b.z, e.name, e.main]);
     /* ---- blocks ---- */
     const covered = new Map();
-    for (const F of net.faces) {
+    yield; let ny = 0; for (const F of net.faces) {
+      if (++ny % 6 === 0) yield;
       const P = F.P, c = so_mid(P); let wet = false; const [x0, z0, x1, z1] = so_bb(P); for (let i = 1; i < 6 && !wet; i++) for (let j = 1; j < 6; j++) { const x = lerp(x0, x1, i / 6), z = lerp(z0, z1, j / 6); if (so_in(P, x, z) && SoShore.at(x, z) < 0) { wet = true; break; } } if (wet) continue; for (const e of F.E) covered.set(e, (covered.get(e) || 0) + 1);
       const pk0 = c[0] > SOMAP.PARK[0] && c[0] < SOMAP.PARK[2] && c[1] > SOMAP.PARK[1] && c[1] < SOMAP.PARK[3]; if (pk0) for (const e of F.E) covered.set(e, covered.get(e) - 1); else B.flat('road', P, 0, this.RD, 9); const S0 = so_round(so_inset(P, HW), 4.5); if (S0.length < 3 || so_area(S0) < 40) continue; walk.push(S0); PHDress.K.push(S0); FC.push({ P, S0, c }); const pk = c[0] > SOMAP.PARK[0] && c[0] < SOMAP.PARK[2] && c[1] > SOMAP.PARK[1] && c[1] < SOMAP.PARK[3];
       const kind = pk ? 'park' : SOMAP.kind(c[0], c[1]); if (!pk) B.flat('walk', S0, 0.15, '#d9d4ca', 8); B.wall('solid', S0, 0, 0.15, '#a39e93', {}); const ring = so_inset(P, HW + 2); if (ring.length > 2) W.rings.push({ kind: kind === 'house' || kind === 'row' ? 'res' : kind === 'dock' ? 'ind' : 'com', pts: ring.map(p => V3(p[0], 0, p[1])) });
@@ -23,8 +26,8 @@ Object.assign(SoCity, {
       const L = [], [ta, mw] = { core: [980, 17], mid: [430, 13], old: [185, 8], row: [170, 8], house: [430, 14], dock: [1700, 26], beach: [700, 15] }[kind]; this.cut(LP, ta, rr, L, mw); if (so_in(LP, SOMAP.LOFT[0], SOMAP.LOFT[1])) this.loft(LP, L, rr);
       let church = kind === 'old' && Math.hypot(c[0] + 440, c[1] + 60) < 60; for (const l of L) { if (l.used) continue; const fr = l.P.some((p, i) => front(p, l.P[(i + 1) % l.P.length])); if (church && fr && l.A > 100) { church = false; this.church(l, rr); continue; } this.building(l, front, !fr || (kind !== 'core' && rr() < 0.035) ? 'yard' : kind, rr); }
     }
-    this.roads(net, covered, rr); this.shores(net, walk, rr); this.bridges(net, rr); this.dress(net, rr); this.rail(rr); this.pier(rr); this.docks(rr); this.outside(rr); this.light(rr);
-    SoGround.raster(walk); W.seaFloor = (x, z) => SoGround.at(x, z); W.water = []; this.near = []; const all = B.flush(S, M, this.near); W.soFar = all.filter(m => m.castShadow); for (const m of W.soFar) m.layers.enable(5); this.plant(W);
+    yield; this.roads(net, covered, rr); yield; this.shores(net, walk, rr); this.bridges(net, rr); yield; this.dress(net, rr); yield; this.rail(rr); this.pier(rr); this.docks(rr); yield; this.outside(rr); this.light(rr);
+    yield; SoGround.raster(walk); yield; if (this.pre) yield* this.pre(B); W.seaFloor = (x, z) => SoGround.at(x, z); W.water = []; this.near = []; const all = B.flush(S, M, this.near); W.soFar = all.filter(m => m.castShadow); for (const m of W.soFar) m.layers.enable(5); yield; this.plant(W); yield;
     W.grid = buildBoxGrid(W.boxes); W.staticCount = W.boxes.length; this.names(W); this.water(W); for (const m of this.moving) if (m.setup) m.setup(W); W.updaters.push((dt, t) => this.tick(dt, t)); W.spawn = V3(SOMAP.LOFT[0], this.loftY || 20, SOMAP.LOFT[1]); W.yaw = 0; W.respawn = V3(-250, 0.2, 38); W.respawnYaw = 0; this.kx = { x: 1e9 }; return W;
   },
   /* ---- asphalt that no block covers, lane paint, crossings ---- */

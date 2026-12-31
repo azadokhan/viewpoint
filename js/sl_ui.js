@@ -83,13 +83,19 @@ const SLTitle = {
   ready() { this.nm.value = Save.data.username || ''; const d = SoStory.d, n = SoStory.chapters().length; this.go.textContent = d.ch >= n ? 'Play again' : d.ch || d.st ? `Continue chapter ${d.ch + 1}` : 'Begin'; if (d.ch >= n) { d.ch = 0; d.st = 0; } this.go.disabled = this.fr.disabled = false; this.el.classList.add('ok'); },
   /* one picture on the screen, or a moment later if the page is not being drawn */
   next() { return new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; setTimeout(r, 0); } }; requestAnimationFrame(f); setTimeout(f, 180); }); },
+  /* the shaders. One step of the game first, so that every lamp is there: how many there are is part of every shader. Then a picture nobody sees, in which whatever is not
+     ready is left out. That way the graphics driver gets the whole pile at once and works on it side by side, and the page only waits for the last one */
+  async shaders() {
+    const r = R.renderer, go = f => { const h0 = this.hold; this.hold = 0; try { f(); } catch (x) { console.error(x); } this.hold = h0; }; go(() => Game.frame(0.001)); Input.endFrame(); if (!r.vpReady || !r.getContext().getExtension('KHR_parallel_shader_compile')) return;
+    for (let k = 0; k < 2; k++) { r.vpSkip = true; r.vpAll = 1; go(() => R.render()); r.vpSkip = false; r.vpAll = 0; const end = performance.now() + 30000; while (performance.now() < end) { let n = 0; for (const p of r.info.programs) if (!p.vpOk) { if (r.vpReady(p.program)) p.vpOk = true; else n++; } if (!n) break; const t = performance.now(); while (performance.now() - t < 30 && VPPerf.shape && VPPerf.shape()); await wait(4); } }
+  },
   async play() {
     if (!this.el || this.busy || this.go.disabled) return; this.busy = 1; const s = Save.data, e = this.el, fade = UI.fade, t0 = performance.now(); let t1 = t0, bad = null; Sfx.init(); UI.eyesSet(1); s.username = (this.nm.value.replace(/[^\w \-]/g, '').trim() || 'Hero' + (100 + Math.floor(Math.random() * 900))).slice(0, 14); s.introDone = s.customDone = s.tutorialDone = true; if (!s.ap || s._sl !== 1) { s._sl = 1; s.ap = Object.assign({}, DEFAULT_AP, { hair: 19, hairColor: 12, eyes: 1, skin: 1 }); } Save.write(); this.nm.blur();
     if (SL_TOUCH) { try { const k = document.documentElement.requestFullscreen(); k && k.then(() => screen.orientation.lock('landscape')).catch(() => { }); } catch (x) { } } else Input.lock();
     e.classList.add('go2'); this.bar(0.66, this.sp[0]); await this.next(); await this.next();
     try {
       SoStory.mode = this.mode || 'story'; UI.fade = () => Promise.resolve(); OpenWorld.enter().catch(x => { bad = x; }); for (let i = 0; i < 3000 && !bad && !(OpenWorld.W && Game.fps); i++) await wait(20); if (bad) throw bad; if (!(OpenWorld.W && Game.fps)) throw Error('the city was not ready in time');
-      t1 = performance.now(); this.bar(0.97, this.sp[1]); await this.next(); await this.next(); try { const r = R.renderer, t = r.getRenderTarget(); r.setRenderTarget(Post.rt || null); r.compile(R.scene, R.camera); r.setRenderTarget(t); } catch (x) { console.error(x); } await this.next(); this.hold = 0; for (let i = 0; i < 3; i++) await this.next();
+      t1 = performance.now(); this.bar(0.97, this.sp[1]); await this.next(); await this.next(); await this.shaders(); this.hold = 0; for (let i = 0; i < 3; i++) await this.next();
     } catch (x) { console.error(x); UI.fade = fade; this.hold = 1; if (window.slBad) slBad((x && x.message) || String(x)); return; }
     UI.fade = fade; try { localStorage.setItem('vp_load', JSON.stringify([+((t1 - t0) / 1000).toFixed(2), +((performance.now() - t1) / 1000).toFixed(2)])); } catch (x) { }
     this.bar(1, 0.2); this.el = null; e.classList.add('out'); setTimeout(() => { const v = e.querySelector('video'); if (v) { const u = v.src; try { v.pause(); v.removeAttribute('src'); v.load(); if (u) URL.revokeObjectURL(u); } catch (x) { } } e.remove(); }, 900);

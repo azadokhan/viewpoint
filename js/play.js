@@ -1044,7 +1044,7 @@ const Combat = {
     if (W) for (const b of W.boxes) { if (b.noBullet) continue; const t = rayBox(o, d, b, tw); if (t < tw) tw = t; }
     let te = Infinity, en = null, head = false;
     for (const e of Enemies.list) {
-      if (e.dead) continue;
+      if (e.dead || !e.hum) continue;
       const hp = e.headPos();
       const th = raySphere(o, d, hp, 0.16);
       if (th < te) { te = th; en = e; head = true; }

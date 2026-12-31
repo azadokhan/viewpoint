@@ -147,7 +147,7 @@ Object.assign(PHDress, {
   }
 });
 {
-  const b0 = SoCity.build; SoCity.build = function () { PHDress.reset(); PHDress.late = []; return b0.apply(this, arguments); };
+  const b0 = SoCity.steps; SoCity.steps = function* () { PHDress.reset(); PHDress.late = []; return yield* b0.apply(this, arguments); };
   const d0 = SoCity.dress; SoCity.dress = function (net) { d0.apply(this, arguments); PHDress.place(net); };
   const t0 = SoCity.tick; SoCity.tick = function (dt) { t0.apply(this, arguments); PHDress.tick(dt); };
 }

@@ -114,6 +114,6 @@ const FAC = {
 {
   const wl = SoMesh.prototype.wall; SoMesh.prototype.wall = function (mat, P, y0, y1, col, o = {}) { if (this === SoCity.B && FAC.K[mat] && o.cell && o.cell[0] < 9) FAC.wall(mat, P, y0, y1, col, o); return wl.apply(this, arguments); };
   const bd = SoCity.building; SoCity.building = function (L, front) { FAC.front = front; try { return bd.apply(this, arguments); } finally { FAC.front = null; } };
-  const bu = SoCity.build; SoCity.build = function () { FAC.g.clear(); FAC.all.length = 0; FAC.lg = null; const W = bu.apply(this, arguments); FAC.setup(W); return W; };
+  const bu = SoCity.steps; SoCity.steps = function* () { FAC.g.clear(); FAC.all.length = 0; FAC.lg = null; const W = yield* bu.apply(this, arguments); yield; FAC.setup(W); return W; };
   const tk = SoCity.tick; SoCity.tick = function () { tk.apply(this, arguments); FAC.tick(); };
 }

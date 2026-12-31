@@ -61,7 +61,7 @@ vec3 clStreet(vec3 sky, vec3 p, vec3 r, float k){ vec2 a = abs(r.xz) + 1e-3; flo
       if (kind === 'paint' || kind === 'trim' || kind === 'far') f = f.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.70 + 0.30 * smoothstep(0.1, 0.85, vL.y);\nif (uIns < 0.5) reflectedLight.indirectDiffuse = max(reflectedLight.indirectDiffuse, max(diffuseColor.rgb, vColor.rgb * 0.30) * vec3(0.150, 0.172, 0.200) * (0.03 + 0.97 * uDay) * (0.55 + 0.45 * smoothstep(0.1, 0.9, vL.y)));');
       sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => 'clCar_' + kind; return m;
+    m.customProgramCacheKey = () => 'clCar_' + kind; return typeof PHSee === 'undefined' ? m : PHSee.patch(m); // it opens up in front of the one who drives it
   };
   /* number plates with made-up numbers, and plain lettering for vans and cabs, on one sheet */
   const PL = 16; let tL = null;

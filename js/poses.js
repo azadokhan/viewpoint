@@ -1,5 +1,6 @@
 /* ================= JoJo poses =================
-   P (rebindable) strikes a random pose. The camera swings out to a third-person shot so you can
+   Switched off: nothing starts a pose any more, and the letters round it are gone. Other files still use the maths in here.
+   It used to strike a random pose. The camera swings out to a third-person shot so you can
    see it; moving, jumping, attacking or using anything ends it. P again (after a short hidden
    cooldown) changes to another random pose.
    If your Stand is out it floats into a pose of its own behind you, and a Stand summoned while
@@ -162,47 +163,6 @@ function jpVary(J, seed) {
 }
 const jpBack = x => { const c = 1.9, k = x - 1; return 1 + (c + 1) * k * k * k + c * k * k; };   // snaps past and settles
 
-/* ---------- the menacing letters that drift up round a pose (drawn, not typed) ---------- */
-const JPM = {
-  tex: null, list: [],
-  texture() {
-    if (this.tex) return this.tex;
-    this.tex = Tex.make(128, 128, (g, w, h) => {
-      g.save(); g.translate(64, 66); g.transform(1, 0, -0.22, 1, 0, 0); g.translate(-64, -66);
-      const strokes = gg => {
-        gg.beginPath(); gg.moveTo(26, 36); gg.lineTo(90, 36); gg.lineTo(90, 100); gg.lineTo(26, 100); gg.stroke();
-        gg.beginPath(); gg.moveTo(98, 12); gg.lineTo(104, 28); gg.stroke();
-        gg.beginPath(); gg.moveTo(112, 8); gg.lineTo(118, 24); gg.stroke();
-      };
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      g.strokeStyle = '#140818'; g.lineWidth = 24; strokes(g);
-      const gr = g.createLinearGradient(0, 10, 0, 110); gr.addColorStop(0, '#e48bff'); gr.addColorStop(1, '#7b2fc4');
-      g.strokeStyle = gr; g.lineWidth = 13; strokes(g);
-      g.restore();
-    });
-    return this.tex;
-  },
-  spawn(p, n) {
-    for (let i = 0; i < n; i++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texture(), transparent: true, depthWrite: false, opacity: 0 }));
-      const a = rand(0, TAU), r = rand(0.75, 1.25), sz = rand(0.32, 0.55);
-      s.position.set(p.x + Math.cos(a) * r, p.y + rand(0.6, 2.1), p.z + Math.sin(a) * r); s.scale.setScalar(sz);
-      R.scene.add(s); this.list.push({ s, t: 0, life: rand(1.6, 2.2), vx: rand(-0.12, 0.12), vy: rand(0.3, 0.5), sz });
-    }
-  },
-  update(dt) {
-    for (let i = this.list.length - 1; i >= 0; i--) {
-      const m = this.list[i]; m.t += dt;
-      const k = m.t / m.life;
-      m.s.position.x += m.vx * dt; m.s.position.y += m.vy * dt;
-      // fades in, holds, fades out (slowly: nothing flickers)
-      m.s.material.opacity = 0.95 * Math.min(1, m.t / 0.3) * Math.min(1, (1 - k) / 0.35);
-      m.s.scale.setScalar(m.sz * (0.85 + 0.15 * Math.min(1, m.t / 0.3)));
-      if (k >= 1) { R.scene.remove(m.s); m.s.material.dispose(); this.list.splice(i, 1); }
-    }
-  }
-};
-
 /* ---------- poses on a body ---------- */
 const JPB = {
   /* lay pose J (blending from prev) onto Humanoid h standing at pos facing yaw */
@@ -288,7 +248,6 @@ const JPose = {
     document.body.classList.add('jjPose');
     // the snap into place
     Sfx.whoosh(); Sfx.tone({ freq: 98, to: 73, type: 'sawtooth', gain: 0.07, dur: 0.6 }); Sfx.tone({ freq: 392, to: 370, type: 'triangle', gain: 0.035, dur: 0.4 });
-    JPM.spawn(Player.pos, 3); this.fxT = 0.35;
   },
   standTarget(S) { JPB.target(S, StandCtl.model); },
   end() {
@@ -316,7 +275,6 @@ const JPose = {
     if (Input.pressed('Pose') && this.cd <= 0 && this.can()) this.start();
   },
   post(dt, y0, p0) {
-    JPM.update(dt);
     const S = this.s; if (!S) return;
     // the mouse swings the camera round you instead of turning you
     const dy = Player.yaw - y0, dp = Player.pitch - p0;
@@ -342,7 +300,6 @@ const JPose = {
       JPB.finish(m, S, b, pos, S.yaw, dt, snap);
     } else if (S.model) { S.model = null; S.si = -1; S.sp = null; S.syaw = null; S.SJ = S.D = null; }
     this.camera(dt, m);
-    if ((this.fxT -= dt) <= 0) { this.fxT = S.t < 2.5 ? rand(0.3, 0.45) : rand(0.8, 1.2); JPM.spawn(pos, 1 + (Math.random() < 0.5 ? 1 : 0)); }
   },
   camera(dt, m) {
     const S = this.s, pos = Player.pos;
@@ -380,22 +337,10 @@ const JPose = {
 
 /* ---------- wiring ---------- */
 (function () {
-  if (typeof Binds !== 'undefined' && !Binds.byId.Pose) {
-    const a = { id: 'Pose', label: 'Strike a JoJo pose', def: 'KeyP', group: 'Other' };
-    Binds.A.push(a); Binds.byId.Pose = a; Binds.ids.add('Pose'); Binds._map = null; Binds._src = undefined;
-  }
   const st = document.createElement('style');
   st.textContent = 'body.jjPose #xhair{visibility:hidden}';
   document.head.appendChild(st);
 
-  const gf0 = Game.frame;
-  Game.frame = function (dt) {
-    try { JPose.pre(dt); } catch (e) { console.error(e); JPose.end(); }
-    const y0 = Player.yaw, p0 = Player.pitch;
-    const r = gf0.apply(this, arguments);
-    try { JPose.post(dt, y0, p0); } catch (e) { console.error(e); JPose.end(); }
-    return r;
-  };
   // your own screen-space hands hide while the camera is outside you
   const rr0 = R.render;
   R.render = function () {
@@ -435,7 +380,6 @@ const JPose = {
       const D = JP_POSES[a[1] | 0], mir = !!a[2];
       S.J = jpVary(mir ? JPIK.mirror(D.J) : D.J, a[5] | 0); S.turn = (D.turn || 0) * (mir ? -1 : 1);
       S.yaw = a[7];
-      JPM.spawn(this.pos, 3);
     }
     // the Stand's pose (also when it shows up mid-pose)
     const si = a[3] | 0, m = this.stand;
@@ -449,7 +393,6 @@ const JPose = {
     const r = rpu0.apply(this, arguments);
     S.t += dt; S.st += dt;
     if (this.gun && this.gun.group) this.gun.group.visible = false;
-    if ((S.fxT -= dt) <= 0) { S.fxT = S.t < 2.5 ? rand(0.3, 0.45) : rand(0.8, 1.2); JPM.spawn(this.pos, 1); }
     return r;
   };
 })();

@@ -124,7 +124,7 @@ FX.ring = function (p, color = '#9b6ad8', r = 4, life = 0.6) {
   const sw0 = Game.setWorld;
   Game.setWorld = function () {
     const r = sw0.apply(this, arguments);
-    try { Perf.init(); Perf.warmed.clear(); Perf.warmEffects(); Perf.warmStand(StandCtl.id); } catch (e) { console.warn('warm', e); }
+    try { Perf.init(); Perf.warmed.clear(); if (!(World.cur && World.cur.sora)) { Perf.warmEffects(); Perf.warmStand(StandCtl.id); } } catch (e) { console.warn('warm', e); }
     return r;
   };
   // a different Stand equipped

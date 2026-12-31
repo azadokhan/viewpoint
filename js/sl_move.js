@@ -137,7 +137,7 @@ const Snap = {
 };
 /* ---------- wiring ---------- */
 {
-  const upd = Input.set; Input.set = function (c, on) { /* no mouse? R swings too */ if (c === 'KeyR' && (this.rk || Snap.live())) { this.rk = !!on; c = 'Mouse2'; } if (c === 'Mouse2') { if (on && !this.mouse.r) this.mouse.rDown = true; this.mouse.r = !!on; return; } return upd.apply(this, arguments); }; const ef = Input.endFrame; Input.endFrame = function () { ef.call(this); this.mouse.rDown = false; };
+  const upd = Input.set; Input.set = function (c, on) { if (c === 'Mouse2') { if (on && !this.mouse.r) this.mouse.rDown = true; this.mouse.r = !!on; return; } return upd.apply(this, arguments); }; const ef = Input.endFrame; Input.endFrame = function () { ef.call(this); this.mouse.rDown = false; };
   const pm = Phys.move; Phys.move = function (e, dt) { if (e === Player && Snap.live() && !Snap.swim() && !Player.camLock) return Snap.move(e, dt, pm); return pm.apply(this, arguments); };
   // zoom belongs to nothing now: the right button is the line
   const uw = Player.updateWeapon; Player.updateWeapon = function (dt, sp) { const m = Input.mouse, r = m.r, l = m.l, ld = m.lDown; if (Snap.live()) { m.r = false; if (Snap.strike > 0) { m.l = m.lDown = false; } else if (ld && this.slot === 0 && !(Math.hypot(this.vel.x, this.vel.z) > 9 && !this.onGround)) this.selectSlot(2, true); } try { return uw.apply(this, arguments); } finally { m.r = r; m.l = l; m.lDown = ld; } };

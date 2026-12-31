@@ -33,7 +33,9 @@ const SoPeople = {
     W.sort((a, b) => b[0] - a[0]); let s = 0; const n = 4; for (let i = 0; i < n; i++) s += W[i] ? W[i][0] : 0; for (let i = 0; i < n; i++) out.push(W[i] ? W[i][1] : 0); for (let i = 0; i < n; i++) out.push(W[i] ? W[i][0] / s : 0);
   },
   /* a finished piece: surface, colour slot, soft shadow in its own creases, joints */
-  shell(key, make) { let s = this.sh.get(key); if (s) return s; this.sh.set(key, s = make()); return s; },
+  shell(key, make) { let s = this.sh.get(key); if (s) return s; this.sh.set(key, s = this.slim(make())); this.fresh = 1; return s; },
+  /* as plain numbers a body takes three times the memory. Same numbers, tighter boxes */
+  slim(L) { const F = { p: Float32Array, n: Float32Array, c: Float32Array, u: Float32Array, w: Float32Array, t: Float32Array, d: Float32Array, P: Uint8Array, m: Int8Array }; for (const s of Array.isArray(L) ? L : [L]) if (s) { for (const k in F) if (Array.isArray(s[k])) s[k] = new F[k](s[k]); if (Array.isArray(s.ix)) s.ix = new Uint16Array(s.ix); } return L; },
   build(R, f, b, h, part, o = {}) {
     const m = SoSDF.net(f, b, h), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.p, 3)); g.setIndex(m.ix); g.computeVertexNormals(); const N = g.attributes.normal.array, n = m.p.length / 3, c = new Float32Array(n * 3), u = new Float32Array(n * 2), w = [], t = new Float32Array(n), P = new Float32Array(n), af = o.ao || f, e = o.aoR || 0.03; for (let i = 0; i < n; i++) { const x = m.p[i * 3], y = m.p[i * 3 + 1], z = m.p[i * 3 + 2], nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2], a = clamp(af(x + nx * e, y + ny * e, z + nz * e) / e, 0, 1), k = 0.5 + 0.5 * a, q = o.tint ? o.tint(x, y, z, nx, ny, nz) : null; c[i * 3] = k * (q ? q[0] : 1); c[i * 3 + 1] = k * (q ? q[1] : 1); c[i * 3 + 2] = k * (q ? q[2] : 1); t[i] = o.talk ? o.talk(x, y, z) : 0; P[i] = part; this.weigh(R.J, x, y, z, o.rigid, w); } g.dispose(); return { p: m.p, n: Array.from(N), c: Array.from(c), u: Array.from(u), w, t: Array.from(t), P: Array.from(P), ix: m.ix };
   },

@@ -507,7 +507,7 @@ const Boom = {
     if (Game.mode !== OpenWorld || !OpenWorld.active) return;
     if (this.can()) {
       const sl = Util.slots();
-      for (let i = 0; i < 3; i++) if (Input.pressed(UTIL_KEYS[i])) { if (sl[i]) this.use(sl[i]); else { UI.toast(`Utility slot ${UTIL_LBL[i]} is empty. Kimo's Demolition on Pier 38 sells C4 and pipe bombs.`, '', 2200); Sfx.deny(); } }
+      for (let i = 0; i < 3; i++) if (Input.pressed(UTIL_KEYS[i])) { if (sl[i]) this.use(sl[i]); else if (!(World.cur && World.cur.sora)) { UI.toast(`Utility slot ${UTIL_LBL[i]} is empty. Kimo's Demolition on Pier 38 sells C4 and pipe bombs.`, '', 2200); Sfx.deny(); } }
       if (Input.pressed('KeyX')) this.detonate();
     }
     for (let i = this.list.length - 1; i >= 0; i--) { const o = this.list[i]; if (o.gone) { this.list.splice(i, 1); continue; } this.tick(o, dt); }

@@ -1,0 +1,84 @@
+'use strict';
+/* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
+const PHNews = {
+  L: [
+    ['30 December 2026', 'Comic dots', [
+      'Fine printed dots in the shade, on bright walls and low in the sky, and colours that pop. The city itself is as real as before',
+      'More of it, less of it or none: Settings, Picture, Comic dots'
+    ]],
+    ['30 December 2026', 'A cleaner pause screen', [
+      'Six big words with the city behind them, instead of a list of fifteen. Everything is still there, one step further in',
+      'Arrow keys and Enter work now. Esc goes back, Tab goes straight to the game'
+    ]],
+    ['30 December 2026', 'The fun update, part 3', [
+      'Party: five short games on a stage in the sky, with points and a winner. Falling floor, Hot seed, Coin rain, Sunflower stop, Sweepers and King of the leaf',
+      'Brawl: fight your friends with everything you can do. Three minutes, most knockouts wins, chains switched off so that it is fair',
+      'Friends can hit you out in the city too, but only if you both switch it on in Friends',
+      'Nobody online? Three bots play along in the party, the brawl, tag and hide and seek',
+      'The game starts sooner: the city is already being built while you look at the title, and only the pictures that are needed get made',
+      'Fewer sudden stops: people and things you have not met before are ready before they turn up'
+    ]],
+    ['30 December 2026', 'The fun update, part 2', [
+      'Every building has a door now, all 1,713 of them, and you can go in. Every tenth one you look into is worth a chain box',
+      'Arcades with three games to play, gyms with a bag to hit, music rooms with a piano, drums and guitars, clubs where you can dance',
+      'Galleries that show the best chains you own, greenhouses that give you seeds, and tower lobbies with lifts to the roof and to flats',
+      'At home with people: somebody says hello, the television works, and there is food in the fridge',
+      'Look in drawers, crates and behind televisions: sometimes there is something in there'
+    ]],
+    ['30 December 2026', 'The fun update, part 1', [
+      'Seven villains, each with a place, a face and a way to fight of their own. The ground shows where they will hit',
+      'The bounty page: go after a villain, or do three small jobs a day. Beat one again and there is more of him, and more in it for you',
+      'Chains: 34 to collect, in five rarities. Wear up to three, and each one changes what you can do. Every villain has one that only comes from them',
+      'Chain boxes: two to start with, more for coins. The chances are written on the page',
+      'Coins fall out of everybody you beat, and lie in chests on roofs and in streets',
+      'A field in the park: plant seeds, come back later, sell what grew. Nothing dies while you are away',
+      'Fixed: P opens photo mode again. The old pose and the letters that floated round it are gone'
+    ]],
+    ['29 December 2026', 'Beast taming', [
+      'A second element for free roam. Z switches between plants and beasts',
+      'Left click: a bite, half as hard as a punch and twice as fast',
+      'Right click: a falcon carries you. E goes up, Q goes down, right click again gets you off',
+      '1: a stampede of bulls comes from behind you',
+      '2: a wolf, up to five. They follow you and fight for you. Hold 2 to send one away',
+      'G: the wolves guard the spot you look at. Hold G and they come back',
+      '3: a sailfish, when you are near water. Jump on its back and ride. 3 again sends it away'
+    ]],
+    ['29 December 2026', 'Moves, mouse and building', [
+      'A list of your moves in the bottom right corner, with the key for each one',
+      'Left click is a punch now. The number keys use the plants at once: 1 tree, 2 bridge, 3 roots, 4 hedge, 5 seeds',
+      'Mouse lock: press L, or click the button in the corner, to keep the mouse in the middle or to let it go',
+      'A grid to build on in your garden. G switches it on and off, and left click puts things down',
+      'R only turns what you are building. The vine is on right click',
+      'You see all of yourself in cars and buses, and your friends in theirs',
+      'Fixed: clicks did nothing in browsers that do not let a page lock the mouse'
+    ]],
+    ['29 December 2026', 'Raids, tag and the old tree', [
+      'Garden raids: gangs try to wreck your roof garden, and plants that fight back',
+      'The old tree in the park, a huge boss for one to four people',
+      'Tag with friends, storm nights, and outfits you buy with seeds',
+      'Hold jump in the air to glide on a leaf'
+    ]],
+    ['28 December 2026', 'Playing together', [
+      'Multiplayer for up to four people, with shared vines and enemies and voice chat',
+      'A list of live servers: knock, and somebody lets you in',
+      'Vine races, hide and seek, and a garden of your own on a roof',
+      'Vines wear out. The green ring shows how much is left',
+      'The game goes on while another tab is in front'
+    ]],
+    ['27 December 2026', 'A new story and a new picture', [
+      'The story is new: there is one day that nobody remembers',
+      'Real bark, natural leaves, distance haze, better skin and hair, cleaner cars'
+    ]]
+  ],
+  get id() { return this.L[0][0] + this.L[0][1]; },
+  list() { return this.L.map(([d, t, I], n) => h('section', { class: 'nw' + (n ? '' : ' a') }, h('time', {}, d), h('h3', {}, t), h('ul', {}, ...I.map(x => h('li', {}, x))))); },
+  seen() { if (SLP.d.news !== this.id) { SLP.d.news = this.id; SLP.save(); } },
+  /* on the title screen */
+  show() { const T = $('#slt'); if (!T || this.w) return; this.seen(); if (this.b) this.b.classList.remove('dot'); const x = h('button', { class: 'go' }, 'Close'), w = this.w = h('div', { id: 'phnw' }, h('div', { class: 'bx' }, h('h2', {}, 'What is new'), h('div', { class: 'sc' }, ...this.list()), x)), off = () => { if (this.w) { this.w.remove(); this.w = null; removeEventListener('keydown', k, true); } }, k = e => { if (e.code === 'Escape') { e.stopPropagation(); off(); } }; x.onclick = off; w.addEventListener('click', e => { if (e.target === w) off(); }); addEventListener('keydown', k, true); T.append(w); x.focus(); }
+};
+{
+  const N = PHNews, T = Object.getOwnPropertyDescriptor(SLMenu, 'T'); Object.defineProperty(SLMenu, 'T', { configurable: true, get() { const L = T.get.call(this).slice(); if (!L.includes('Updates')) L.push('Updates'); return L; } });
+  SLMenu.pUpdates = function (pg) { N.seen(); pg.append(h('h2', {}, 'Updates'), h('p', { class: 'ld' }, 'What is new in the game, newest first.'), ...N.list()); };
+  const bt = $('#slt .bt'); if (bt) { const b = N.b = h('button', { class: 'go fr nwb' + (SLP.d.news === N.id ? '' : ' dot') }, "What's new"); b.onclick = () => N.show(); const inp = bt.querySelector('input'); bt.insertBefore(b, inp); }
+  $('#slStyle').textContent += '.nw{padding:16px 0 14px;border-top:1px solid #ffffff1f;max-width:640px}.nw.a{border-top:0;padding-top:4px}.nw time{font:600 13px var(--ui);color:#ffffff9c}.nw h3{margin:3px 0 8px;font:700 19px/1.25 var(--ui);color:#fff}.nw.a h3{color:#b9e07a}.nw ul{margin:0;padding:0 0 0 18px}.nw li{margin:0 0 6px;font:500 15px/1.45 var(--ui);color:#e8ebef}#slt .nwb{position:relative;padding:0 22px}#slt .nwb.dot::after{content:"";position:absolute;right:9px;top:9px;width:8px;height:8px;border-radius:50%;background:#b9e07a}#phnw{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#070a10a6;padding:18px}#phnw .bx{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:min(680px,100%);max-height:min(640px,calc(100vh - 36px));padding:24px 26px 20px;border-radius:18px;background:#12171d;text-align:left}#phnw h2{margin:0;font:700 26px var(--ui);color:#fff}#phnw .sc{overflow:auto;flex:1;min-height:0;padding-right:8px}#phnw .go{align-self:flex-start}';
+}

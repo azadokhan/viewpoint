@@ -641,4 +641,6 @@ const Customizer = {
 };
 
 // boot once every script has run (later files patch the title screen and the renderer)
-if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => Game.boot(), { once: true }); else Game.boot();
+// index.html calls it after the last script, so that the title does not wait for the music that comes after it
+let _booted = false; const bootNow = () => { if (_booted) return; _booted = true; Game.boot(); };
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', bootNow, { once: true }); else bootNow();

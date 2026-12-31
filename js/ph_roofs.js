@@ -27,8 +27,9 @@ const PHRoofs = {
   };
   /* once every wall stands: a roof with another storey on it only gets the pipes; home and the tower keep what they have */
   const u0 = SoMesh.prototype.flush; SoMesh.prototype.flush = function () {
-    if (this === SoCity.B && PHRoofs.Q.length) { const Q = PHRoofs.Q, keep = SoCity.lots.filter(l => l.kind === 'loft' || l.kind === 'spire'); PHRoofs.Q = []; Q.forEach(([P, y, r], i) => { const m = so_mid(P); if (keep.some(l => so_in(l.P, m[0], m[1]))) return; let cov = false; for (let k = i + 1; k < Math.min(Q.length, i + 4) && !cov; k++) { const q = so_mid(Q[k][0]); cov = Q[k][1] > y + 1 && so_in(P, q[0], q[1]); } try { PHRoofs.dress(this, P, y, r, cov); } catch (e) { if (!PHRoofs._w) { PHRoofs._w = 1; console.error(e); } } }); }
+    if (this === SoCity.B) for (const _ of SoCity.pre(this)) void _;
     return u0.apply(this, arguments);
   };
+  SoCity.pre = function* (B) { const Q = PHRoofs.Q; if (!Q.length) return; const keep = SoCity.lots.filter(l => l.kind === 'loft' || l.kind === 'spire'); PHRoofs.Q = []; for (let i = 0; i < Q.length; i++) { if (i % 60 === 59) yield; const [P, y, r] = Q[i], m = so_mid(P); if (keep.some(l => so_in(l.P, m[0], m[1]))) continue; let cov = false; for (let k = i + 1; k < Math.min(Q.length, i + 4) && !cov; k++) { const q = so_mid(Q[k][0]); cov = Q[k][1] > y + 1 && so_in(P, q[0], q[1]); } try { PHRoofs.dress(B, P, y, r, cov); } catch (e) { if (!PHRoofs._w) { PHRoofs._w = 1; console.error(e); } } } };
 }
 PHRoofs.Q = [];
