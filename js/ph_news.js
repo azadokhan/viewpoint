@@ -2,6 +2,13 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'Eight new party games', [
+      'Paint the floor: every tile you walk on turns your colour. Colour call: run to the colour that is called, the rest falls',
+      'Rolling fruit: giant oranges, melons and pumpkins. Mind the gap: hedges with a hole in them push you off',
+      'Push off: the island gets smaller while you punch each other. Keep the crown: hold it, and run',
+      'Sky run: jump from stone to stone to the flag. Glass bridge: one pane in every row holds',
+      'That makes 14. A party picks the ones you have not played for a while, and there is a long party with ten in a row'
+    ]],
     ['31 December 2026', 'Build a house on your roof', [
       'Your garden has a real builder now: walls, windows, doors, stairs, floors and roofs, up to six floors high. Look at a place and click',
       '51 new things in three pages more: sofas, a kitchen, a fireplace, neon signs, a pool, a hot tub, a jukebox, an arcade machine you can play',
