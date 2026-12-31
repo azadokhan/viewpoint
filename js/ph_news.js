@@ -6,6 +6,12 @@ const PHNews = {
       'Fine printed dots in the shade, on bright walls and low in the sky, and colours that pop. The city itself is as real as before',
       'More of it, less of it or none: Settings, Picture, Comic dots'
     ]],
+    ['30 December 2026', 'Controllers, and racing yourself', [
+      'Plug in a controller and press a button: it works everywhere, it rumbles, and the hints on the screen change to its buttons. The list is in Settings, Keys',
+      'Race on your own and your best run goes next to you',
+      'Every shop shows what it sells: bread at the bakery, bicycles at the bicycle shop',
+      'Thin lines and leaves hold still instead of flickering, days are brighter and sunsets cleaner'
+    ]],
     ['30 December 2026', 'A cleaner pause screen', [
       'Six big words with the city behind them, instead of a list of fifteen. Everything is still there, one step further in',
       'Arrow keys and Enter work now. Esc goes back, Tab goes straight to the game'

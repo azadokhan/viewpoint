@@ -667,7 +667,7 @@ const OpenWorld = {
   driveUpdate(dt) {
     const c = this.car, m = Input.mouse, on = Player.enabled && !this.downing;
     let thr = 0, st = 0;
-    if (on) { if (Input.held('KeyW') || Input.held('ArrowUp')) thr += 1; if (Input.held('KeyS') || Input.held('ArrowDown')) thr -= 1; if (Input.held('KeyA') || Input.held('ArrowLeft')) st += 1; if (Input.held('KeyD') || Input.held('ArrowRight')) st -= 1; }
+    if (on) { if (Input.held('KeyW') || Input.held('ArrowUp')) thr += 1; if (Input.held('KeyS') || Input.held('ArrowDown')) thr -= 1; if (Input.held('KeyA') || Input.held('ArrowLeft')) st += 1; if (Input.held('KeyD') || Input.held('ArrowRight')) st -= 1; if (typeof PHPad !== 'undefined' && PHPad.on) { thr = clamp(thr + PHPad.thr, -1, 1); st = clamp(st + PHPad.st, -1, 1); } }
     c.sim(dt, thr, st, on && Input.held('Space'));
     this.thr = thr;
     Player.pos.set(c.pos.x, c.y, c.pos.z); Player.vel.copy(c.vel);

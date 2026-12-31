@@ -55,7 +55,7 @@ void main(){
   const f0 = Post.free; Post.free = function () { if (this.cA) { this.cA.dispose(); this.cB.dispose(); this.cA = this.cB = null; } return f0.apply(this, arguments); };
   const r0 = Post.resize; Post.resize = function () { const r = r0.apply(this, arguments); if (this.rt && this.up && !this.cA) { const o = { type: THREE.UnsignedByteType }; this.cA = this.mk(this.w, this.h, o); this.cB = this.mk(this.w, this.h, o); } return r; };
   const sz = new THREE.Vector2(); Post.finish = function () {
-    const A = this.mFx.uniforms, B = this.mUp.uniforms; A.t.value = this.cA.texture; A.e.value.set(1 / this.w, 1 / this.h); this.pass(this.mFx, this.cB);
+    const A = this.mFx.uniforms, B = this.mUp.uniforms; A.t.value = PHTaa.run(this); A.uA.value = PHTaa.on ? 0 : 1; A.uS.value = PHTaa.on ? 1.0 : 0.8; A.e.value.set(1 / this.w, 1 / this.h); this.pass(this.mFx, this.cB);
     R.renderer.getDrawingBufferSize(sz); B.t.value = this.cB.texture; B.uK.value.set(this.w / sz.x, this.h / sz.y); B.uTime.value = this.t % 1000; this.pass(this.mUp, null);
   };
 }
