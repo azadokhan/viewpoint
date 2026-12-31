@@ -1,5 +1,5 @@
 'use strict';
-/* ph_music.js: the recorded music. Eight pieces, one for each kind of moment: walking by day, walking by night, swinging, hiding, a fight, a chapter opening, a sad minute, the end.
+/* ph_music.js: the recorded music. Eight pieces, one for each kind of moment: walking by day, walking by night, riding a vine, hiding, a fight, a chapter opening, a sad minute, the end.
    VPScore.mood still decides what is going on; this file plays the piece that belongs to it. One song at a time: the next one waits until the last one has gone. Each piece is streamed by an audio element, so a long song costs
    no memory, and loops on a bar line: the end and the start overlap for a moment, so there is no gap to hear. CREDITS_MUSIC.md says who wrote what. */
 const PHMusic = {
@@ -7,7 +7,7 @@ const PHMusic = {
   T: {
     day: { L: 84.726, x: 3, g: 0.62, t: 'Clear Air', by: 'Kevin MacLeod' },
     night: { L: 79.468, x: 2.4, g: 0.66, t: 'Eclipse', by: 'Scott Buckley' },
-    swing: { L: 71.744, x: 2, g: 0.8, t: 'Discovery', by: 'Scott Buckley' },
+    fly: { L: 71.744, x: 2, g: 0.8, t: 'Discovery', by: 'Scott Buckley' },
     fight: { L: 45.735, x: 1.6, g: 0.85, t: 'Movement Proposition', by: 'Kevin MacLeod' },
     hide: { L: 67.491, x: 3, g: 0.7, t: 'Intervention', by: 'Scott Buckley' },
     open: { L: 38.419, x: 3, g: 0.8, t: 'Sanctuary', by: 'Scott Buckley' },
@@ -15,7 +15,7 @@ const PHMusic = {
     end: { L: 48.034, x: 3, g: 0.8, t: 'Felicity', by: 'Scott Buckley' }
   },
   /* fade in, fade out, in seconds: a fight cuts in, a walk drifts in. lat: how long a player needs to make its first sound, lowT: somebody is whistling, make room */
-  IN: { fight: 0.3, swing: 1.4, open: 0.8, sad: 1.6 }, OUT: { fight: 1.2, swing: 1.5 }, lat: 0.06, lowT: 0,
+  IN: { fight: 0.3, fly: 1.4, open: 0.8, sad: 1.6 }, OUT: { fight: 1.2, fly: 1.5 }, lat: 0.06, lowT: 0,
   P: [], url: {}, bl: {}, at: {}, cur: null, want: null, hold: 0, cueT: 0, cueN: null, ready: false,
   blob(n) {
     if (this.url[n]) return this.url[n]; const s = typeof PHMUSIC_DATA !== 'undefined' && PHMUSIC_DATA[n]; if (!s) return null;
@@ -45,14 +45,14 @@ const PHMusic = {
   cue(n, sec = 30) { this.cueN = this.T[n] ? n : null; this.cueT = this.cueN ? sec : 0; },
   /* which piece belongs to this moment */
   pick(m) {
-    if (this.cueT > 0) return m === 'fight' ? 'fight' : this.cueN; const c = SoStory.mode === 'story' && SoStory.cur; if (c && c.mus && this.T[c.mus]) return c.mus; if (m === 'rest') return null; if (m === 'fight') return 'fight'; if (m === 'fly') return 'swing'; if (m === 'hide' || m === 'dark') return 'hide';
-    if (m === 'talk') { const k = this.cur ? this.cur.n : this.want; return k && k !== 'fight' && k !== 'swing' ? k : null; } const h = Realism.hour; return h >= 19 || h < 6 ? 'night' : 'day';
+    if (this.cueT > 0) return m === 'fight' ? 'fight' : this.cueN; const c = SoStory.mode === 'story' && SoStory.cur; if (c && c.mus && this.T[c.mus]) return c.mus; if (m === 'rest') return null; if (m === 'fight') return 'fight'; if (m === 'fly') return 'fly'; if (m === 'hide' || m === 'dark') return 'hide';
+    if (m === 'talk') { const k = this.cur ? this.cur.n : this.want; return k && k !== 'fight' && k !== 'fly' ? k : null; } const h = Realism.hour; return h >= 19 || h < 6 ? 'night' : 'day';
   },
   tick(dt) {
     const A = Sfx.ctx; if (!A || A.state !== 'running' || !this.ready) return; const S = VPScore, sp = Snap.sp || 0, up = Game.mode === OpenWorld && !Player.onGround && !Sea.swimming && sp > 9; S.air = up ? Math.min(6, S.air + dt) : Math.max(0, S.air - dt * 0.4);
     // walking about: it plays for a while, then leaves you alone with the city
     S.play -= dt; if (S.play < -70) S.play = rand(150, 220); if (this.cueT > 0) this.cueT -= dt;
-    if ((this.mT = (this.mT || 0) - dt) <= 0) { this.mT = 0.2; const m = S.mood(); S.want = m; let n = this.pick(m); if (m === 'fly' || m === 'fight') S.play = Math.max(S.play, 20); if ((n === 'day' || n === 'night') && S.play < 0) n = null; const c = this.cur, st = SoStory.mode === 'story' && SoStory.cur; /* a small change of mood does not change the song at once */ if (n !== this.want && (this.cueT > 0 || (st && st.mus) || !n || n === 'fight' || !c || !c.to || c.n === 'fight' || performance.now() - c.w > 15000)) { this.want = n; this.hold = n === 'fight' || this.cueT > 0 ? 0 : this.cur && this.cur.n === 'fight' ? 3 : this.cur && this.cur.n === 'swing' ? 2.2 : 0.9; } }
+    if ((this.mT = (this.mT || 0) - dt) <= 0) { this.mT = 0.2; const m = S.mood(); S.want = m; let n = this.pick(m); if (m === 'fly' || m === 'fight') S.play = Math.max(S.play, 20); if ((n === 'day' || n === 'night') && S.play < 0) n = null; const c = this.cur, st = SoStory.mode === 'story' && SoStory.cur; /* a small change of mood does not change the song at once */ if (n !== this.want && (this.cueT > 0 || (st && st.mus) || !n || n === 'fight' || !c || !c.to || c.n === 'fight' || performance.now() - c.w > 15000)) { this.want = n; this.hold = n === 'fight' || this.cueT > 0 ? 0 : this.cur && this.cur.n === 'fight' ? 3 : this.cur && this.cur.n === 'fly' ? 2.2 : 0.9; } }
     if (this.hold > 0) this.hold -= dt; else if ((this.cur ? this.cur.n : null) !== this.want) this.play(this.want);
     const menu = UI.menuOpen || (SLMenu.el && !SLMenu.el.hidden), dk = (this.lowT = Math.max(0, this.lowT - dt)) > 0 ? 0.12 : SoStory.lines ? 0.42 : VPCine.on ? 0.8 : menu ? 0.5 : 1; this.dk = (this.dk == null ? 1 : this.dk) + (dk - (this.dk == null ? 1 : this.dk)) * (1 - Math.exp(-dt / (dk < (this.dk || 1) ? 0.18 : 0.7))); this.mix(dt, clamp(Music.vol, 0, 1) * this.dk, A);
   },

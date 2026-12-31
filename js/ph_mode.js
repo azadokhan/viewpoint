@@ -6,7 +6,7 @@ const PHGame = {
   again() { SLP.d.lost = null; SLP.save(); }
 };
 {
-  const S = SoStory, L = PHLost; /* the vine is his from the first minute: no swinging, no waiting for the powers */ PHTale.noSuit = function () { return !!this.nope; };
+  const S = SoStory, L = PHLost; /* the vine is his from the first minute: no waiting for the powers */ PHTale.noSuit = function () { return !!this.nope; };
   L.leave = function () { this.seq = null; this.bus0 = -1; this.shut(); this.noAsk(); if (this.bellUI) this.bellOff(); if (this.paper) { this.paper.remove(); this.paper = null; } this.film = null; this.shot0 = null; S.shot = null; this.eyes(0); PHOver.veil(0); if (this.wave) this.wave.visible = false; for (const o of this.ferns.concat(this.things)) o.g.visible = false; for (const o of this.signs) if (o.g) o.g.visible = false; PHBud.to = 0; if (PHBud.g) PHBud.set(0); PHTale.noBus(); PHAsleep.gone = false; document.body.classList.remove('lpon', 'socine', 'lpfilm', 'lpopt'); };
   /* how much of the city in the sky there is: always, in the story and out of it; not in the pictures after the end */
   { const g = Object.getOwnPropertyDescriptor(S, 'd'); Object.defineProperty(S, 'd', { configurable: true, get() { if (this.mode === 'story') return g.get.call(this); return { ch: 0, st: 0, done: this.mode === 'lost' ? (L.film === 'after' ? 0 : 6) : 6, pick: {} }; }, set(v) { SLP.d.story = v; } }); }

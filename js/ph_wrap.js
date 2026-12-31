@@ -1,5 +1,5 @@
 'use strict';
-/* ph_wrap.js: what a plant would do to people who bother you. In a fight, tap the swing button at somebody: vines pin his arms. Hit him while he is stuck, or tap again and the
+/* ph_wrap.js: what a plant would do to people who bother you. In a fight, tap the big button at somebody: vines pin his arms. Hit him while he is stuck, or tap again and the
    vine throws him over the nearest street lamp, the edge of the roof or a high wall, and leaves him there, upside down. Three leaves of strength; hitting people grows them back. */
 { const A = { spine: [0.10, 0, 0], head: [0.22, 0, 0], shL: [0.06, 0, 0.05], shR: [0.06, 0, -0.05], elL: [-0.22], elR: [-0.22], hipL: [-0.10, 0, 0.02], hipR: [0.06, 0, -0.02], kneeL: [0.16], kneeR: [0.14] }, B = { spine: [-0.06, 0, 0], head: [-0.32, 0, 0], shL: [0.02, 0, 0.05], shR: [0.02, 0, -0.05], elL: [-0.16], elR: [-0.16], hipL: [0.02, 0, -0.045], hipR: [0.02, 0, 0.045], kneeL: [0.05], kneeR: [0.05], footL: [0.75], footR: [0.75] };
   VCLIP.bound = { d: 1, k: [[0, A], [1, A]] }; VCLIP.hung = { d: 1, k: [[0, A, { rx: 0 }], [0.10, A, { rx: 0.25 }], [0.50, B, { rx: Math.PI }], [1, B, { rx: Math.PI }]] }; }
@@ -10,7 +10,7 @@ const PHWrap = {
     const P = Player, D = V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)); let b = null, bs = 1e9; const hot = VPFight.hot > 0; for (const e of Enemies.list) { if (!e.isFoe || e.dead || e.gone || e.noKO || e.held || (e.K && e.K.boss)) continue; const dx = e.pos.x - P.pos.x, dz = e.pos.z - P.pos.z, d = Math.hypot(dx, dz) || 1, dy = e.pos.y - P.pos.y; if (d > (hot ? 24 : 15) || Math.abs(dy) > 7) continue; const a = Math.acos(clamp((dx * D.x + dz * D.z) / d, -1, 1)); if (a > (hot ? 1.5 : 0.5) && d > 4) continue; let s = d * 0.7 + a * 8 - (e.wr > 0 ? 14 : 0) - (e.atk ? 1.5 : 0); const w = VPM.wantV(); if (w) s += Math.abs(angDiff(Math.atan2(w.x, w.z), Math.atan2(dx, dz))) * 2.5; if (s >= bs) continue; const h = vpRay(V3(P.pos.x, P.pos.y + 1.3, P.pos.z), V3(dx / d, (dy + 0.1) / d, dz / d).normalize(), d); if (h && h.t < d - 0.9) continue; bs = s; b = e; }
     return b && (b.wr > 0 || this.sap >= 1) ? b : null;
   },
-  shoot(e) { const C = e.chestPos(), d = C.distanceTo(Player.pos); this.shot = { e, t: clamp(d / 95, 0.05, 0.2) }; Snap.flick(C); PHSwing.snd(); if (!VPFight.act) { VPFight.clip = { n: 'pull', t: 0, k: 34 }; VPFight.clipD = 0.4; VPFight.face = Math.atan2(e.pos.x - Player.pos.x, e.pos.z - Player.pos.z); } },
+  shoot(e) { const C = e.chestPos(), d = C.distanceTo(Player.pos); this.shot = { e, t: clamp(d / 95, 0.05, 0.2) }; Snap.flick(C); PHAir.snd(); if (!VPFight.act) { VPFight.clip = { n: 'pull', t: 0, k: 34 }; VPFight.clipD = 0.4; VPFight.face = Math.atan2(e.pos.x - Player.pos.x, e.pos.z - Player.pos.z); } },
   put(e, k, j) { const m = new THREE.Mesh(PHVineArm.geo(k), PHVine.mat()); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.scale.set(1.7, 1, 1.7); e.hum.j[j].add(m); (e.wm || (e.wm = [])).push(m); return m; },
   strip(e) { for (const m of e.wm || []) m.parent && m.parent.remove(m); e.wm = null; },
   tap(e, h) {
@@ -55,11 +55,10 @@ const PHWrap = {
 };
 {
   const W = PHWrap, oops = e => { if (!W._x) { W._x = 1; console.error(e); } };
-  const hk = Snap.hook; Snap.hook = function (h) { const e = h && h.e; if (this.st === 1 && e && e.isFoe && !e.dead && !e.noKO && !e.held && !(e.K && e.K.boss)) try { if (W.tap(e, h)) return; } catch (x) { oops(x); } return hk.apply(this, arguments); };
   /* on your feet in a fight: a tap is for them, holding still means up and away */
   const st = Snap.step; Snap.step = function (dt, fx, fz, control) {
     const I = Input; if (W.shot && (W.shot.t -= dt) <= 0) { const e = W.shot.e; W.shot = null; if (!e.dead && !e.gone) try { W.tap(e, { p: e.chestPos() }); } catch (x) { oops(x); } }
-    if (!control || !PHSwing.auto() || !Player.onGround || this.st || VPM.kin || VPM.mode || W.shot || PHTale.noSuit()) { W.wait = 0; return st.apply(this, arguments); }
+    if (!control || !Player.onGround || VPM.kin || VPM.mode || W.shot || PHTale.noSuit()) { W.wait = 0; return st.apply(this, arguments); }
     if (I.mouse.rDown && !W.wait) { const e = W.prey(); if (e) { W.wait = 0.0001; W.tg = e; } } if (!W.wait) return st.apply(this, arguments); W.wait += dt;
     if (!I.mouse.r) { const e = W.tg; W.wait = 0; W.tg = null; if (e && !e.dead) W.shoot(e); return st.apply(this, arguments); } if (W.wait >= 0.17) { W.wait = 0; W.tg = null; this.held = false; this.cd = 0; return st.apply(this, arguments); }
     const r = I.mouse.r, d = I.mouse.rDown; I.mouse.r = I.mouse.rDown = false; try { return st.apply(this, arguments); } finally { I.mouse.r = r; I.mouse.rDown = d; }

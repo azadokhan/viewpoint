@@ -1,11 +1,11 @@
 'use strict';
-/* ph_play.js: how it feels in your hands. Hold one button to swing and the city carries you; tap it at a ledge to land there; jump in the
-   air to zip. One attack button that knows what to do, one dodge button that answers an attack. */
-if (!SLP.d.ph2) { SLP.d.ph2 = 1; SLP.d.fp = 0; if (SLP.d.help == null || SLP.d.help === 1) SLP.d.help = 2; } // the controls changed: show the hints again
-Snap.help = function () { const h = SLP.d.help; return h == null ? 2 : h; };
-const PHSwing = {
-  V: V3(), side: 1, chain: 0, eager: false, zips: 2, zT: null, zAge: 0, held: 0, land: null, apex: 0,
-  auto() { return Snap.help() > 1; },
+/* ph_play.js: how it feels in your hands. The air between two rides: which way is open, how much you can bend your fall, and the leaf you jump off. One attack button that knows
+   what to do, one dodge button that answers an attack. */
+if (!SLP.d.ph2) { SLP.d.ph2 = 1; SLP.d.fp = 0; } // the controls changed: show the hints again
+const PHAir = {
+  eager: false, zips: 2, fly: false, G: 12.5, bank: 0,
+  /* leaves you can jump off before you have to touch something again */
+  leaves() { return 2 + (typeof PHUp !== 'undefined' && PHUp.has('second') ? 1 : 0); },
   low(x, z, y) { return FlyEnv.surf(x, z, y).y; },
   /* which way you mean to go */
   head() { const v = Player.vel, hs = Math.hypot(v.x, v.z), w = Snap.want, on = w && Math.hypot(w[0], w[1]) > 0.25, cam = Math.atan2(-Math.sin(Player.yaw), -Math.cos(Player.yaw)); if (hs > 7) { const a = Math.atan2(v.x, v.z); return on ? a + clamp(angDiff(a, Math.atan2(w[0], w[1])), -0.95, 0.95) : a; } return on ? Math.atan2(w[0], w[1]) : cam; },
@@ -16,41 +16,27 @@ const PHSwing = {
   snd() { Sfx.noise({ type: 'bandpass', freq: 1500, sweep: 4600, q: 1.1, gain: 0.24, dur: 0.15 }); Sfx.tone({ freq: 420, to: 980, type: 'triangle', gain: 0.04, dur: 0.09 }); },
   /* somebody you could hit from here */
   prey(rg) { const C = Snap.chest(), f = Snap.ray().d; let b = null, bs = 1e9; for (const e of Enemies.list) { if (e.dead || e.gone || !(e.isFoe || e.ow === 'rival') || (e.isFoe && !e.hittable())) continue; const q = e.chestPos().sub(C), d = q.length(); if (d > rg) continue; const a = Math.acos(clamp(q.dot(f) / (d || 1), -1, 1)); if (a > 1.05 && d > 5) continue; const s = d + a * 9; if (Math.hypot(q.x, q.z) < 26 && s < bs) { bs = s; b = e; } } return b; },
-  /* a ledge or roof you are looking at that you could land on */
-  ledge() {
-    const P = Player, { o, d } = Snap.ray(), C = Snap.chest(), e = this._e || (this._e = new THREE.Euler(0, 0, 0, 'YXZ')), D = V3(); let b = null, bs = 9; const y0 = Math.atan2(-d.x, -d.z), p0 = Math.asin(clamp(d.y, -1, 1)); for (const [ax, ay] of [[0, 0], [0, 0.07], [0, -0.07], [0.08, 0], [-0.08, 0], [0, 0.15], [0, 0.24], [0.15, 0.08], [-0.15, 0.08]]) { e.set(clamp(p0 + ay, -1.4, 1.4), y0 + ax, 0); D.set(0, 0, -1).applyEuler(e); const h = vpRay(o, D, 86); if (!h || h.b.car) continue; const p = o.clone().addScaledVector(D, h.t), T = h.b.max.y, hz = Math.hypot(D.x, D.z) || 1; let q; if (p.y > T - 0.08) q = V3(p.x, T, p.z); else { if (T - p.y > 15) continue; q = V3(p.x + D.x / hz * 0.8, T, p.z + D.z / hz * 0.8); } const f = FlyEnv.surf(q.x, q.z, q.y + 1); if (f.water || Math.abs(f.y - q.y) > 0.5 || q.y < 2.2) continue; const L = q.distanceTo(C); if (L < 9 || L > 72 || !VPM.clear(q.x, q.y + 0.05, q.z, 1.6, 0.25)) continue; const s = Math.hypot(ax, ay) * 2 + L * 0.004; if (s < bs) { const m = V3(q.x, q.y + 1.1, q.z), r = m.clone().sub(C), l = r.length(); r.multiplyScalar(1 / l); const z = vpRay(C, r, l - 1.2); if (z && z.t < l - 2.5) continue; bs = s; b = q; } } return b;
-  },
-  /* where the tap would take you */
-  mark(dt) {
-    if ((this.zAge -= dt) <= 0) { this.zAge = 0.1; const S = Snap; this.zT = Player.enabled && S.live() && this.auto() && !S.st && !VPM.kin && VPFight.hot <= 0 && !(Inside && Inside.cur) && !S.swim() && !(typeof VPCine !== 'undefined' && VPCine.on) && !SoStory.lines ? this.ledge() : null; }
-    let e = this.el; if (!e) { if (!$('#sl')) return; e = this.el = h('div', { id: 'phz' }); $('#sl').append(e); } const q = this.zT; let on = !!q; if (q) { const v = this._v || (this._v = V3()); v.set(q.x, q.y + 0.35, q.z).project(R.camera); if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.92) on = false; else e.style.transform = `translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v.y) / 2 * innerHeight).toFixed(1)}px)`; } if (this.vis !== on) { this.vis = on; e.style.display = on ? '' : 'none'; }
+  /* in the air between two rides */
+  flight(dt, control) {
+    const S = Snap, v = Player.vel, v0 = S.v0, goal = this.goalP(), hs0 = Math.hypot(v0.x, v0.z), g0 = v0.y - v.y, burst = S.dashT > 0; if (!this.fly && S.airT > 0.7) this.fly = true;
+    if (this.fly) { if (g0 > 0) v.y = v0.y - Math.min(g0, (this.G + (VPM.dive ? 7 : 0)) * dt); const hs = Math.hypot(v.x, v.z); if (hs > hs0 + 6 * dt && hs > 0.1 && !burst) { const k = (hs0 + 6 * dt) / hs; v.x *= k; v.z *= k; } const sp = v.length(); v.multiplyScalar(1 - 0.0026 * sp * dt); }
+    const hs = Math.hypot(v.x, v.z); if (hs < 5) return; const hd = Math.atan2(v.x, v.z); let t = 0; if (goal) { const C = S.chest(), q = angDiff(hd, Math.atan2(goal.x - C.x, goal.z - C.z)); if (Math.abs(q) < 1.6) t = clamp(q * 2, -1.3, 1.3); } else if (control && Input.mouse.r) { if ((this.scanT = (this.scanT || 0) - dt) <= 0) { this.scanT = 0.1; this.best = this.open(S.chest(), this.head(), 34); } t = clamp(angDiff(hd, this.best) * 1.5, -0.8, 0.8); }
+    this.bank = damp(this.bank, t, 5, dt); const a = this.bank * dt, c = Math.cos(a), s = Math.sin(a), x = v.x, z = v.z; v.x = x * c + z * s; v.z = -x * s + z * c;
   }
 };
 {
-  const fire0 = Snap.fire; Snap.fire = function () { return PHSwing.auto() ? PHSwing.fire() : fire0.apply(this, arguments); };
-  const latch0 = Snap.latch; Snap.latch = function () { if (PHSwing.auto() && !(this.hit && (this.hit.e || this.hit.rp))) return PHSwing.latch(); return latch0.apply(this, arguments); };
+  Snap.fire = function () { return PHAir.fire(); };
   const st0 = Snap.step; Snap.step = function (dt, fx, fz, control) {
-    const S = PHSwing, P = Player, I = Input, k = this.stick; if (k && control) { fx = k[0]; fz = k[1]; } if (!S.auto() || this.swim() || Inside.cur && !P.onGround) return st0.call(this, dt, fx, fz, control);
-    if (S.push) { if (VPM.kin || VPM.mode || this.st) S.push = null; else return S.pushTick(dt); } if (S.landed && (S.landed.t -= dt) <= 0) S.landed = null; if (I.pressed('Space')) { S.launchB = 0.35; if (S.landed && !VPM.kin && control) { S.launch(); I.down.Space && (I.down.Space = false); return; } } S.launchB = Math.max(0, (S.launchB || 0) - dt);
-    if (this.st === 2 && !VPM.kin) { VPM.pre(dt, fx, fz, control); S.swing(dt, control); VPM.cp = false; VPM.jumps = 0; if (this.st !== 2 || this.t > 0.3) { const w = this.want, v = P.vel, q = Math.hypot(v.x, v.z); if (q > 3) this.want = [v.x / q, v.z / q]; VPM.post(dt, fx, fz, false); if (control && !VPM.mode && !VPM.kin) { const h = q > 3 && VPM.wall(V3(v.x / q, 0, v.z / q), 0.9 + q * dt * 1.6); if (h) VPM.enter(h, this.v0, V3(v.x / q, 0, v.z / q)); } this.want = w; } return; }
-    if (this.st === 1 && !S.pull && !VPM.kin) { if (!I.mouse.r && this.t < 0.16) { const q = S.zQ; this.st = 0; this.cd = 0.05; if (q) { S.zQ = null; return S.zipTo(q); } } }
-    if (I.mouse.rDown) S.zQ = S.zT; if (P.onGround) { S.zips = 2; if (!I.mouse.r) S.chain = Math.max(0, S.chain - dt * 2); }
-    // on your feet a tap at a ledge pulls you there; holding leaps and swings
-    if (P.onGround && control && !VPM.kin && !VPM.mode && this.st === 0) { if (I.mouse.rDown && S.zQ && VPFight.hot <= 0) { S.wait = 0.0001; } if (S.wait) { S.wait += dt; if (!I.mouse.r) { S.wait = 0; const q = S.zQ; if (q) { S.zQ = null; return S.zipTo(q); } } else if (S.wait < 0.15) { const r = I.mouse.r, d = I.mouse.rDown; I.mouse.r = I.mouse.rDown = false; try { return st0.call(this, dt, fx, fz, control); } finally { I.mouse.r = r; I.mouse.rDown = d; } } else { S.wait = 0; this.held = false; this.cd = 0; this.fire(); return; } } }
-    const air = !P.onGround && !VPM.mode && !VPM.kin; if (air && control && I.pressed('Space') && this.st === 0 && this.airT > 0.12 && !(this.has('wing') && P.vel.y < -9)) { if (S.zip()) { VPM.jumps = 0; P.vel.y += 0.001; } }
-    // holding: catch again once you are past the top, or right away if you have only just asked, or the ground is near
-    const r = I.mouse.r, d = I.mouse.rDown; let ask = d || S.eager; if (air && r && !ask) { const g = P.pos.y - S.low(P.pos.x, P.pos.z, P.pos.y + 0.5); const lk = P.pitch, G = S.goalP(), T = G ? G.y + 4 : lk > 0.18 ? P.pos.y + 14 : lk < -0.35 ? 9 : 17, vT = clamp(-7 - (P.pos.y - T) * 0.35, -15, -2.5); ask = P.vel.y < vT || (P.vel.y < 1 && g < 7) || g < 3; } if (air && this.st === 0) { I.mouse.rDown = !!(r && ask); I.mouse.r = !!(r && ask); } try { st0.call(this, dt, fx, fz, control); } finally { I.mouse.r = r; I.mouse.rDown = d; }
-    if (P.onGround || VPM.mode || VPM.kin) { S.fly = false; S.zp = null; } else if (this.st !== 2) S.flight(dt, control);
+    const S = PHAir, P = Player, I = Input, k = this.stick; if (k && control) { fx = k[0]; fz = k[1]; } if (this.swim() || Inside.cur && !P.onGround) return st0.call(this, dt, fx, fz, control);
+    if (P.onGround) S.zips = S.leaves();
+    const air = !P.onGround && !VPM.mode && !VPM.kin; if (air && control && I.pressed('Space') && this.airT > 0.12) { if (S.zip()) { VPM.jumps = 0; P.vel.y += 0.001; } }
+    // holding: the next vine starts when you begin to fall, or right away if you have only just asked, or the ground is near
+    const r = I.mouse.r, d = I.mouse.rDown; let ask = d || S.eager; if (air && r && !ask) { const g = P.pos.y - S.low(P.pos.x, P.pos.z, P.pos.y + 0.5); const lk = P.pitch, G = S.goalP(), T = G ? G.y + 4 : lk > 0.18 ? P.pos.y + 14 : lk < -0.35 ? 9 : 17, vT = clamp(-7 - (P.pos.y - T) * 0.35, -15, -2.5); ask = P.vel.y < vT || (P.vel.y < 1 && g < 7) || g < 3; } if (air) { I.mouse.rDown = !!(r && ask); I.mouse.r = !!(r && ask); } try { st0.call(this, dt, fx, fz, control); } finally { I.mouse.r = r; I.mouse.rDown = d; }
+    if (P.onGround || VPM.mode || VPM.kin) S.fly = false; else S.flight(dt, control);
   };
-  const wallGo = (n, control) => { const S = Snap, H = PHSwing; if (typeof PHStam !== 'undefined' && !PHStam.ez() && (PHStam.tired || PHStam.v < 3)) return false; if (!H.auto() || !control || !Input.mouse.r || S.st || VPM.t < (VPM.mode === 'wallrun' ? 0.55 : 0.22)) return false; const C = S.chest().addScaledVector(n, 1.2); let a = H.open(C, H.head(), 46, true); const v = Player.vel; VPM.leave(); VPM.cool = 0.5; v.set(Math.sin(a) * 9 + n.x * 4, 8.8, Math.cos(a) * 9 + n.z * 4); H.fly = true; S.air = true; S.airT = 0.05; S.cd = 0.2; H.eager = true; S.cam.kick = 0.5; Sfx.noise({ type: 'lowpass', freq: 520, gain: 0.18, dur: 0.09 }); return true; };
-  for (const k of ['climb', 'wallup', 'wallrun']) { const f = VPM[k]; VPM[k] = function (dt, a, b, c) { const control = k === 'climb' ? c : a; if (wallGo(this.n, control)) return; const r = Input.mouse.r, d = Input.mouse.rDown; if (PHSwing.auto()) Input.mouse.r = Input.mouse.rDown = false; try { return f.apply(this, arguments); } finally { Input.mouse.r = r; Input.mouse.rDown = d; } }; }
-  const af0 = Snap.after; Snap.after = function (dt) { const S = PHSwing; if (S.auto() && this.st && !S.pull) { const A = this.A; this.A = S.V; if (this.st === 1) this.tip.lerpVectors(this.hand(), S.V, Math.min(1, this.t / 0.13)); try { return af0.call(this, dt); } finally { this.A = A; } } return af0.call(this, dt); };
-  // the line takes the same short moment to arrive however far it goes, long enough to tell a tap from a hold
-  const tk0 = VPM.tick; VPM.tick = function (dt) { const S = Snap; if (PHSwing.auto() && S.st === 1 && !PHSwing.pull) { S.cd -= dt; S.t += dt; if (S.t >= 0.13) S.latch(); const st = S.st; S.st = 0; try { return tk0.call(this, dt); } finally { S.st = st; } } return tk0.call(this, dt); };
-  const s1 = Snap.release; Snap.release = function (j) { if (PHSwing.auto() && this.st === 2) return PHSwing.letGo(PHSwing.arc || 0, j ? 'jump' : 'hand'); return s1.apply(this, arguments); };
-  const up = OpenWorld.update; OpenWorld.update = function (dt) { const r = up.apply(this, arguments); if (Game.mode === this && this.W) try { PHSwing.mark(dt); } catch (e) { if (!PHSwing._x) { PHSwing._x = 1; console.error(e); } } return r; };
+  const wallGo = (n, control) => { const S = Snap, H = PHAir; if (typeof PHStam !== 'undefined' && !PHStam.ez() && (PHStam.tired || PHStam.v < 3)) return false; if (!control || !Input.mouse.r || VPM.t < (VPM.mode === 'wallrun' ? 0.55 : 0.22)) return false; const C = S.chest().addScaledVector(n, 1.2); let a = H.open(C, H.head(), 46, true); const v = Player.vel; VPM.leave(); VPM.cool = 0.5; v.set(Math.sin(a) * 9 + n.x * 4, 8.8, Math.cos(a) * 9 + n.z * 4); H.fly = true; S.air = true; S.airT = 0.05; S.cd = 0.2; H.eager = true; S.cam.kick = 0.5; Sfx.noise({ type: 'lowpass', freq: 520, gain: 0.18, dur: 0.09 }); return true; };
+  for (const k of ['climb', 'wallup', 'wallrun']) { const f = VPM[k]; VPM[k] = function (dt, a, b, c) { const control = k === 'climb' ? c : a; if (wallGo(this.n, control)) return; const r = Input.mouse.r, d = Input.mouse.rDown; Input.mouse.r = Input.mouse.rDown = false; try { return f.apply(this, arguments); } finally { Input.mouse.r = r; Input.mouse.rDown = d; } }; }
 }
-$('#slStyle').textContent += '#phz{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}#phz::before{content:"";position:absolute;left:-11px;top:-11px;width:18px;height:18px;border:2px solid #fffd;border-radius:50%;box-shadow:0 0 0 1px #0006,inset 0 0 0 1px #0006}#phz::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px #000a}';
 
 /* ---------- fighting: go from one to the next without stopping ---------- */
 {
@@ -97,7 +83,7 @@ if (SL_TOUCH) {
 /* ---------- poses that belong to the air end when the air does ---------- */
 {
   const af = Snap.after; Snap.after = function (dt) {
-    const P = Player, M = VPM; if (M.kin) { if (M.kin.type !== 'zip') this.dashT = 0; else this.dashT = Math.max(0.05, M.kin.d - M.kin.t); this.strike = 0; } else if (P.onGround || M.mode || this.swim()) { this.dashT = 0; this.strike = 0; this.glide = false; if (M.flipT > 0) M.flipT = 0; M.dive = false; } else { this.dashT = Math.min(this.dashT, 0.3); if (this.st === 2) this.strike = 0; }
+    const P = Player, M = VPM; if (M.kin) { if (M.kin.type !== 'zip') this.dashT = 0; else this.dashT = Math.max(0.05, M.kin.d - M.kin.t); this.strike = 0; } else if (P.onGround || M.mode || this.swim()) { this.dashT = 0; this.strike = 0; if (M.flipT > 0) M.flipT = 0; M.dive = false; } else { this.dashT = Math.min(this.dashT, 0.3); }
     if (P.onGround && VPFight.act && VPFight.act.home && !VPFight.act.done && VPFight.act.t > 1.4) { VPFight.act = VPFight.clip = VPFight.face = null; VPFight.lock = 0; }
     return af.apply(this, arguments);
   };

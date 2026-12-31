@@ -43,7 +43,7 @@ PHGames.T.tag = PHTag;
 /* ---------- hold jump in the air: a leaf opens and he glides ---------- */
 const PHLeaf = {
   h: 0, air: 0,
-  can() { const P = Player; return !PHV.leaf && !PHGlide.on && !P.onGround && !PHRide.on && !Input.mouse.r && !Snap.st && VPM.mode !== 'climb' && !VPM.kin && P.vel.y < 1.5 && !PHTale.noSuit() && Snap.live() && PHGlide.can(); },
+  can() { const P = Player; return !PHGlide.on && !P.onGround && !PHRide.on && !Input.mouse.r && VPM.mode !== 'climb' && !VPM.kin && P.vel.y < 1.5 && !PHTale.noSuit() && Snap.live() && PHGlide.can(); },
   step(dt, control) { const P = Player; if (!control || !this.can()) { this.h = 0; if (P.onGround) this.air = 0; return; } this.air += dt; const D = SLP.d; if (this.air > 0.7 && (D.gl | 0) < 3 && !this.told && P.pos.y - FlyEnv.surf(P.pos.x, P.pos.z, P.pos.y).y > 14) { this.told = 1; D.gl = (D.gl | 0) + 1; VPCity.say(SL_TOUCH ? 'Hold the jump button' : 'Hold Space', 'A big leaf opens and you glide', 4); } if (!Input.held('Space')) { this.h = 0; return; } this.h += dt; if (this.h > 0.16 && P.pos.y - FlyEnv.surf(P.pos.x, P.pos.z, P.pos.y).y > 5) { this.h = 0; Snap.cd = 0; PHGlide.sp = 1; PHGlide.start(); if (PHGlide.on) D.gl = 9; } },
   /* a friend under his own leaf */
   friend(f, on, dt) { let g = f.gl; if (!g) { if (!on) return; g = f.gl = Object.create(PHGlide); g.W = null; g.op = 0; g.kick = 0; g.lv = 0; } if (g.W !== World.cur) { g.W = null; g.make(World.cur); } g.fb = f.b; g.on = on ? 1 : 0; g.hd = f.yaw; g.bank = 0; const l = f.vel.length(); g.s = l; g.sl = l > 1 ? clamp(f.vel.y / l, -0.8, 0.5) : 0; g.tick(dt); }

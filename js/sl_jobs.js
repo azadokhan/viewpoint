@@ -1,8 +1,8 @@
 'use strict';
 /* sl_jobs.js — contracts. All open from the start; each asks for something different, none tells you the route. */
 const SLJOBS = [
-  { id: 'warm', n: 'First Threads', d: 'Catch five vines in a row without touching the ground.', at: [-235, 115], t: [14, 22, 60] },
-  { id: 'rings', n: 'Loose Threads', d: 'Eight lights over the city. Any order, your route.', at: [150, 35], t: [45, 65, 110] },
+  { id: 'warm', n: 'First Shoots', d: 'Ride five vines in a row without touching the ground. Jump off one, start the next.', at: [-235, 115], t: [14, 22, 60] },
+  { id: 'rings', n: 'Loose Lights', d: 'Eight lights over the city. Any order, your route.', at: [150, 35], t: [45, 65, 110] },
   { id: 'lava', n: 'Never Down', d: 'Get to the marked roof. Street level ends the run.', at: [325, 205], t: [22, 32, 70] },
   { id: 'glass', n: 'Handle With Care', d: 'Carry a crate of glass. Hard landings break it.', at: [-310, -160], t: [35, 50, 90] },
   { id: 'duel', n: 'Rooftop Duel', d: 'One runner, one roof. Watch for the ring, then move.', at: [505, 35], t: [25, 45, 180] },
@@ -28,7 +28,7 @@ const SLJobs = {
     else if (J.id === 'style') { C.need = 3000; C.txt = 'Style'; C.limit = 60; }
     else { const n = J.id === 'crew' ? 3 : 1; C.need = J.id === 'tag' ? 3 : n; C.txt = J.id === 'tag' ? 'Tags' : 'Runners down'; C.rv = []; for (let i = 0; i < n; i++) C.rv.push(SLRivals.spawn(J.id === 'champ' ? { skill: 1.7, hp: 2.1, name: 'Vesper', seed: 0.313 } : J.id === 'tag' ? { flee: true, name: 'Courier' } : { skill: J.id === 'crew' ? 0.4 : 0.2 })); }
   },
-  on(k, a, b) { const C = this.cur; if (!C) return; const id = C.J.id; if (k === 'style' && id === 'style') C.n = Math.min(C.need, C.n + a); else if (k === 'tag' && id === 'tag') { C.n++; UI.toast(`Tagged! ${C.n} of 3`, '', 1600); Snap.stopT(0.08); } else if (k === 'ko' && C.rv && C.rv.includes(a)) C.n++; else if (k === 'land') { if (id === 'warm') { C.n = 0; } if (id === 'glass' && a > 15) { C.hp -= (a - 13) * 5; UI.toast(C.hp > 0 ? 'Careful!' : '', '', 1200); Sfx.noise({ type: 'highpass', freq: 3800, gain: 0.35, dur: 0.3 }); if (C.hp <= 0) this.fail('The crate is glitter now.'); } } else if (k === 'latch' && id === 'warm') C.n++; void b; },
+  on(k, a, b) { const C = this.cur; if (!C) return; const id = C.J.id; if (k === 'style' && id === 'style') C.n = Math.min(C.need, C.n + a); else if (k === 'tag' && id === 'tag') { C.n++; UI.toast(`Tagged! ${C.n} of 3`, '', 1600); Snap.stopT(0.08); } else if (k === 'ko' && C.rv && C.rv.includes(a)) C.n++; else if (k === 'land') { if (id === 'warm') { C.n = 0; } if (id === 'glass' && a > 15) { C.hp -= (a - 13) * 5; UI.toast(C.hp > 0 ? 'Careful!' : '', '', 1200); Sfx.noise({ type: 'highpass', freq: 3800, gain: 0.35, dur: 0.3 }); if (C.hp <= 0) this.fail('The crate is glitter now.'); } } else if (k === 'ride' && id === 'warm') C.n++; void b; },
   fail(w) { if (!this.cur) return; UI.banner('NOT THIS TIME', w); Sfx.deny(); const J = this.cur.J; this.end(); this.retry = J; },
   win() { const C = this.cur, J = C.J, m = J.t.findIndex(t => C.t <= t), g = m < 0 ? 2 : m, old = SLP.d.done[J.id], gain = (3 - g) - (old != null ? 3 - old : 0); if (old == null || g < old) SLP.d.done[J.id] = g; if (gain > 0) SLP.d.sparks += gain; SLP.save(); OpenWorld.pay([900, 600, 350][g] * (old == null ? 1 : 0.4)); UI.banner(SLMEDAL[g].toUpperCase(), `${J.n} in ${C.t.toFixed(1)}s` + (gain > 0 ? `. ${gain} point${gain > 1 ? 's' : ''}` : '')); [523, 659, 784, 1047].forEach((f, i) => Sfx.tone({ freq: f, type: 'triangle', gain: 0.09, dur: 0.35, delay: i * 0.08 })); if (gain > 0 && Object.values(SLP.d.eq).every(v => !v)) UI.toast('You have points', SL_TOUCH ? 'Open the menu and look under Gear.' : 'Press Tab and look under Gear.', 5000); this.end(); },
   end() { for (const g of this.mk) g.parent && g.parent.remove(g); this.mk = []; const C = this.cur; this.cur = null; if (C && C.rv) SLRivals.clear(); for (const b of this.beacons) if (SLP.d.done[b.J.id] != null) { b.d.material.color.set('#8ef7ea'); b.d.material.emissive.set('#8ef7ea'); b.m.material.color.set('#8ef7ea'); } },
@@ -36,13 +36,12 @@ const SLJobs = {
     const P = OpenWorld.pos(), t = OpenWorld.t; for (const b of this.beacons) { b.d.rotation.y = t * 1.4; b.d.position.y = 1.7 + Math.sin(t * 2) * 0.14; b.B.visible = !this.cur && SoStory.mode !== 'story'; } const c = R.camera.position; for (const g of this.mk) { g.rotation.y = t * 1.2; g.scale.setScalar(Math.max(1, g.position.distanceTo(c) / 90)); }
     const C = this.cur; if (!C) return; C.t += dt; const id = C.J.id; if (OpenWorld.downing) return this.fail('You got caught out.'); if (Inside.cur) return;
     if (id === 'rings') { for (const g of this.mk) if (g.on && g.position.distanceTo(Snap.chest()) < 4.4) { g.on = false; g.visible = false; C.n++; FX.ring(g.position.clone(), '#ffd23f', 5, 0.35); Sfx.tone({ freq: 700 + C.n * 90, to: 1300 + C.n * 90, type: 'triangle', gain: 0.1, dur: 0.2 }); } }
-    if (C.goal) { if (OpenWorld.car && id !== 'glass') return this.fail('No wheels on this one.'); C.grace -= dt; if (id === 'lava' && C.grace < 0 && Player.onGround && P.y < 1.2) return this.fail('You touched the street.'); if (id === 'few') { C.n = Math.max(0, C.max - Snap.lines); if (Snap.lines > C.max) return this.fail('That was line five.'); } if (Snap.chest().distanceTo(C.goal) < 4.5) return this.win(); }
+    if (C.goal) { if (OpenWorld.car && id !== 'glass') return this.fail('No wheels on this one.'); C.grace -= dt; if (id === 'lava' && C.grace < 0 && Player.onGround && P.y < 1.2) return this.fail('You touched the street.'); if (id === 'few') { C.n = Math.max(0, C.max - Snap.lines); if (Snap.lines > C.max) return this.fail('That was vine number five.'); } if (Snap.chest().distanceTo(C.goal) < 4.5) return this.win(); }
     else if (C.limit && C.t > C.limit && C.n < C.need) return this.fail(`${Math.round(C.n)} of ${C.need}. Link your tricks.`); else if (C.n >= C.need) return this.win();
     if (C.rv && id !== 'tag') for (const r of C.rv) if (!r.dead && r.pos.distanceTo(P) > 110) { const a = this.far(P.x, P.z, 20, 60); r.pos.set(a.x + 2, FlyEnv.surf(a.x + 2, a.z + 2, 200).y + 0.2, a.z + 2); }
   }
 };
 {
-  const la = Snap.latch; Snap.latch = function () { const r = la.apply(this, arguments); if (this.st === 2) SLJobs.on('latch'); return r; };
   const fo = OpenWorld.footOptions; OpenWorld.footOptions = function () { if (!Inside.cur && !SLJobs.cur) { const J = SLJobs.near(Player.pos); if (J) return { id: 'job' + J.id, text: 'Start ' + J.n, fn: () => SLJobs.start(J) }; } return fo.apply(this, arguments); };
   const ed = OpenWorld.onEnemyDeath; OpenWorld.onEnemyDeath = function (e, o) { if (e.ow === 'rival') { this.pay(250); UI.toast(`${e.nm} is out. +$250`, '', 2400); return; } return ed.apply(this, arguments); };
   const dp = OpenWorld.onDraw; OpenWorld.onDraw = function () { if (Enemies.list.some(e => e.ow === 'rival' && !e.dead)) return; return dp.apply(this, arguments); };

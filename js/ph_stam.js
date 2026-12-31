@@ -39,6 +39,5 @@ const PHStam = {
   const tk = R0.tick; R0.tick = function (dt) { try { T.tick(dt); } catch (e) { oops(e); } return tk.apply(this, arguments); };
   /* being hit up there costs you some of it */
   const hz = Combat.hurtTarget; Combat.hurtTarget = function (t) { if (t && t.local && R0.on && !T.ez()) T.use(1.1); return hz.apply(this, arguments); };
-  if (typeof PHUp !== 'undefined') PHUp.L.spool = ['Line', 'Deep roots', 'Your vine carries you a third longer before it wears out, and reaches 14 metres further.'];
   $('#slStyle').textContent += '#phst{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;opacity:0;pointer-events:none;will-change:transform}#phst svg{width:100%;height:100%;transform:rotate(-90deg)}#phst circle{fill:none;stroke:#0009;stroke-width:6.500}#phst circle+circle{stroke:#a9cf5c;stroke-width:4.200;stroke-dasharray:100 200}#phst.low circle+circle{stroke:#e8743c}';
 }

@@ -4,7 +4,7 @@
    Any step: obj, tip, chat, say, L, ask, opts and scr may be functions, worked out when the step starts | `if: () => bool` leaves the step out |
    `scr: [who, headline, small print]` puts Halo's version on every screen until the next `scr` in that chapter (`scr: 0` takes it down).
    A scene: { k: 'scene', at: () => where you stand, cast: { mags: () => V3 }, look: { mags: 'argent', you: 'mags' }, walk: { argent: [() => from, () => to, t0, t1] },
-   act: { cutter: [['swing', t, seconds]] }, say: [[who, text, t]], cut: [[t, 'close' | 'mid' | 'low' | 'wide' | 'far' | 'two' | 'over' | 'up', who, other]], out: ['argent'], d: seconds } */
+   act: { cutter: [['punch', t, seconds]] }, say: [[who, text, t]], cut: [[t, 'close' | 'mid' | 'low' | 'wide' | 'far' | 'two' | 'over' | 'up', who, other]], out: ['argent'], d: seconds } */
 const PHStage = {
   on: null,
   /* a clear place to stand as near as possible to the one asked for */

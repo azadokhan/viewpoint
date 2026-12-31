@@ -2,6 +2,13 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'New gear for your vine', [
+      'All the old gear from when you hung on a vine is gone, and you got the points back. There are twelve pieces, and each one does something for the way you move and fight now',
+      'Vine: ride longer, ride faster, or race up walls. Plants: leaves that grow back sooner, thorns that hurt whoever you hold, seeds that split into three',
+      'Boots: a dash in the air, a leaf that throws you nearly twice as high, or soft landings. Core, on X: bark skin, a root that catapults you, or a flower that heals you',
+      'What you wear on X and on your boots is in the list of moves now, with a bar that shows when it is ready again',
+      'The first challenge works again: ride five vines in a row without touching the ground'
+    ]],
     ['31 December 2026', 'Eight new party games', [
       'Paint the floor: every tile you walk on turns your colour. Colour call: run to the colour that is called, the rest falls',
       'Rolling fruit: giant oranges, melons and pumpkins. Mind the gap: hedges with a hole in them push you off',
