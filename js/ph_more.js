@@ -18,7 +18,7 @@ const PHTag = {
   start() { if (!PHNet.on || !PHNet.F.size) { VPCity.say('You need a friend for this', 'Open Friends and make a server', 5); return; } const P = Player.pos; PHGames.invite('tag', { x: +P.x.toFixed(1), z: +P.z.toFixed(1), s: '' }); },
   begin(d, who) {
     if (who.length < 2) return false; const n = PHNet.num; let x = n(d.x), z = n(d.z); const nd = World.cur.net.nearest(x, z); if (Math.hypot(nd.x - x, nd.z - z) < 90) { x = nd.x; z = nd.z; } this.c = V3(x, 0.3, z); this.it = who.includes(d.s) ? d.s : who[0]; this.host = who[0]; this.k = 0; this.t = this.LEN; this.safe = 5; this.over = 0; this.out = 0; this.M = new Map(who.map(i => [i, 0]));
-    const i = who.indexOf(PHNet.id), a = i / who.length * TAU, px = x + Math.sin(a) * 2.6, pz = z + Math.cos(a) * 2.6; Player.reset(V3(px, FlyEnv.surf(px, pz, 3).y + 0.1, pz), a + Math.PI); Player.yaw = a; const me = this.it === PHNet.id; PHGames.hold = me ? 1 : 0; PHHide.edge.call(this); PHGames.big(me ? 'You are it' : 'Run', me ? 'Wait five seconds' : PHGames.name(this.it) + ' is it'); this.hush(2400);
+    const i = who.indexOf(PHNet.id), a = i / who.length * TAU, px = x + Math.sin(a) * 2.6, pz = z + Math.cos(a) * 2.6; Player.reset(V3(px, FlyEnv.surf(px, pz, 3).y + 0.1, pz), a + Math.PI); Player.yaw = a; const me = this.it === PHNet.id; PHGames.hold = me ? 1 : 0; PHGames.edge.call(this); PHGames.big(me ? 'You are it' : 'Run', me ? 'Wait five seconds' : PHGames.name(this.it) + ' is it'); this.hush(2400);
   },
   hush(t) { setTimeout(() => { if (PHGames.cur === PHTag) PHGames.big(''); }, t); },
   tick(dt) {
