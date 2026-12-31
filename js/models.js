@@ -652,9 +652,13 @@ function sculptBust(geo, hum, scaleZ, rows, segs) {
     for (let j = 0; j < rows; j++) { v.fromBufferAttribute(n, j); w.fromBufferAttribute(n, last + j); v.add(w).normalize(); n.setXYZ(j, v.x, v.y, v.z); n.setXYZ(last + j, v.x, v.y, v.z); }
   }
 }
+const rBox = roundedBox, rCap = capsule;
 class Humanoid {
+  static hid = false; static g = {};
   constructor(cfg) {
     this.cfg = cfg;
+    // the city dresses this body in a new one straight away and never shows the parts below: then they are made once for everybody
+    const HID = Humanoid.hid, cg = (k, f) => HID ? (Humanoid.g[k] || (Humanoid.g[k] = f())) : f(), roundedBox = (...a) => cg('b' + a, () => rBox(...a)), capsule = (...a) => cg('c' + a, () => rCap(...a)), sph = (...a) => cg('s' + a, () => new THREE.SphereGeometry(...a));
     const H = cfg.height || 1, B = cfg.bulk || 1, A = cfg.arm || 1, LG = cfg.leg || 1;
     const bare = !!cfg.outfit;
     const root = this.root = new THREE.Group();
@@ -676,24 +680,24 @@ class Humanoid {
     j.spine = grp(j.hips, 0, 0.06, 0);
     const tw = 0.205 * B * (cfg.chestW || 1);
     const tProf = fem ? densifyProf(this.prof) : this.prof;
-    const lathe = new THREE.LatheGeometry(tProf.map(([pr, py]) => new THREE.Vector2(pr * tw, py * (torsoLen + 0.05))), 32, Math.PI);
+    const lathe = cg('l' + body + tw + torsoLen, () => new THREE.LatheGeometry(tProf.map(([pr, py]) => new THREE.Vector2(pr * tw, py * (torsoLen + 0.05))), 32, Math.PI));
     this.torso = mesh(lathe, this.shirtMat, j.spine, 0, -0.02, 0);
     this.torsoZ = 0.6 * (cfg.chestD || 1) / (cfg.chestW || 1);
     this.torso.scale.z = this.torsoZ;
     j.chest = grp(j.spine, 0, torsoLen, 0);
     j.neck = grp(j.chest, 0, -0.01, 0);
     const nk = fem ? 0.88 : mas ? 1.08 : 1;
-    mesh(new THREE.CylinderGeometry(0.056 * Math.sqrt(B) * nk, 0.07 * Math.sqrt(B) * nk, 0.11, 14), this.skinMat, j.neck, 0, 0.03, 0);
+    mesh(cg('n' + B * nk, () => new THREE.CylinderGeometry(0.056 * Math.sqrt(B) * nk, 0.07 * Math.sqrt(B) * nk, 0.11, 14)), this.skinMat, j.neck, 0, 0.03, 0);
     j.head = grp(j.neck, 0, 0.065, 0);
     const hr = this.headR = 0.123 * (cfg.headScale || (fem ? 0.97 : 1));
     this.face = Object.assign({ skin: cfg.skin, eyes: 'Classic', eyeColor: '#3a2618', mouth: 'Neutral', hairColor: '#2a1a10', facial: 'None' }, cfg.face || {});
-    this.faceTex = makeFaceTexture(this.face, cfg.hiFace);
+    this.faceTex = cg('face', () => makeFaceTexture(this.face, HID ? false : cfg.hiFace));
     this.headMat = new THREE.MeshStandardMaterial({ map: this.faceTex, roughness: 0.58 });
     if (cfg.headMat) this.headMat = cfg.headMat(this.faceTex);
-    this.headMesh = mesh(new THREE.SphereGeometry(hr, 36, 24), this.headMat, j.head, 0, hr * 1.02, 0);
+    this.headMesh = mesh(sph(hr, 36, 24), this.headMat, j.head, 0, hr * 1.02, 0);
     this.headMesh.scale.set(0.92, 1.12, 0.98);
     this.headMesh.userData.part = 'head';
-    for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(hr * 0.24, 10, 8), this.skinMat, j.head, s * hr * 0.9, hr * 1.0, -hr * 0.05); e.scale.set(0.5, 1, 0.8); }
+    for (const s of [-1, 1]) { const e = mesh(sph(hr * 0.24, 10, 8), this.skinMat, j.head, s * hr * 0.9, hr * 1.0, -hr * 0.05); e.scale.set(0.5, 1, 0.8); }
     this.hairGroup = grp(j.head, 0, hr * 1.02, 0);
     this.hairGroup.scale.copy(this.headMesh.scale);
     buildHair(this.hairGroup, cfg.hair || 'Buzz', cfg.hairColor || '#2a1a10', hr);
@@ -706,13 +710,13 @@ class Humanoid {
       const sh = j['sh' + k] = grp(j.chest, s * (tw * (fem ? 0.93 : mas ? 1.04 : 1) + 0.03 * A), -0.07, 0);
       const upperMat = bare || cfg.sleeves === 'none' ? this.skinMat : this.shirtMat;
       const foreMat = !bare && cfg.sleeves === 'long' ? this.shirtMat : this.skinMat;
-      mesh(new THREE.SphereGeometry(ur * 1.25, 12, 10), upperMat, sh, 0, 0, 0);
+      mesh(sph(ur * 1.25, 12, 10), upperMat, sh, 0, 0, 0);
       this['upper' + k] = mesh(capsule(ur, ua - ur), upperMat, sh, 0, -ua / 2, 0);
-      if (cfg.muscle) { this['bicep' + k] = mesh(new THREE.SphereGeometry(ur * 1.12, 12, 10), upperMat, sh, 0, -ua * 0.45, ur * 0.38); }
+      if (cfg.muscle) { this['bicep' + k] = mesh(sph(ur * 1.12, 12, 10), upperMat, sh, 0, -ua * 0.45, ur * 0.38); }
       const el = j['el' + k] = grp(sh, 0, -ua, 0); el.rotation.order = 'YXZ';
       this['fore' + k] = mesh(capsule(fr, fa - fr), foreMat, el, 0, -fa / 2, 0);
       const hand = j['hand' + k] = grp(el, 0, -fa, 0);
-      mesh(handGeo(Math.sqrt(A) * (fem ? 0.9 : 1.05), s), cfg.gloveMat || this.skinMat, hand);
+      mesh(cg('h' + A + fem + s, () => handGeo(Math.sqrt(A) * (fem ? 0.9 : 1.05), s)), cfg.gloveMat || this.skinMat, hand);
     }
     const tr = 0.074 * LG * Math.sqrt(B) * (fem ? 1.03 : 1), sr = 0.058 * LG * (fem ? 0.92 : 1);
     for (const s of [1, -1]) {
@@ -733,7 +737,7 @@ class Humanoid {
     this.dim = { H, B, A, LG, thigh, shin, ua, fa, ur, fr, tr, sr, tw, torsoLen, L: torsoLen + 0.05, sq: Math.sqrt(B) * nk, pw: pw * B, pd: pd * B };
     // bust: sculpted into the torso itself as one soft mound; garment shells and chest trinkets follow the same curve
     this.bustAmt = fem ? 0.036 * B * (cfg.bust || 1) : 0;
-    if (fem) sculptBust(lathe, this, this.torsoZ, tProf.length, 32);
+    if (fem && !HID) sculptBust(lathe, this, this.torsoZ, tProf.length, 32);
     this.clothMats = [];
     if (cfg.outfit) for (const g of cfg.outfit) { const f = Garments[g.type]; if (f) f.call(Garments, this, g); }
     root.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
