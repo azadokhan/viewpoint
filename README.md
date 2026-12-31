@@ -30,10 +30,6 @@ Or download [`play/VIEWPOINT.html`](play/VIEWPOINT.html). The whole game is in t
 | Ride a vine where you look | Hold right click | Hold `RT` | Hold the big button |
 | Leap off, and again in the air for a leaf boost | `Space` | `A` | Jump |
 | Tree, bridge, roots, hedge, seeds | `1` `2` `3` `4` `5` | `RB` uses the marked one, `LB` marks the next | Tap the green button, swipe over it to switch |
-| Next element (free roam): plants, beasts | `Z` | Left and right on the d-pad | The small button with two arrows |
-| Beasts: bite, falcon, stampede, wolf, sailfish | Left click, right click, `1` `2` `3` (hold `2` to send a wolf away) | `X`, `RT`, `RB` | The fist, the big button, three buttons |
-| Falcon up and down | `E`, `Q` | `Y`, `LT` | Jump, the down arrow |
-| Wolves guard a spot, hold to call them back | `G` | Down on the d-pad | Guard |
 | Dodge | `Q` | `LT` | The arrow |
 | Talk, open, take a car | `E` | `Y` | The button that shows up |
 | Mouse lock on or off | `L`, or the button in the corner | | |
@@ -54,7 +50,7 @@ A vine only grows so far: the green ring shows what is left, going up uses it fa
 
 The fun update: `ph_chain.js` (chains, boxes, coins), `ph_villain.js` and `ph_bounty.js` (villains, bounties, small jobs), `ph_rooms.js` (a door on every building), `ph_party.js` and `ph_isles.js` (party games, brawl, hitting other players, computer players, the islands in the sky), `ph_quick.js` and `vendor/lazy.py` (a quicker start), `ph_menu.js` (the pause screen), `ph_dots.js` (comic dots and brighter colours).
 
-Some newer files to start with: `ph_taa.js` (smooth edges that hold still), `ph_shops.js` (what is in the shop windows), `ph_ghost.js` (racing your own best run), `ph_pad.js` (controllers), `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (plant powers), `ph_moves.js` (elements, their moves and the list), `ph_beasts.js` and `ph_beast.js` (the animals, and what they do), `ph_see.js` (seeing the driver inside a car), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_real.js` (the realistic picture).
+Some newer files to start with: `ph_taa.js` (smooth edges that hold still), `ph_shops.js` (what is in the shop windows), `ph_ghost.js` (racing your own best run), `ph_pad.js` (controllers), `ph_lost.js` (the story: the clock, the clue board, things you can carry, people with somewhere to be), `ph_lost2.js` (the story's words, places and ending), `ph_mode.js` (title screen and pause menu, story or free roam), `ph_ride.js` (vine riding), `ph_power.js` (plant powers), `ph_moves.js` (his moves and the list), `ph_see.js` (seeing the driver inside a car), `ph_carbody.js` (cars), `ph_gangs.js` (enemies in free roam), `ph_lines.js` (what people say), `ph_tidy.js` (plants withering), `ph_stam.js` (how long a vine lasts), `ph_real.js` (the realistic picture).
 
 The play link is the `gh-pages` branch: `play/VIEWPOINT.html` saved as `index.html`, plus `sw.js`, which keeps the offline copy.
 

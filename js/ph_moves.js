@@ -32,9 +32,9 @@ const PHEl = {
     for (const [k, n] of E.also || []) e.append(this.R[k] = row(k, n, null)); if (this.K.length > 1) { const nx = this.E[this.K[(this.i + 1) % this.K.length]]; e.append(this.R.z = row('Z', nx.n, () => this.next())); this.R.z.className = 'nx'; } this.s0 = null;
   },
   draw() { this.s0 = this.s1 = null; },
-  /* on glass: a button for the next element, and for beasts a button for every move */
+  /* on glass: a button for the next element, and for elements other than plants a button for every move */
   IC: {
-    bull: '<path d="M4 5c0 3 2 4 4 4h8c2 0 4-1 4-4M7 9c0 6 2 11 5 11s5-5 5-11M10 16h4"/>', wolf: '<path d="M5 4l3 4h8l3-4v8l-4 6-3 2-3-2-4-6zM10 13h.01M14 13h.01"/>', fish: '<path d="M2 12l6-1c3-4 8-4 11-1l3-3v9l-3-3c-3 3-8 3-11-1zM10 9c1-4 5-6 8-5"/>', flag: '<path d="M6 21V4M6 5h11l-3 4 3 4H6"/>', next: '<path d="M5 8h11l-3-3M19 16H8l3 3"/>'
+    next: '<path d="M5 8h11l-3-3M19 16H8l3 3"/>'
   },
   glass(live) {
     if (!SL_TOUCH || !SLTouch.el) return; const E = this.cur, on = live && phT(); if (!this.tb) { this.tb = h('div', { id: 'phmt', hidden: true }); SLTouch.el.append(this.tb); } if (this.to0 !== on) { this.to0 = on; this.tb.hidden = !on; } if (!on) return; const op = this.K.length > 1 && this.open(), key = E.id + op;

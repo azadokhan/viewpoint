@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['30 December 2026', 'No more beasts', [
+      'The falcon, wolves, bulls, sailfish and the bite are gone. You have your fists, your vines and your plants',
+      'The Wolf Fang chain is a Long Thorn now: your plants hit harder. If you had one, you still have it'
+    ]],
     ['30 December 2026', 'Comic dots', [
       'Fine printed dots in the shade, on bright walls and low in the sky, and colours that pop. The city itself is as real as before',
       'More of it, less of it or none: Settings, Picture, Comic dots'
@@ -39,15 +43,6 @@ const PHNews = {
       'Coins fall out of everybody you beat, and lie in chests on roofs and in streets',
       'A field in the park: plant seeds, come back later, sell what grew. Nothing dies while you are away',
       'Fixed: P opens photo mode again. The old pose and the letters that floated round it are gone'
-    ]],
-    ['29 December 2026', 'Beast taming', [
-      'A second element for free roam. Z switches between plants and beasts',
-      'Left click: a bite, half as hard as a punch and twice as fast',
-      'Right click: a falcon carries you. E goes up, Q goes down, right click again gets you off',
-      '1: a stampede of bulls comes from behind you',
-      '2: a wolf, up to five. They follow you and fight for you. Hold 2 to send one away',
-      'G: the wolves guard the spot you look at. Hold G and they come back',
-      '3: a sailfish, when you are near water. Jump on its back and ride. 3 again sends it away'
     ]],
     ['29 December 2026', 'Moves, mouse and building', [
       'A list of your moves in the bottom right corner, with the key for each one',

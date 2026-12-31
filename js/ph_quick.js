@@ -15,7 +15,7 @@ const PHQuick = {
     this.on = Math.max(this.on, performance.now() - t); if (n) this.next();
   },
   /* small things that would otherwise stop the game the first time you see them */
-  jobs() { const F = typeof PHFauna !== 'undefined' ? PHFauna : null; return F ? ['wolf', 'bull', 'falcon', 'fish', 'jaws'].filter(k => F[k]).map(k => () => F[k]()) : []; },
+  jobs() { return []; },
   /* the game wants its city now */
   take() { if (this.g) { const t = performance.now(); try { let q; do q = this.g.next(); while (!q.done); this.W = q.value || SoCity.W; this.log.push(['rest', Math.round(performance.now() - t)]); } catch (e) { console.error('early', e); this.W = null; } this.g = null; } const W = this.W; this.W = null; this.J = null; return W; }
 };
