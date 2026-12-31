@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'The leaves ask first', [
+      'The columns of leaves that go up to the sky city do not take you along any more just because you walk into one',
+      'Stand in the leaves and press E if you want to go up. Up there it is the same way back down'
+    ]],
     ['31 December 2026', 'Hide and seek: C works', [
       'Pressing C made you crouch instead of turning you into the thing next to you. Now it does what it says',
       'Bursting out throws you a good bit further'
