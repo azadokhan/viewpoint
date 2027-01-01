@@ -2,6 +2,12 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'No more crashes after a while', [
+      'The game kept the body of everybody who ever walked past you, a few megabytes each. After a while that was too much for some browsers. Now they are thrown away when they are gone',
+      'A slow computer starts with a simpler picture, and gets a simpler one still if it has a hard time. You can change it in the settings',
+      'If the graphics card stops, the game says so and starts again, instead of staying black',
+      'The sky does not pull you up any more when you glide off a very tall tower. It asks first: press E to go up to the sky city'
+    ]],
     ['31 December 2026', 'Your base is easy to find, and a way out', [
       'Stand still on a roof and it asks you: build your base here? It also says if the roof is small or big',
       'Or press Build your base in the menu under Play. It finds you a good roof, and you start building right away',
