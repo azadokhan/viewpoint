@@ -6,6 +6,10 @@ const PHNews = {
       'If you played against bots while your server was open, it said Full to everybody and turned them away. Bots do not take anybody\'s place any more',
       'When somebody wants to come in, you see it at the side of the screen whatever you are doing. Y lets them in, N does not'
     ]],
+    ['31 December 2026', 'Multiplayer gets through', [
+      'Strict wifi, school or phone data kept some people apart. If two of you cannot connect directly, the game now takes a way round. Everybody has to load the game again for that',
+      'Voices still need a direct connection, and the game tells you if they cannot hear you'
+    ]],
     ['31 December 2026', 'The story is closed for now', [
       'It is not finished yet, so you cannot start it at the moment. Everything else is open, and what you have found out in it is kept'
     ]],
