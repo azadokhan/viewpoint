@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'A new title screen', [
+      'One camera that never moves and a whole day in a few seconds: sunset, night, sunrise, and back again',
+      'The word stands in the city itself, big and made of glass, with towers in front of it. Cars, people and you go by'
+    ]],
     ['31 December 2026', 'You can see the way up now', [
       'The elevators to the sky city are three giant vines now, wound around each other, with big leaves and red flowers on them. They go all the way up and come out in the other city',
       'A column of light stands in the middle, leaves fly up through it, and there is a glowing ring on the ground where you step in',
