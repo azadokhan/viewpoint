@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'Joining a friend works in every game', [
+      'If you played against bots while your server was open, it said Full to everybody and turned them away. Bots do not take anybody\'s place any more',
+      'When somebody wants to come in, you see it at the side of the screen whatever you are doing. Y lets them in, N does not'
+    ]],
     ['31 December 2026', 'The story is closed for now', [
       'It is not finished yet, so you cannot start it at the moment. Everything else is open, and what you have found out in it is kept'
     ]],
