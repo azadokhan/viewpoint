@@ -2,6 +2,9 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'The story is closed for now', [
+      'It is not finished yet, so you cannot start it at the moment. Everything else is open, and what you have found out in it is kept'
+    ]],
     ['31 December 2026', 'Less white, more colour', [
       'The sun does not bleach the city any more. Streets are dark, pavements are warm stone, and walls keep their colour in the sun',
       'Bright things glow in their own colour now: flowers, signs, lamps and the light in the elevators',

@@ -2,6 +2,8 @@
 
 An open world game about a courier who can grow plants. Ride a vine up walls and over roofs, fight with roots, and find out what happened on the one day that nobody remembers.
 
+**The story is closed for now**, because it is not finished: the title and the menu say so, and only free roam can be started. To open it again, set `story: true` in `js/ph_mode.js`.
+
 **The story** has no missions, no markers and no locked places. There is a second city in the sky, upside down, and it is a day that everybody has forgotten. Go up, find things that people left there, bring them down, and work out who they belong to. Press `B` (or tap Clues) for the board with everything you have found out. **Free roam** is the city without the story.
 
 It runs in a browser, on a computer, an iPad or a phone. No install.
