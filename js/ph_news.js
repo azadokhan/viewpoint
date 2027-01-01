@@ -2,6 +2,11 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'You can see the way up now', [
+      'The elevators to the sky city are three giant vines now, wound around each other, with big leaves and red flowers on them. They go all the way up and come out in the other city',
+      'A column of light stands in the middle, leaves fly up through it, and there is a glowing ring on the ground where you step in',
+      'There are eleven of them instead of seven, next to the street and not on it any more. Each one has a pink arrow on both maps, and the nearest one has a sign over it'
+    ]],
     ['31 December 2026', 'No more garden raids', [
       'Gangs do not come for your garden any more, not at night and not from the menu. What you grow stays where it is',
       'The seed spitter, the grabber bush and the thorn wall are still there to plant. They go for anybody who follows you home for a fight'
