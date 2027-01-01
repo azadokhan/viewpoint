@@ -4,7 +4,7 @@
    Close by you see every branch, bark with depth and sprays of real leaves; further off a lighter tree; far away one flat picture of the same tree that turns to you. */
 const PHTree = {
   TINT: [['#6d7f45', '#5f733c', '#788a4e', '#546636'], ['#58703c', '#647c45', '#4c6233', '#728849'], ['#83934f', '#8f9b59', '#738347', '#9b9f58'], ['#52703a', '#5e7a42', '#476233', '#6b8448'], ['#4a6536', '#55703e', '#3f582f', '#637b45'], ['#6e8349', '#62773f', '#7b8d50', '#566b39'], ['#7a8848', '#858f50', '#6b7a41', '#8f9558']],
-  FALL: ['#c98a3a', '#b8642e', '#c9a044', '#a5502c'], PINK: ['#ecd0d6', '#e6bfc9', '#f1dcdf', '#e0b2be'], RED: ['#a2362a', '#8c2c26', '#b5472f', '#9a3a34'], K: 7, FH: [10, 10, 10, 2, 10, 10, 10], FW: [7.2, 7.2, 7.2, 1.44, 10, 7.2, 7.2],
+  FALL: ['#c98a3a', '#b8642e', '#c9a044', '#a5502c'], PINK: ['#f0a6bf', '#e994b2', '#f4bccd', '#e283a6'], RED: ['#a2362a', '#8c2c26', '#b5472f', '#9a3a34'], K: 7, FH: [10, 10, 10, 2, 10, 10, 10], FW: [7.2, 7.2, 7.2, 1.44, 10, 7.2, 7.2],
   /* where each spray of leaves lies on the sheet: left, bottom, right, top */
   cell(c, r, a = 0, b = 1) { const e = 0.003; return [(c + a) / 2 + e, 1 - (r + 1) / 4 + e / 2, (c + b) / 2 - e, 1 - r / 4 - e / 2]; },
   /* ---------- leaf art: sprays of twigs with single leaves on them, flower heads, a palm frond, bamboo, creeper, fern and two big leaves ---------- */

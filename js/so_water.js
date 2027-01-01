@@ -85,7 +85,7 @@ void main(){ vec2 wp = vSoW.xz; vec3 V = cameraPosition - vSoW; float D = length
     /* the sun: wide and quiet far off, single glints near you */
     vec3 h = normalize(V + uSunD); vec2 q = h.xz / max(h.y, 0.05) + g; float v2 = s2 + 0.0011, gl2 = exp(-dot(q, q) / (2.0 * v2)) / (8.0 * v2 * max(V.y, 0.12) * pow(max(h.y, 0.3), 4.0)), Fh = 0.02 + 0.98 * pow(1.0 - clamp(dot(V, h), 0.0, 1.0), 5.0); float gs = gl2 * Fh; gs = gs / (1.0 + gs * 0.22); col += uSunC * gs * ns * (1.0 - sk.a) * (1.0 - foam) * uDay * 0.75;
   }
-  col = mix(col, vec3(0.60, 0.60, 0.54) * (uAmbC + uSunC * ns * max(uSunD.y, 0.0) * 0.8) * 0.75, clamp(foam, 0.0, 0.88)); gl_FragColor = vec4(max(col, 0.0), 1.0);
+  col = mix(col, vec3(0.60, 0.60, 0.54) * (uAmbC + uSunC * ns * max(uSunD.y, 0.0) * 0.8) * 0.75, clamp(foam, 0.0, 0.88)); if (!below) col *= mix(vec3(1.0), vec3(0.50, 0.90, 1.02), 0.85 * uDayS * (1.0 - 0.65 * uDusk) * (1.0 - 0.7 * uStorm) * (1.0 - clamp(foam, 0.0, 1.0))); gl_FragColor = vec4(max(col, 0.0), 1.0);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }` }); return m;
