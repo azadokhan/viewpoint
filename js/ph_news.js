@@ -2,6 +2,13 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'Your base is easy to find, and a way out', [
+      'Stand still on a roof and it asks you: build your base here? It also says if the roof is small or big',
+      'Or press Build your base in the menu under Play. It finds you a good roof, and you start building right away',
+      'Is your roof too small? The builder tells you and shows you bigger ones. When you move you get everything back that you spent',
+      'Your base has a green house on both maps',
+      'Exit game is at the bottom of the menu. It takes you to the title, and the next start takes a moment instead of half a minute'
+    ]],
     ['31 December 2026', 'Joining a friend works in every game', [
       'If you played against bots while your server was open, it said Full to everybody and turned them away. Bots do not take anybody\'s place any more',
       'When somebody wants to come in, you see it at the side of the screen whatever you are doing. Y lets them in, N does not'

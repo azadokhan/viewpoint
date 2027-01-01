@@ -92,7 +92,7 @@ const SLTitle = {
       t1 = performance.now(); this.bar(0.97, this.sp[1]); await this.next(); await this.next(); await this.shaders(); this.hold = 0; for (let i = 0; i < 3; i++) await this.next();
     } catch (x) { console.error(x); UI.fade = fade; this.hold = 1; if (window.slBad) slBad((x && x.message) || String(x)); return; }
     UI.fade = fade; try { localStorage.setItem('vp_load', JSON.stringify([+((t1 - t0) / 1000).toFixed(2), +((performance.now() - t1) / 1000).toFixed(2)])); } catch (x) { }
-    this.bar(1, 0.2); this.el = null; e.classList.add('out'); setTimeout(() => { const v = e.querySelector('video'); if (v) { const u = v.src; try { v.pause(); v.removeAttribute('src'); v.load(); if (u) URL.revokeObjectURL(u); } catch (x) { } } e.remove(); }, 900);
+    this.bar(1, 0.2); this.el = null; this.busy = 0; PHExit.gone(e);
   }
 };
 /* ---------- wiring ---------- */
