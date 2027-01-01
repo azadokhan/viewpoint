@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['1 January 2027', 'See how many people are online', [
+      'The title screen shows how many people have the game open right now, also the ones who play alone. It is only a number, nobody sees your name',
+      'The list of servers shows it too. If nobody has a server open but people are online, make one and they can come to you'
+    ]],
     ['31 December 2026', 'No more crashes after a while', [
       'The game kept the body of everybody who ever walked past you, a few megabytes each. After a while that was too much for some browsers. Now they are thrown away when they are gone',
       'A slow computer starts with a simpler picture, and gets a simpler one still if it has a hard time. You can change it in the settings',

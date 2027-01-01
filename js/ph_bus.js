@@ -21,9 +21,13 @@ const PHBus = {
 
   /* ---------- once a second ---------- */
   tick(s) {
-    const now = Date.now(); for (const u of this.URLS) { const w = s.W.get(u); if (!w || w.dead && now > w.re) this.open(s, u, w ? Math.min(40000, w.wt * 2) : 4000); else if (w.ok && now - w.pt > 25000) { w.pt = now; this.raw(w, [0xC0, 0]); } else if (!w.ok && !w.dead && now - w.t0 > 15000) { try { w.c.close(); } catch (e) { } this.lost(w); } }
+    const now = Date.now(); this.keep(s);
     let alone = s.P.size === 0; for (const [id, p] of s.P) { if (now - p.at > this.GONE) { s.P.delete(id); if (p.on) PHNet.bye(id); continue; } if (p.on || s.D.has(id)) continue; alone = true; if (now - p.t0 > this.WAIT || PHLink.bad && now - PHLink.bad < 20000 && now - p.t0 > 1500) this.meet(s, id, p); }
     if (now - s.tP > (alone || this.any ? 3500 : 9000)) { s.tP = now; this.post('!', 0, ''); }
+  },
+  /* the lines to the boards stay open, or are opened again */
+  keep(s) {
+    const now = Date.now(); for (const u of this.URLS) { const w = s.W.get(u); if (!w || w.dead && now > w.re) this.open(s, u, w ? Math.min(40000, w.wt * 2) : 4000); else if (w.ok && now - w.pt > 25000) { w.pt = now; this.raw(w, [0xC0, 0]); } else if (!w.ok && !w.dead && now - w.t0 > 15000) { try { w.c.close(); } catch (e) { } this.lost(w); } }
   },
   /* from now on these two talk over the board */
   meet(s, id, p) { if (p.on || s.D.has(id)) return; if (!PHNet.F.has(id) && PHNet.real >= PHNet.MAX - 1) return; p.on = 1; PHLink.bad = 0; PHNet.hello(id); },
@@ -55,7 +59,7 @@ const PHBus = {
     c.onopen = () => this.raw(w, this.pack(0x10, [...this.str('MQTT'), 4, 2, 0, 60, ...this.str('vp' + Array.from(crypto.getRandomValues(new Uint8Array(8)), v => v.toString(16).padStart(2, '0')).join(''))]));
     c.onmessage = e => {
       if (w.dead || !(e.data instanceof ArrayBuffer)) return; let a = new Uint8Array(e.data); if (w.b.length) { const q = new Uint8Array(w.b.length + a.length); q.set(w.b); q.set(a, w.b.length); a = q; } let i = 0;
-      while (i + 1 < a.length) { let n = 0, f = 1, j = i + 1, v = 128; while (v & 128) { if (j >= a.length || j > i + 4) { v = -1; break; } v = a[j++]; n += (v & 127) * f; f *= 128; } if (v < 0 || j + n > a.length) break; const k = a[i] >> 4, b = a.subarray(j, j + n); i = j + n; if (k === 2) { if (b[1]) { c.close(); this.lost(w); return; } this.raw(w, this.pack(0x82, [0, 1, ...this.str(s.top), 0])); } else if (k === 9) { w.ok = 1; w.wt = 4000; s.tP = 0; } else if (k === 3) { const t = b[0] << 8 | b[1]; this.hear(s, w, b.slice(2 + t)); } }
+      while (i + 1 < a.length) { let n = 0, f = 1, j = i + 1, v = 128; while (v & 128) { if (j >= a.length || j > i + 4) { v = -1; break; } v = a[j++]; n += (v & 127) * f; f *= 128; } if (v < 0 || j + n > a.length) break; const k = a[i] >> 4, b = a.subarray(j, j + n); i = j + n; if (k === 2) { if (b[1]) { c.close(); this.lost(w); return; } this.raw(w, this.pack(0x82, [0, 1, ...this.str(s.top), 0])); } else if (k === 9) { w.ok = 1; w.wt = 4000; s.tP = 0; } else if (k === 3) { const t = b[0] << 8 | b[1]; if (s.hear) s.hear(w, b.slice(2 + t)); else this.hear(s, w, b.slice(2 + t)); } }
       w.b = a.slice(i); if (w.b.length > 60000) { c.close(); this.lost(w); }
     };
   }
