@@ -2,6 +2,11 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['31 December 2026', 'Multiplayer gets through', [
+      'Strict wifi, school or phone data kept some people apart. If two of you cannot connect directly, the game now takes a way round. Everybody has to load the game again for that',
+      'Voices still need a direct connection, and the game tells you if they cannot hear you',
+      'If you want to join somebody who is in the middle of a game, they now see it and you see that you have to wait'
+    ]],
     ['31 December 2026', 'The story is closed for now', [
       'It is not finished yet, so you cannot start it at the moment. Everything else is open, and what you have found out in it is kept'
     ]],
