@@ -27,7 +27,7 @@ const PHHome = {
   other() {
     if (this.busy()) return; if (PHBase.edit) PHBase.shut(); this.mv = 1; const P = Player.pos, m = this.mine; if (!this.seen.length) this.seen.push({ x: P.x, z: P.z }); let p = null; for (let k = 0; k < 2 && !p; k++) { for (const w of [Math.max(this.BIG, m * 1.15), this.BIG, Math.max(this.SMALL, m * 1.15), this.SMALL]) if (p = this.find(w)[0] || this.find(w, 1, 420)[0]) break; if (!p) this.seen = [{ x: P.x, z: P.z }]; }
     if (!p) { PHBase.say('No other roof near here', 'Ride to another part of the city and try again', 5); return; } this.seen.push(p); if (this.seen.length > 16) this.seen.shift();
-    this.fly(p, () => PHBase.say(p.m > m * 1.25 ? 'This one is a lot bigger' : 'What about this one?', `${this.how()} to move here. Or open the menu and look at another one`, 8));
+    this.fly(p, () => { this.q = null; }); /* no words: the button to move here comes up by itself */
   },
   /* ---------- the question, when you stand still on a roof ---------- */
   opt() {

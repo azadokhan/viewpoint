@@ -2,6 +2,9 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['1 January 2027', 'Moving your base without the talking', [
+      'When you look for another roof, the game does not ask you about every one of them any more. Like it? Press Move your base here. If not, look at the next one'
+    ]],
     ['1 January 2027', 'A public city that is always open', [
       'Press Multiplayer and join the public city. It is always there, nobody has to let you in. If it is full the next one opens by itself',
       'Everybody sees the username you typed, so do not use your real name. You do not know the people in there, so there are no voices',
