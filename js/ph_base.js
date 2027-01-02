@@ -1,29 +1,38 @@
 'use strict';
-/* ph_base.js: a roof of your own. Pick one, and what you grow and build there stays for good. Friends see it too, and can come round.
+/* ph_base.js: roofs of your own, up to five plots. What you grow and build there stays for good. Friends see it too, can come round, and build with you if you share it (ph_plots.js).
    This file has the plants and keeps the list; ph_make.js has everything you can build, ph_build.js puts it down and makes it work.
    One thing in the list: [kind, x, z, turned, how high above the roof, which look] */
 const PHBase = {
-  R: 17, MAX: 180, B: new Map(), edit: 0, i: 0, yaw: 0,
+  R: 30, MAX: 350, PLOTS: 5, B: new Map(), edit: 0, i: 0, yaw: 0, cur: '',
   K: ['flowers', 'fern', 'jungle', 'pot', 'hedge', 'tree', 'cherry', 'bamboo', 'lamp', 'bench', 'arch', 'pond', 'hut'],
   D: {
     flowers: { n: 'Flowers', c: 1, r: 0.8 }, fern: { n: 'Fern', c: 1, r: 0.8 }, jungle: { n: 'Jungle plant', c: 1, r: 0.8 }, pot: { n: 'Pot plant', c: 1, r: 0.4 }, hedge: { n: 'Hedge', c: 2, r: 1.5 }, tree: { n: 'Big tree', c: 4, r: 1.4 }, cherry: { n: 'Cherry tree', c: 5, r: 1.4 },
     bamboo: { n: 'Bamboo', c: 3, r: 0.8 }, lamp: { n: 'Garden lamp', c: 2, r: 0.4 }, bench: { n: 'Bench', c: 2, r: 1.0 }, arch: { n: 'Flower arch', c: 3, r: 1.3 }, pond: { n: 'Pond', c: 5, r: 2.2 }, hut: { n: 'Garden house', c: 10, r: 2.4 }
   },
-  get d() { return SLP.d.base && Array.isArray(SLP.d.base.L) ? SLP.d.base : null; },
+  /* all your plots. SLP.d.base is from the time when there was only one */
+  get all() { const D = SLP.d; if (!Array.isArray(D.plots)) D.plots = D.base && Array.isArray(D.base.L) ? [D.base] : []; for (const p of D.plots) if (!p.id) p.id = Math.random().toString(36).slice(2, 8); return D.plots; },
+  /* B has everything that stands in the city. Your own are called me~plot, those of a friend his number~plot. The one that is being worked on is cur, otherwise it is the plot you were on last */
+  key(p) { return 'me~' + p.id; }, get dk() { if (this.cur && this.B.has(this.cur)) return this.cur; const p = this.d; return p ? this.key(p) : ''; },
+  get d() { if (this.cur) { const q = this.B.get(this.cur); if (q) return q.b; } const L = this.all; return L[clamp(SLP.d.pi | 0, 0, Math.max(0, L.length - 1))] || null; },
   say(a, b, t = 4) { VPCity.say(a, b, t); },
 
   /* ---------- where ---------- */
   flat(p) { let ok = 0; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = i % 2 ? 2.6 : 5; if (Math.abs(FlyEnv.surf(p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, p.y + 0.6).y - p.y) < 0.35) ok++; } return ok >= 9; },
   why() { const P = Player.pos; if (!PHGames.free()) return ['Not right now', 'Finish what you are doing first']; if (!Player.onGround || PHRide.on) return ['Stand on a roof first', 'Then it asks you']; if (P.y < 5) return ['This is not a roof', 'Go up and stand still on the roof you want']; if (PHPerch.top(P.x, P.z, P.y + 0.3) != null || /^(dock|house)$/.test(SOMAP.kind(P.x, P.z)) || !this.flat(P)) return ['Not enough room up here', 'Find a roof that is bigger and flat']; return null; },
-  claim() { const w = this.why(); if (w) { this.say(w[0], w[1], 5); return; } const P = Player.pos; const old = this.d; if (old) { PHGames.seeds = PHGames.seeds + this.worth(old); PHCh.n = PHCh.n + this.worth(old, 'co'); } SLP.d.base = { x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), L: [] }; const y = Player.yaw, at = (k, a, r, t) => { const x = P.x + Math.sin(y + a) * r, z = P.z + Math.cos(y + a) * r; if (this.fits(k, x, z)) SLP.d.base.L.push([k, +(x - P.x).toFixed(2), +(z - P.z).toFixed(2), +t.toFixed(2)]); }; at('lamp', Math.PI, 3.2, y); at('flowers', Math.PI + 0.5, 3.4, 1); at('flowers', Math.PI - 0.5, 3.4, 2); at('fern', Math.PI + 0.9, 3.0, 3); this.changed(); PHWind.burst(P, 26, 5); PHRustle(0.1, 12); this.say('This is your base now', 'Build and grow whatever you want on it', 5); this.open(); },
+  claim() {
+    const w = this.why(); if (w) { this.say(w[0], w[1], 5); return; } const P = Player.pos, A = this.all, first = !A.length, gift = first && !SLP.d.bstart; if (A.length >= this.PLOTS) { this.say(`You have ${this.PLOTS} plots already`, 'Give one up in the menu first', 5); return; }
+    for (const [, q] of this.B) if (Math.hypot(q.b.x - P.x, q.b.z - P.z) < 24) { this.say(q.mine ? 'This is your plot already' : 'This roof is taken', q.mine ? '' : `${q.n || 'Somebody'} lives here`, 4); return; }
+    const b = { id: Math.random().toString(36).slice(2, 8), x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), L: [] }; A.push(b); SLP.d.pi = A.length - 1; this.cur = ''; const y = Player.yaw, at = (k, a, r, t) => { const x = P.x + Math.sin(y + a) * r, z = P.z + Math.cos(y + a) * r; if (this.fits(k, x, z)) b.L.push([k, +(x - P.x).toFixed(2), +(z - P.z).toFixed(2), +t.toFixed(2)]); };
+    if (gift) { SLP.d.bstart = 1; at('lamp', Math.PI, 3.2, y); at('flowers', Math.PI + 0.5, 3.4, 1); at('flowers', Math.PI - 0.5, 3.4, 2); at('fern', Math.PI + 0.9, 3.0, 3); } this.changed(); PHWind.burst(P, 26, 5); PHRustle(0.1, 12); this.say(first ? 'This is your base now' : `This is your plot number ${A.length} now`, 'Build and grow whatever you want on it', 5); this.open(this.key(b));
+  },
   worth(b, f = 'c') { let n = 0; for (const q of b.L) if (this.D[q[0]]) n += this.D[q[0]][f] || 0; return n; },
   fits(k, x, z, skip, y) { const b = this.d; if (!b || Math.hypot(x - b.x, z - b.z) > this.R) return false; if (y == null) y = b.y; const r = this.D[k].r, h0 = y - b.y; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; if (Math.abs(FlyEnv.surf(x + Math.sin(a) * r * 0.8, z + Math.cos(a) * r * 0.8, y - 0.3).y - y) > 0.35) return false; } for (const q of b.L) { if (q === skip || this.D[q[0]].mk && this.D[q[0]].t !== 'free' || Math.abs((q[4] || 0) - h0) > 1.2) continue; if (Math.hypot(b.x + q[1] - x, b.z + q[2] - z) < (r + this.D[q[0]].r) * 0.62) return false; } return true; },
-  changed() { SLP.save(); this.show('me', this.d, null); this.tell(); },
-  tell(to) { void to; if (PHNet.on && this.d) PHNet.ev('g', 'b', [this.d.x, this.d.y, this.d.z, this.d.L.slice(0, this.MAX)]); },
-  got(f, a) { if (!Array.isArray(a) || !Array.isArray(a[3])) return; const n = PHNet.num, L = []; for (const q of a[3].slice(0, this.MAX)) if (Array.isArray(q) && Object.prototype.hasOwnProperty.call(this.D, q[0])) L.push([q[0], n(q[1], -this.R, this.R), n(q[2], -this.R, this.R), n(q[3], -99, 99), n(q[4], 0, 15), n(q[5], 0, 20) | 0]); const b = { x: n(a[0]), y: n(a[1], 0, 300), z: n(a[2]), L }, nw = !this.B.has(f.id); this.show(f.id, b, f.n); if (nw) this.say(`You can visit ${f.n}'s base`, 'It is in the menu, under Play', 5); },
+  changed() { const p = this.d; if (!p) return; SLP.save(); this.show(this.dk, p, null); this.tell(p); },
+  /* the plot that is being worked on is made anew */
+  again() { const k = this.dk, q = this.B.get(k); if (k) this.show(k, this.d, q ? q.n : null); },
   /* how many plants stand on the roof itself: that is what a gang comes for */
   grown(b) { return b.L.filter(q => this.D[q[0]] && this.D[q[0]].c && !(q[4] > 1)).length; },
-  drop(id) { for (const k of [...this.B.keys()]) if (k !== 'me' && (id == null || k === id)) { this.clear(this.B.get(k)); this.B.delete(k); } },
+  drop(id) { for (const [k, q] of [...this.B]) if (!q.mine && (id == null || q.o === id)) { if (this.cur === k) PHBuild.shut(); this.clear(q); this.B.delete(k); } },
 
   /* ---------- what it looks like ---------- */
   build(B, k, x, y, z, yaw, r, T, S) {
@@ -54,7 +63,7 @@ const PHBase = {
   water() { if (this._w) return this._w; const m = this._w = new THREE.MeshStandardMaterial({ color: '#16241f', roughness: 0.06, metalness: 0.1, envMapIntensity: 1.4 }); return m; },
   mesh(L, b, grp, T, S) { const B = new SoMesh(1e5), W = World.cur; for (const q of L) if (!this.D[q[0]].mk) this.build(B, q[0], b.x + q[1], b.y + (q[4] || 0), b.z + q[2], q[3], mulberry32(Math.floor(hash2(q[1] * 3.7 + 1, q[2] * 5.1 + 2) * 1e6) + 3), T, S); for (const m of B.flush(W.scene, SoCity.mats(), [])) { W.scene.remove(m); m.matrixAutoUpdate = true; grp.add(m); } for (const t of T || []) if (t.pond) { const g = new THREE.ShapeGeometry(new THREE.Shape(t.P.map(p => new THREE.Vector2(p[0], -p[1])))); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, this.water()); m.position.y = t.y; m.receiveShadow = true; grp.add(m); } for (const q of L) if (q[0] === 'lamp' || q[0] === 'hut') grp.add(this.glow(b.x + q[1], b.y + (q[4] || 0) + (q[0] === 'hut' ? 0.12 : 0), b.z + q[2], q[0] === 'hut' ? 3.4 : 4.2)); return grp; },
   show(id, b, n) {
-    const W = World.cur; if (!W || !W.sora) return; const o = this.B.get(id); if (o) this.clear(o); if (!b) { this.B.delete(id); return; } const q = { b, n, W, g: new THREE.Group(), T: [], S: [], V: [] }; b.L = b.L.filter(e => this.D[e[0]]); this.B.set(id, q); try { this.mesh(b.L, b, q.g, q.T, q.S); PHBuild.fill(q, b.L); } catch (e) { console.error(e); } W.scene.add(q.g); q.T = q.T.filter(t => !t.pond); for (const t of q.T) PHTree.T.push(t); PHTree.lx = 1e9; this.walls(q.S, W);
+    const W = World.cur; if (!W || !W.sora) return; const o = this.B.get(id); if (o) this.clear(o); if (!b) { this.B.delete(id); return; } const q = { b, n, W, g: new THREE.Group(), T: [], S: [], V: [], mine: id.startsWith('me~'), o: o ? o.o : id.split('~')[0], ed: o ? o.ed : 0, late: o ? o.late : null }; b.L = b.L.filter(e => this.D[e[0]]); this.B.set(id, q); try { this.mesh(b.L, b, q.g, q.T, q.S); PHBuild.fill(q, b.L); } catch (e) { console.error(e); } W.scene.add(q.g); q.T = q.T.filter(t => !t.pond); for (const t of q.T) PHTree.T.push(t); PHTree.lx = 1e9; this.walls(q.S, W);
   },
   walls(S, W) { for (const s of S) { s.hedge = 1; W.grid.add(s); W.boxes.push(s); } },
   clear(q) { PHBuild.leave(q); q.W.scene.remove(q.g); q.g.traverse(m => { if (m.geometry && m.geometry !== this._lg && !m.geometry.userData.keep) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); }); if (q.T.length) { PHTree.T = PHTree.T.filter(t => !q.T.includes(t)); PHTree.lx = 1e9; } for (const s of q.S) { q.W.grid.remove(s); const i = q.W.boxes.indexOf(s); if (i >= 0) q.W.boxes.splice(i, 1); } },
@@ -65,17 +74,17 @@ const PHBase = {
   snap(x, z) { const b = this.d, a = this.ang(), c = Math.cos(a), s = Math.sin(a), X = x - b.x, Z = z - b.z, u = Math.round(X * c - Z * s), v = Math.round(X * s + Z * c); return [b.x + u * c + v * s, b.z - u * s + v * c]; },
   home(b) { if (!PHGames.free()) { this.say('Not right now', 'Finish what you are doing first', 4); return; } if (PHRide.on) PHRide.stop('hand'); let x = b.x, z = b.z; for (let i = 0; i < 20; i++) { const a = i * 2.4, r = 0.25 * i, X = b.x + Math.sin(a) * r, Z = b.z + Math.cos(a) * r; if (Math.abs(FlyEnv.surf(X, Z, b.y + 1.5).y - b.y) < 0.3 && !(b.L || []).some(q => Math.hypot(b.x + q[1] - X, b.z + q[2] - Z) < this.D[q[0]].r * 0.8 + 0.4)) { x = X; z = Z; break; } } Player.reset(V3(x, b.y + 0.15, z), Player.yaw); PHWind.burst(Player.pos, 20, 4); },
   tick(dt) {
-    const W = World.cur, free = SoStory.mode === 'free'; if (this.d && (!this.B.has('me') || this.B.get('me').W !== W)) this.show('me', this.d, null); for (const [id, q] of this.B) { if (q.W !== W && id !== 'me') { this.show(id, q.b, q.n); continue; } const on = !(PHAbove.side | 0) && !(Inside && Inside.cur) && Math.hypot(R.camera.position.x - q.b.x, R.camera.position.z - q.b.z) < (SL_TOUCH ? 170 : 300); if (q.g.visible !== on) q.g.visible = on; }
+    const W = World.cur, free = SoStory.mode === 'free'; const A = this.all; for (const p of A) { const q = this.B.get(this.key(p)); if (!q || q.W !== W || q.b !== p) this.show(this.key(p), p, null); } for (const [id, q] of this.B) { if (q.mine) { if (!A.includes(q.b)) { this.clear(q); this.B.delete(id); continue; } } else if (q.W !== W) { this.show(id, q.b, q.n); continue; } const on = !(PHAbove.side | 0) && !(Inside && Inside.cur) && Math.hypot(R.camera.position.x - q.b.x, R.camera.position.z - q.b.z) < (SL_TOUCH ? 170 : 300); if (q.g.visible !== on) q.g.visible = on; }
     if (this._l) this._l.uniforms.k.value = 1.15 * (1 - clamp(SOU.uDay.value * 1.6, 0, 1));
     /* everybody who comes in gets to see it */
     if (PHNet.on) { let n = ''; for (const f of PHNet.F.values()) if (f.known) n += f.id; if (n !== this.sn) { const more = n.length > (this.sn || '').length; this.sn = n; if (more) this.tell(); } } else this.sn = '';
-    const b = this.d, P = Player.pos; if (b && free && Math.hypot(P.x - b.x, P.z - b.z) < this.R && Math.abs(P.y - b.y) < 6) { PHWrap.sap = Math.min(5, PHWrap.sap + dt * 1.2); if (Player.hp < Player.maxHp && !PHGames.cur) Player.hp = Math.min(Player.maxHp, Player.hp + dt * 12); }
+    const P = Player.pos; this.mail(); if (free && A.some(b => Math.hypot(P.x - b.x, P.z - b.z) < this.R && P.y > b.y - 6 && P.y < b.y + 24)) { PHWrap.sap = Math.min(5, PHWrap.sap + dt * 1.2); if (Player.hp < Player.maxHp && !PHGames.cur) Player.hp = Math.min(Player.maxHp, Player.hp + dt * 12); }
     PHBuild.tick(dt, free);
   },
-  rows(row, go) { const b = this.d; if (b) { row('Your roof', `${b.L.length} things on it`, 'Go home', go(() => this.home(b))); row('Build something', 'Walls, stairs, furniture, a pool, a cannon, or a whole house in one go', 'Build', go(() => this.open())); row('Move to this roof', 'Takes everything away and gives you the seeds and coins back', 'Move', go(() => this.claim())); } else row('Your own roof', 'Stand on a roof you like, then come back here. You can build a house on it', 'This roof', go(() => this.claim())); for (const [id, q] of this.B) if (id !== 'me') row(`${q.n || 'Friend'}'s roof`, `${q.b.L.length} things on it`, 'Visit', go(() => this.home(q.b))); }
+  rows() { } /* ph_plots.js */
 };
 {
-  const B = PHBase; const mk = VPCity.marks; VPCity.marks = function () { const L = mk.apply(this, arguments); if (SoStory.mode === 'free') for (const [id, q] of B.B) if (Math.hypot(q.b.x - Player.pos.x, q.b.z - Player.pos.z) > 9) L.push([q.b.x, q.b.y + 2.6, q.b.z, '#f0b8cc', id === 'me' ? 'Your base' : (q.n || 'Friend') + "'s base", 1, 'h']); return L; };
+  const B = PHBase; const mk = VPCity.marks; VPCity.marks = function () { const L = mk.apply(this, arguments); if (SoStory.mode === 'free') for (const [id, q] of B.B) if (Math.hypot(q.b.x - Player.pos.x, q.b.z - Player.pos.z) > 9) L.push([q.b.x, q.b.y + 2.6, q.b.z, '#f0b8cc', q.mine ? B.all.length > 1 ? 'Plot ' + (B.all.indexOf(q.b) + 1) : 'Your base' : (q.n || 'Friend') + "'s base", 1, 'h']); return L; };
   /* while you build, the left button puts things down and nothing gets hit or thrown */
   const ck = PHMouse.click; PHMouse.click = function () { ck.apply(this, arguments); if (B.edit && Input.mouse.lDown) { Input.mouse.lDown = Input.mouse.l = false; if (B.d && this.city()) B.ck = 1; } }; const sg = VPFight.sling; VPFight.sling = function () { return B.edit ? false : sg.apply(this, arguments); };
 }

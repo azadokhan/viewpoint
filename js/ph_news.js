@@ -2,6 +2,12 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['1 January 2027', 'Five plots, bigger ones, and building together', [
+      'A plot is almost twice as wide now. You can put 350 things on it instead of 180, and build nine floors high',
+      'You can have five plots. Open the menu, go to Play and press Claim another roof. Everything on your old ones stays',
+      'Share a plot and your friends on the same server can build on it with you. If you do not like what they did, one button puts it back',
+      'In the public city you choose who may build with you, one by one'
+    ]],
     ['1 January 2027', 'Moving your base without the talking', [
       'When you look for another roof, the game does not ask you about every one of them any more. Like it? Press Move your base here. If not, look at the next one'
     ]],
