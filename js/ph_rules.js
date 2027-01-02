@@ -11,7 +11,7 @@ const PHRule = {
   cap() {
     const G = PHParty.G, me = PHGames.me(), P = PHPG; if (!G) return 6; if (G === P.hot) return G.it === me ? 6.9 : 6.2; if (G === P.crown) return G.o === me ? 5.9 - Math.min(1.5, (G.hT || 0) * 0.07) : 6.4; if (G === P.glass) return Player.onGround ? 4.9 : 3.3; if (G === P.paint || G === P.crumble) return 5.9; if (G === P.run) return 6.8; return 6.3;
   },
-  power() { return PHParty.G === PHPG.sumo ? 9 * (1 + clamp((PHParty.t - 34) / 26, 0, 1) * 1.1) : 8.4; },
+  power() { return PHParty.G === PHPG.sumo ? 6.2 * (1 + clamp((PHParty.t - 22) / 30, 0, 1) * 1.5) : 5.2; },
   safe(id) { return (this.im.get(id) || 0) > performance.now(); }, mark(id) { this.im.set(id, performance.now() + this.IMM * 1000); },
   who() { const L = [], me = PHGames.me(); for (const id of PHGames.who) { if (id === me || PHParty.isOut(id)) continue; const b = PHBots.get(id), f = b || PHNet.F.get(id); if (!f || f.gone2 || !b && (f.hid || !f.vis)) continue; L.push([id, f.p]); } return L; },
 
@@ -28,7 +28,7 @@ const PHRule = {
   /* ---------- you are hit: by somebody, or by something (then id is empty) ---------- */
   struck(id, from, dir, big) {
     const P = Player; if (P.downed || PHParty.st !== 'play' || PHParty.isOut(PHGames.me())) return; if (id) { if (!this.ok() || this.safe('me') || VPFight.iT > 0) return; const n = performance.now(); if (!PHBots.get(id)) { if (n - (this.at.get(id) || -9e9) < (this.CD - 0.3) * 1000 || from.distanceTo(P.pos) > 4.5) return; } this.at.set(id, n); this.mark('me'); }
-    const p = id ? this.power() : big ? 11 : 7.5; VPFight.iT = 0.35; this.act = null; VPFight.act = null; VPFight.clip = { n: 'hitG', t: 0, k: 30 }; VPFight.clipD = 0.42; VPFight.face = null; if (VPM.mode) VPM.leave(); P.vel.set(dir.x * p, id ? 3.4 : big ? 4.6 : 3.2, dir.z * p); P.onGround = false; Snap.air = true; Snap.airT = 0.2; VPM.drive = { v: V3(dir.x * p, 0, dir.z * p), t: 0, d: 0.3 }; this.pT = 0.55; Sfx.punch(P.pos); OpenWorld.shake(0.4); const G = PHParty.G; if (id && G && G.robbed) G.robbed(PHGames.me());
+    const p = id ? this.power() : big ? 11 : 7.5; VPFight.iT = 0.35; this.act = null; VPFight.act = null; VPFight.clip = { n: 'hitG', t: 0, k: 30 }; VPFight.clipD = 0.42; VPFight.face = null; if (VPM.mode) VPM.leave(); P.vel.set(dir.x * p, id ? 2.6 : big ? 4.6 : 3.2, dir.z * p); P.onGround = false; Snap.air = true; Snap.airT = 0.2; VPM.drive = { v: V3(dir.x * p, 0, dir.z * p), t: 0, d: 0.3 }; this.pT = 0.55; Sfx.punch(P.pos); OpenWorld.shake(0.4); const G = PHParty.G; if (id && G && G.robbed) G.robbed(PHGames.me());
   },
   /* ---------- every frame ---------- */
   tick(dt) {

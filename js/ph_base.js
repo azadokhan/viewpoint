@@ -3,7 +3,7 @@
    This file has the plants and keeps the list; ph_make.js has everything you can build, ph_build.js puts it down and makes it work.
    One thing in the list: [kind, x, z, turned, how high above the roof, which look] */
 const PHBase = {
-  R: 30, MAX: 350, PLOTS: 5, B: new Map(), edit: 0, i: 0, yaw: 0, cur: '',
+  R: 30, PLOTS: 5, B: new Map(), edit: 0, i: 0, yaw: 0, cur: '',
   K: ['flowers', 'fern', 'jungle', 'pot', 'hedge', 'tree', 'cherry', 'bamboo', 'lamp', 'bench', 'arch', 'pond', 'hut'],
   D: {
     flowers: { n: 'Flowers', c: 1, r: 0.8 }, fern: { n: 'Fern', c: 1, r: 0.8 }, jungle: { n: 'Jungle plant', c: 1, r: 0.8 }, pot: { n: 'Pot plant', c: 1, r: 0.4 }, hedge: { n: 'Hedge', c: 2, r: 1.5 }, tree: { n: 'Big tree', c: 4, r: 1.4 }, cherry: { n: 'Cherry tree', c: 5, r: 1.4 },

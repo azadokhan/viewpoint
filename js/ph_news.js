@@ -2,6 +2,13 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['1 January 2027', 'Build without a limit', [
+      'You can put as many things on a base as you like now. There is no number any more',
+      'The fruit in Rolling fruit is as big as it looks. You cannot walk into it, and it throws you: along with it from the front, aside from the side, and up if you land on it',
+      'A left click pushes whoever you hit back a little, in the city and in a brawl. In the party a punch pushes less than before, except at the end of Push off',
+      'The mouse: some browsers took it back right after a click and the menu opened every time. Now you stay in the game',
+      'When there is a new version, the title screen gets it by itself. If you are playing, there is an Update button in the menu'
+    ]],
     ['1 January 2027', 'Fair party games', [
       'You can only punch in the games that are about it: Coin rain, King of the leaf, Push off and Keep the crown. A sign at the bottom tells you',
       'After a punch your arm needs a moment, and somebody who was just hit cannot be hit again right away. Clicking like mad does not help any more',

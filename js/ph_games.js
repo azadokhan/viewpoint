@@ -28,7 +28,7 @@ const PHGames = {
     else if (k === 'ok' || k === 'no') { const a = this.ask; if (!a || !a.host || d[2] !== PHNet.id) return; if (k === 'ok') { if (!a.yes.includes(f.id)) a.yes.push(f.id); this.tone(784); } else if (!a.no.includes(f.id)) a.no.push(f.id); if (a.yes.length - 1 + a.no.length >= a.n) { if (a.yes.length > 1) this.launch(); else { this.stop(); VPCity.say('Not now', 'Your friends are busy', 3); } } else this.wait(); }
     else if (k === 'go') { const a = this.ask; if (!a || a.from !== f.id || !Array.isArray(d[4])) return; const w = d[4].map(String).slice(0, 4); if (!w.includes(PHNet.id)) { this.ask = null; this.shut(); return; } this.go(a.type, d[3], w); }
     else if (k === 'x') { if (this.ask && this.ask.from === f.id) { this.ask = null; this.shut(); VPCity.say(f.n + ' cancelled it', '', 3); } }
-    else if (k === 'b' || k === 'b2' || k === 'bx' || k === 'be') { if (typeof PHBase !== 'undefined') PHBase.net(k, d, f); }
+    else if (k === 'b' || k === 'b2' || k === 'b3' || k === 'bx' || k === 'be') { if (typeof PHBase !== 'undefined') PHBase.net(k, d, f); }
     else if (this.cur && this.who.includes(f.id)) this.cur.net(d, f, num);
   },
   left(id) { if (this.ask && this.ask.from === id) { this.ask = null; this.shut(); } if (this.cur && this.who.includes(id)) { this.who = this.who.filter(q => q !== id); this.cur.left(id); } if (typeof PHBase !== 'undefined') PHBase.drop(id); },

@@ -6,7 +6,7 @@ Object.assign(PHBase, {
   put: new WeakSet(), ok: new Set(), tq: new Set(), tt: 0, sure: 0,
   /* one thing as a word, to compare two lists */
   kf(e) { return [e[0], e[1], e[2], e[3], e[4] || 0, e[5] || 0].join(); },
-  clean(L, max = this.MAX) { const n = PHNet.num, O = []; if (Array.isArray(L)) for (const q of L.slice(0, max)) if (Array.isArray(q) && Object.prototype.hasOwnProperty.call(this.D, q[0])) O.push([q[0], n(q[1], -this.R - 4, this.R + 4), n(q[2], -this.R - 4, this.R + 4), n(q[3], -99, 99), n(q[4], 0, 25), n(q[5], 0, 20) | 0]); return O; },
+  clean(L, max = 12000) { const n = PHNet.num, O = []; if (Array.isArray(L)) for (const q of L.slice(0, max)) if (Array.isArray(q) && Object.prototype.hasOwnProperty.call(this.D, q[0])) O.push([q[0], n(q[1], -this.R - 4, this.R + 4), n(q[2], -this.R - 4, this.R + 4), n(q[3], -99, 99), n(q[4], 0, 25), n(q[5], 0, 20) | 0]); return O; },
   /* may this friend build on my plot, and may I build on that one */
   may(p, id) { return !!p.sh && (!PHNet.pub || this.ok.has(id)); },
   can(q) { return q.mine || !!q.b.sh && PHNet.on && PHNet.F.has(q.o) && (!PHNet.pub || (q.b.P || []).includes(PHNet.id)); },
@@ -15,8 +15,11 @@ Object.assign(PHBase, {
     let b = '', bd = 1e9; for (const [k, q] of this.B) { if (!this.can(q)) continue; const d = Math.hypot(P.x - q.b.x, P.z - q.b.z); if (d > this.R + 2 || P.y < q.b.y - 3 || P.y > q.b.y + 25) continue; if ((d > 19 || Math.abs(P.y - q.b.y) > 9) && !q.b.L.some(e => Math.hypot(q.b.x + e[1] - P.x, q.b.z + e[2] - P.z) < 4)) continue; const s = d - (q.mine ? 4 : 0); if (s < bd) { bd = s; b = k; } } return b;
   },
   /* ---------- out ---------- */
-  soon(p) { this.tq.add(p); this.tt = Date.now() + 600; },
-  tell(p) { if (!PHNet.on) return; const A = this.all; if (p && !A.includes(p)) return; (p ? [p] : A.slice()).forEach((b, i) => setTimeout(() => { if (PHNet.on && this.all.includes(b)) PHNet.ev('g', 'b2', [b.id, b.x, b.y, b.z, b.L.slice(0, this.MAX).map(e => e.slice(0, 6)), b.sh ? 1 : 0, PHNet.pub && b.sh ? [...this.ok] : []]); }, i * 280)); },
+  soon(p) { this.tq.add(p); this.tt = Date.now() + 600 + Math.min(4000, p.L.length * 2); },
+  tell(p) { if (!PHNet.on) return; const A = this.all; if (p && !A.includes(p)) return; (p ? [p] : A.slice()).forEach((b, i) => setTimeout(() => { if (PHNet.on && this.all.includes(b)) PHNet.ev('g', 'b2', [b.id, b.x, b.y, b.z, b.L.slice(0, this.PART).map(e => e.slice(0, 6)), b.sh ? 1 : 0, PHNet.pub && b.sh ? [...this.ok] : [], ...this.rest(b)]); }, i * 280)); },
+  /* a big plot goes round in pieces: the first one comes with the rest of the news, the others follow as ['g', 'b3', [plot, which list, which piece, how many, things]] */
+  PART: 280, pz: new Map(), rest(b) { const n = Math.min(44, Math.ceil(b.L.length / this.PART)); if (n < 2) return []; const v = (Math.random() * 1e9) | 0, L = b.L.slice(); for (let k = 1; k < n; k++) setTimeout(() => { if (PHNet.on && this.all.includes(b)) PHNet.ev('g', 'b3', [b.id, v, k, n, L.slice(k * this.PART, (k + 1) * this.PART).map(e => e.slice(0, 6))]); }, 90 * k); return [v, n]; },
+  piece(f, a) { if (!Array.isArray(a) || !Array.isArray(a[4])) return; const z = this.pz.get(f.id + '~' + a[0]); if (!z || z.v !== a[1] || z.n !== a[3]) return; z.P[PHNet.num(a[2], 1, z.n - 1) | 0] = a[4]; for (let i = 0; i < z.n; i++) if (!z.P[i]) return; this.pz.delete(f.id + '~' + a[0]); const q = z.a.slice(0, 7); q[4] = [].concat(...z.P); this.got(f, q); },
   /* you have put something down or taken it away */
   did(b, add, del, r) { if (this.all.includes(b)) { if (b.bk) this.owe(b, del, add); this.soon(b); return; } const q = this.B.get(this.dk); if (!q || q.mine) return; q.ed = Date.now(); for (const e of add) this.put.add(e); const f = e => e.slice(0, 6); PHNet.ev('g', 'be', q.o, b.id, add.map(f), del.map(f), r ? 1 : 0); },
   /* coins and seeds that came back since the plot was kept as it was: putting it back costs them again, otherwise there is money in it */
@@ -27,7 +30,7 @@ Object.assign(PHBase, {
     for (const q of this.B.values()) if (q.late && now - (q.ed || 0) > 2500) { const a = q.late, f = PHNet.F.get(q.o); q.late = null; if (f) this.got(f, a); }
   },
   net(k, d, f) {
-    if (k === 'b2') this.got(f, d[2]); else if (k === 'b') { /* somebody with an old version: he has one base and cannot share it */ const a = d[2]; if (Array.isArray(a) && ![...this.B.entries()].some(([x, q]) => q.o === f.id && x !== f.id + '~old')) this.got(f, ['old', a[0], a[1], a[2], a[3], 0, []]); }
+    if (k === 'b2') { const a = d[2], n = Array.isArray(a) ? PHNet.num(a[8], 0, 44) | 0 : 0; if (n > 1) { if (this.pz.size > 40) this.pz.clear(); this.pz.set(f.id + '~' + a[0], { v: a[7], n, a, P: [a[4]] }); } else this.got(f, a); } else if (k === 'b3') this.piece(f, d[2]); else if (k === 'b') { /* somebody with an old version: he has one base and cannot share it */ const a = d[2]; if (Array.isArray(a) && ![...this.B.entries()].some(([x, q]) => q.o === f.id && x !== f.id + '~old')) this.got(f, ['old', a[0], a[1], a[2], a[3], 0, []]); }
     else if (k === 'bx') { const q = this.B.get(f.id + '~' + d[2]); if (q) { if (this.cur === f.id + '~' + d[2]) PHBuild.shut(); this.clear(q); this.B.delete(f.id + '~' + d[2]); } }
     else if (k === 'be' && d[2] === PHNet.id) this.from(f, d);
   },
@@ -47,7 +50,7 @@ Object.assign(PHBase, {
   /* a friend has built on one of my plots */
   from(f, d) {
     const p = this.all.find(b => b.id === d[3]); if (!p) return; if (!this.may(p, f.id)) { this.soon(p); return; } const now = Date.now(); if (!p.bk || now - (p.bt || 0) > 6e5) { p.bk = p.L.map(e => e.slice()); p.bo = [0, 0]; this.say(`${f.n} is building on your plot`, 'You can put it back in the menu, under Play', 6); } p.bt = now; p.bw = f.n;
-    const H = new Set(p.L.map(this.kf)), A = this.clean(d[4], 90).filter(e => !H.has(this.kf(e)) && Math.hypot(e[1], e[2]) <= this.R + 3), W = new Set(this.clean(d[5], 40).map(this.kf)), X = p.L.filter(e => W.has(this.kf(e))); if (p.L.length + A.length - X.length > this.MAX) A.length = 0; for (const e of A) if (e[0] === 'coins') e.push(Math.floor(now / 1000));
+    const H = new Set(p.L.map(this.kf)), A = this.clean(d[4], 90).filter(e => !H.has(this.kf(e)) && Math.hypot(e[1], e[2]) <= this.R + 3), W = new Set(this.clean(d[5], 40).map(this.kf)), X = p.L.filter(e => W.has(this.kf(e))); for (const e of A) if (e[0] === 'coins') e.push(Math.floor(now / 1000));
     if (!this.B.has(this.key(p))) this.show(this.key(p), p, null); this.apply(this.key(p), A, X); if (!d[6]) for (const e of X) { const D = this.D[e[0]]; if (D.co) PHCh.n = PHCh.n + D.co; else PHGames.seeds = PHGames.seeds + D.c; } if (!d[6]) this.owe(p, X, []); SLP.save(); this.soon(p);
   },
   /* as it was before the friends came */
@@ -67,7 +70,7 @@ Object.assign(PHBase, {
     const A = this.all, H = PHHome, re = f => () => { f(); SLP.save(); SLMenu.draw(); }, nm = i => A.length > 1 ? `Plot ${i + 1}` : 'Your base';
     if (!A.length) row('Build your base', 'We find you a good roof and you can start right away. Or stand still on any roof you like, and it asks you', 'Start', go(() => H.start()));
     A.forEach((p, i) => {
-      const g = () => { SLP.d.pi = i; }; row(nm(i), `${p.L.length} of ${this.MAX} things on it`, 'Build', go(() => { g(); this.open(this.key(p)); })); if (A.length > 1) row(`Go to plot ${i + 1}`, '', 'Go', go(() => { g(); this.home(p); })); else row('Go there', '', 'Go', go(() => this.home(p)));
+      const g = () => { SLP.d.pi = i; }; row(nm(i), p.L.length === 1 ? '1 thing on it' : `${p.L.length} things on it`, 'Build', go(() => { g(); this.open(this.key(p)); })); if (A.length > 1) row(`Go to plot ${i + 1}`, '', 'Go', go(() => { g(); this.home(p); })); else row('Go there', '', 'Go', go(() => this.home(p)));
       row(`Move ${A.length > 1 ? 'plot ' + (i + 1) : 'it'}`, 'Go wherever you want it, on this roof or any other, and stand still. Everything on it comes along', 'Move it', go(() => H.move(p)));
       row(p.sh ? `Friends can build on ${A.length > 1 ? 'plot ' + (i + 1) : 'it'}` : `Only you can build on ${A.length > 1 ? 'plot ' + (i + 1) : 'it'}`, p.sh ? 'Everybody on your server can put things down and take them away. In the public city only the people you pick' : 'Share it, and your friends on the same server can build with you', p.sh ? 'Stop sharing' : 'Share it', re(() => { p.sh = p.sh ? 0 : 1; this.tell(p); }));
       if (p.bk) row(`${p.bw || 'A friend'} changed something here`, 'Puts everything back to how it was before. What you built since then goes too', 'Put it back', go(() => this.undo(p)));
