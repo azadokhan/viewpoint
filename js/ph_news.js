@@ -2,6 +2,12 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['1 January 2027', 'A public city that is always open', [
+      'Press Multiplayer and join the public city. It is always there, nobody has to let you in. If it is full the next one opens by itself',
+      'You do not know the people in there, so everybody gets a plant name like Mossy Fern, there are no voices, and nobody sees your real name',
+      'Somebody is annoying? Open the menu, go to Friends and press Hide them',
+      'You can still make your own server for your friends. There you decide who comes in, and voices work'
+    ]],
     ['1 January 2027', 'See how many people are online', [
       'The title screen shows how many people have the game open right now, also the ones who play alone. It is only a number, nobody sees your name',
       'The list of servers shows it too. If nobody has a server open but people are online, make one and they can come to you'

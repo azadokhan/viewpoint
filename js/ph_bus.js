@@ -22,7 +22,7 @@ const PHBus = {
   /* ---------- once a second ---------- */
   tick(s) {
     const now = Date.now(); this.keep(s);
-    let alone = s.P.size === 0; for (const [id, p] of s.P) { if (now - p.at > this.GONE) { s.P.delete(id); if (p.on) PHNet.bye(id); continue; } if (p.on || s.D.has(id)) continue; alone = true; if (now - p.t0 > this.WAIT || PHLink.bad && now - PHLink.bad < 20000 && now - p.t0 > 1500) this.meet(s, id, p); }
+    let alone = s.P.size === 0; for (const [id, p] of s.P) { if (now - p.at > this.GONE) { s.P.delete(id); if (p.on) PHNet.bye(id); continue; } if (p.on || s.D.has(id)) continue; alone = true; if (PHNet.pub || now - p.t0 > this.WAIT || PHLink.bad && now - PHLink.bad < 20000 && now - p.t0 > 1500) this.meet(s, id, p); }
     if (now - s.tP > (alone || this.any ? 3500 : 9000)) { s.tP = now; this.post('!', 0, ''); }
   },
   /* the lines to the boards stay open, or are opened again */

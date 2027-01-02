@@ -1,6 +1,6 @@
 'use strict';
 /* ph_net.js: playing with friends. A server is a code of six letters: one person makes it, up to three others type it in. The browsers find each other through public relays
-   (ph_wire.js) and then talk directly, there is no game server in between and there is no list of servers for strangers to look at.
+   (ph_wire.js) and then talk directly, there is no game server in between. The public city (ph_pub.js) is the one where strangers meet.
    What is shared: everybody's moves, vines and plants, the enemies, the time of day and, if you turn your microphone on, your voice. Cars and people on the street are your own.
    Enemies belong to one player at a time, whoever hit them last or stands closest. That player's game decides what they do, the others follow it. */
 const PHNet = {
@@ -8,6 +8,8 @@ const PHNet = {
   RELAYS: ['wss://relay.primal.net', 'wss://nos.lol', 'wss://relay.damus.io', 'wss://nostr-pub.wellorder.net', 'wss://nostr.data.haus', 'wss://nostr.sathoarder.com', 'wss://relay.ditto.pub', 'wss://offchain.pub', 'wss://nostr.azzamo.net', 'wss://relay.nostr.net', 'wss://relay.snort.social'],
   room: null, id: '', code: '', want: null, made: 0, at: 0, F: new Map(), A: {}, busy: {}, quiet: 0, tS: 0, tF: 0, tG: 0, tT: 0, gT: 0, cnt: 0, gone: new Map(), late: [],
   get on() { return !!this.room; },
+  /* the public city (ph_pub.js) */
+  get pub() { return PHPub.is(this.code); },
   /* how many friends are here. The bots of a game stand in the same list while it lasts, and they are nobody */
   get real() { let n = 0; for (const f of this.F.values()) if (!f.bot) n++; return n; },
   make() { const r = new Uint32Array(6); crypto.getRandomValues(r); return [...r].map(v => this.AB[v % this.AB.length]).join(''); },
@@ -19,15 +21,15 @@ const PHNet = {
 
   /* ---------- in and out ---------- */
   async join(code, made, o = {}) {
-    this.leave(true, o.at); const jk = this.jk; code = this.tidy(code); if (code.length !== 6) return; if (navigator.onLine === false) { this.say('No internet', 'Friends need it, the rest of the game does not', 5); return; }
+    this.leave(true, o.at); const jk = this.jk; code = this.tidy(code); if (code.length !== 6) return; if (PHPub.is(code)) { made = 0; if (!o.at && !o.hop) code = PHPub.code(PHPub.pick()); } if (navigator.onLine === false) { this.say('No internet', 'Friends need it, the rest of the game does not', 5); return; }
     this.code = code; this.made = made ? 1 : 0; this.t0 = performance.now(); this.told = 0; this.at = o.at || Date.now(); PHLink.bad = 0; let r;
-    if (this.lv) { const w = this.lv; this.lv = null; await Promise.race([w, new Promise(f => setTimeout(f, 2000))]); } if (this.jk !== jk) return; this.code = code; try { r = this.room = PHWire.joinRoom({ ...PHLink.ice(), appId: this.APP, password: 'vp-' + code, maxUsers: this.MAX, identity: 'none', relayConfig: { urls: this.RELAYS, warnOnRelayFailure: false } }, 'sora-' + code); } catch (e) { console.error(e); this.room = null; this.say('That did not work', 'Update your browser or your iPad and try it again', 8); return; }
+    if (this.lv) { const w = this.lv; this.lv = null; await Promise.race([w, new Promise(f => setTimeout(f, 2000))]); } if (this.jk !== jk) return; this.code = code; try { r = this.room = PHPub.is(code) ? PHPub.room() : PHWire.joinRoom({ ...PHLink.ice(), appId: this.APP, password: 'vp-' + code, maxUsers: this.MAX, identity: 'none', relayConfig: { urls: this.RELAYS, warnOnRelayFailure: false } }, 'sora-' + code); } catch (e) { console.error(e); this.room = null; this.say('That did not work', 'Update your browser or your iPad and try it again', 8); return; }
     const mine = f => (...a) => { if (this.room === r) try { f(...a); } catch (e) { this.oops(e); } };
     r.onError(mine(e => { if (e && e.code === 'peer-connect-failed') { PHLink.failed(); if (!this.real && !this.tb && !PHBus.up()) { this.tb = 1; const w = PHLink.why(this.made, 0); this.say('The connection was blocked', w[1], 9); } } if (e && e.code === 'room-full' && !this.real) { this.leave(true); this.say('That server is full', this.MAX + ' people can play in one', 6); } }));
     for (const k of ['s', 'f', 'e', 'h']) { const a = this.A[k] = r.makeAction('vp' + k); a.onMessage(mine((d, c) => this.got(k, d, c && c.userId))); }
     r.onUserJoin(mine(u => { if (!u || u.userId === this.id) return; PHBus.direct(u.userId, 1); this.hello(u.userId); if (PHVoice.st) Promise.resolve(r.addStream(PHVoice.st, { target: u.userId })).catch(() => { }); }));
     r.onUserLeave(mine(u => { PHBus.direct(u && u.userId, 0); this.bye(u && u.userId); })); r.onPeerStream(mine((s, c) => PHVoice.hear(c && c.userId, s)));
-    try { const me = await r.getSelf(); if (this.room !== r) return; this.id = me.userId; PHBus.start(code, this.id); } catch (e) { this.oops(e); } PHNetUI.draw(); if (!o.at) this.say(made ? 'Your server is open' : 'Looking for your friends', made ? SLP.d.hide === 1 ? 'Send your friends the link, it is in the menu' : 'Friends can see it in the list and ask to come in' : '', 6);
+    try { const me = await r.getSelf(); if (this.room !== r) return; this.id = me.userId; PHBus.start(code, this.id); } catch (e) { this.oops(e); } PHNetUI.draw(); if (PHPub.is(code)) { if (!o.at) this.say(o.hop || 'You are in the public city', o.hop ? 'You are there now' : `You are ${PHPub.nick(this.id)} in here. Nobody sees your real name`, 7); } else if (!o.at) this.say(made ? 'Your server is open' : 'Looking for your friends', made ? SLP.d.hide === 1 ? 'Send your friends the link, it is in the menu' : 'Friends can see it in the list and ask to come in' : '', 6);
   },
   /* another tab in front: the browser stops the picture and with it the game. With friends in it the game goes on without a picture, a small clock of its own keeps it going */
   beat(on) {
