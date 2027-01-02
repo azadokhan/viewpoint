@@ -4,7 +4,7 @@ const PHNews = {
   L: [
     ['1 January 2027', 'A public city that is always open', [
       'Press Multiplayer and join the public city. It is always there, nobody has to let you in. If it is full the next one opens by itself',
-      'You do not know the people in there, so everybody gets a plant name like Mossy Fern, there are no voices, and nobody sees your real name',
+      'Everybody sees the username you typed, so do not use your real name. You do not know the people in there, so there are no voices',
       'Somebody is annoying? Open the menu, go to Friends and press Hide them',
       'You can still make your own server for your friends. There you decide who comes in, and voices work'
     ]],
