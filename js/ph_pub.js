@@ -20,9 +20,14 @@ const PHPub = {
   say(r) { this.next = Date.now() + 5000; PHOnline.say('p' + r + Math.floor(PHNet.at || 0).toString(36).padStart(9, '0').slice(-9)); },
   hear(m) { const id = m.slice(0, 16), r = +m[17], at = parseInt(m.slice(18), 36); if (!/^[0-9a-f]{16}p[0-8][0-9a-z]{9}$/.test(m) || id === PHOnline.id) return; if (!r) this.R.delete(id); else if (this.R.has(id) || this.R.size < 200) this.R.set(id, { r, at, t: Date.now() }); },
   tick() {
-    const now = Date.now(), r = this.here; for (const [id, q] of this.R) if (now - q.t > 17000) this.R.delete(id); if (r !== this.was) { this.was = r; this.t0 = now; this.al = now; this.say(r); } else if (r && now >= this.next) this.say(r); if (!r || PHNet.want) return;
+    const now = Date.now(), r = this.here; for (const [id, q] of this.R) if (now - q.t > 17000) this.R.delete(id); if (r !== this.was) { this.was = r; this.t0 = now; this.al = now; this.say(r); } else if (r && now >= this.next) this.say(r); if (!r || PHNet.want) return; if (now - this.t0 < 25000 && PHNet.real) this.aside();
     const busy = PHGames.cur || PHGames.ask; if (now - this.t0 > 4000 && this.in(r) >= PHNet.MAX && !busy) { let k = 0; for (const [id, q] of this.R) if (q.r === r && (q.at < PHNet.at || q.at === PHNet.at && id < PHOnline.id)) k++; if (k >= PHNet.MAX) { this.move(this.pick(r), 'That city was full'); return; } }
     if (PHNet.real || busy) { this.al = now; return; } if (now - this.al > 15000) { this.al = now; let b = 0, n = 0; for (let q = 1; q <= this.N; q++) { const c = this.in(q); if (q !== r && c > n && c < PHNet.MAX) { b = q; n = c; } } if (b && !this.in(r) && (n > 1 || b < r)) this.move(b, 'There are people in the next city'); }
+  },
+  /* everybody starts on the same roof: whoever came last takes a step to the side, so that two people do not stand inside each other */
+  aside() {
+    const P = Player.pos, v = Player.vel; if (!Player.onGround || Math.hypot(v.x, v.z) > 0.5 || PHRide.on || PHGames.cur) return; let n = 0; for (const f of PHNet.F.values()) if (f.known && f.p.distanceTo(P) < 0.9 && (f.at < PHNet.at || f.at === PHNet.at && f.id < PHNet.id)) n++; if (!n) return;
+    for (let i = 0; i < 8; i++) { const a = (i + this.R.size % 3) * 2.39996, r = 1.7 + 0.5 * (n - 1), x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r, s = FlyEnv.surf(x, z, P.y + 1.2); if (!s || Math.abs(s.y - P.y) > 0.12 || vpRay(V3(P.x, P.y + 1, P.z), V3(Math.cos(a), 0, Math.sin(a)), r + 0.5) || [...PHNet.F.values()].some(f => f.known && Math.hypot(f.p.x - x, f.p.z - z) < 0.9)) continue; P.x = x; P.z = z; return; }
   },
   move(r, why) { PHNet.join(this.code(r), 0, { hop: why }); },
   /* somebody is annoying: he is gone for you, and whatever he does does not reach you any more */
