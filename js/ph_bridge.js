@@ -7,20 +7,21 @@ const PHBridge = {
   /* how high the path is, s metres along it: up over the lip of the roof, down a little in the middle, down to the other roof */
   h(b, s) { const a = b.yA + b.hA + 0.06, e = b.yB + b.hB + 0.06; if (s <= b.s1) return lerp(b.yA + 0.02, a, smooth(clamp(s / Math.max(0.2, b.s1 - 0.25), 0, 1))); if (s >= b.s2) return lerp(b.yB + 0.02, e, smooth(clamp((b.LT - s) / Math.max(0.2, b.LT - b.s2 - 0.25), 0, 1))); const u = (s - b.s1) / (b.s2 - b.s1); return lerp(a, e, u) - b.sag * 4 * u * (1 - u); },
   top(x, z, y) { let g = null; for (const b of this.L) { if (b.side !== (PHAbove.side | 0)) continue; const rx = x - b.x0, rz = z - b.z0, s = rx * b.dx + rz * b.dz; if (s < 0 || s > b.LT * Math.min(1, b.g)) continue; if (Math.abs(rx * b.dz - rz * b.dx) > this.hw + 0.12) continue; const t = this.h(b, s); if (t <= y && (g == null || t > g)) g = t; } return g; },
-  roof(x, z, y) { for (const b of World.cur.grid.near(x, z, 0.3)) if (b.pr && !b.car && Math.abs(b.max.y - y) < 0.35 && PHPrism.in(b.pr, x, z)) return b.pr; return null; },
-  /* where a line crosses an outline: [distance, how squarely] */
-  cross(q, x, z, dx, dz, far) { let t = 1e9, c = 0; for (const e of q.E) { const den = dx * e[3] - dz * e[2]; if (Math.abs(den) < 1e-6) continue; const rx = e[0] - x, rz = e[1] - z, k = (rx * e[3] - rz * e[2]) / den, u = (rx * dz - rz * dx) / den; if (k < 0.02 || k > far || u < 0 || u > e[4]) continue; if (k < t) { t = k; c = Math.abs(dx * e[5] + dz * e[6]); } } return t < 1e9 ? [t, c] : null; },
   lip(x, z, y) { const l = vpLip(x, z, y, 0.9); return l ? clamp(l.h, 0, 1.4) : 0; },
-  /* the best roof to reach from here, the way you look */
+  /* where the roof ends, t metres along a line: it drops away by a good bit. Works on any building, whatever its walls are made of */
+  brink(x, z, y, dx, dz, far, t0 = 0) { const on = t => FlyEnv.surf(x + dx * t, z + dz * t, y + 1.6).y > y - 1.2; if (!on(t0)) return null; let t = t0; while (t < far && on(t + 0.4)) t += 0.4; if (t >= far) return null; let a = t, b = t + 0.4; for (let i = 0; i < 4; i++) { const m = (a + b) / 2; if (on(m)) a = m; else b = m; } return a; },
+  /* how squarely a line meets the edge there: 1 is straight on */
+  square(x, z, y, dx, dz, t, back) { const f = l => { const X = x + dz * l, Z = z - dx * l, s = back ? -1 : 1, q = this.brink(X + dx * (t - s * 2), Z + dz * (t - s * 2), y, dx * s, dz * s, 5); return q; }, a = f(0.8), b = f(-0.8); if (a == null || b == null) return 0.3; const k = (a - b) / 1.6; return 1 / Math.sqrt(1 + k * k); },
   find() {
-    const P = Player.pos, y = P.y, q0 = this.roof(P.x, P.z, y); if (!q0) return null; const a0 = Math.atan2(-Math.sin(Player.yaw), -Math.cos(Player.yaw)); let best = null, bs = 1e9;
+    const P = Player.pos, y = P.y, a0 = Math.atan2(-Math.sin(Player.yaw), -Math.cos(Player.yaw)); let best = null, bs = 1e9; if (y < 5.5) return null;
     for (const da of [0, 0.13, -0.13, 0.28, -0.28, 0.46, -0.46, 0.66, -0.66]) {
-      const dx = Math.sin(a0 + da), dz = Math.cos(a0 + da), A = this.cross(q0, P.x, P.z, dx, dz, 5.2); if (!A || A[1] < 0.5) continue; const tA = A[0], ax = P.x + dx * tA, az = P.z + dz * tA; if (FlyEnv.surf(ax + dx * 1.2, az + dz * 1.2, y + 0.4).y > y - 3.5) continue;
-      for (let t = tA + 3; t < tA + 46; t += 1) {
-        const x = P.x + dx * t, z = P.z + dz * t, s = FlyEnv.surf(x, z, y + 13); if (s.water || s.y < 5) continue; const gap0 = t - tA, up = s.y - y; if (Math.abs(up) > 1.2 + gap0 * 0.30) continue; const q = this.roof(x, z, s.y); if (!q || q === q0) continue; const B = this.cross(q, ax, az, dx, dz, 60); if (!B || B[1] < 0.42 || B[0] < 3 || B[0] > 44) break; const gap = B[0], bx = ax + dx * gap, bz = az + dz * gap; if (Math.abs(up) > 0.9 + gap * 0.30) break;
-        if (!VPM.clear(bx + dx * 1.6, s.y + 0.05, bz + dz * 1.6, 1.7, 0.3) || Math.abs(FlyEnv.surf(bx + dx * 1.6, bz + dz * 1.6, s.y + 0.4).y - s.y) > 0.3) break;
+      const dx = Math.sin(a0 + da), dz = Math.cos(a0 + da), tA = this.brink(P.x, P.z, y, dx, dz, 5.2); if (tA == null) continue; const ax = P.x + dx * tA, az = P.z + dz * tA; if (FlyEnv.surf(ax + dx * 1.2, az + dz * 1.2, y + 0.4).y > y - 3.5) continue; const qA = this.square(P.x, P.z, y, dx, dz, tA); if (qA < 0.5) continue;
+      for (let t = tA + 3; t < tA + 46; t += 0.8) {
+        const s = FlyEnv.surf(P.x + dx * t, P.z + dz * t, y + 13), gap0 = t - tA, up = s.y - y; if (s.water || s.y < 5 || Math.abs(up) > 1.2 + gap0 * 0.30) continue;
+        /* back to where that roof begins */ const bk = this.brink(P.x + dx * t, P.z + dz * t, s.y, -dx, -dz, 4); if (bk == null) break; const gap = t - bk - tA; if (gap < 2.5 || gap > 44) break; const bx = ax + dx * gap, bz = az + dz * gap; if (Math.abs(up) > 0.9 + gap * 0.30) break; const qB = this.square(P.x, P.z, s.y, dx, dz, tA + gap, 1); if (qB < 0.42) break;
+        if (Math.abs(FlyEnv.surf(bx + dx * 1.6, bz + dz * 1.6, s.y + 0.4).y - s.y) > 0.3 || !VPM.clear(bx + dx * 1.6, s.y + 0.05, bz + dz * 1.6, 1.7, 0.3)) break;
         const o = V3(ax - dx * 0.2, y + 1.7, az - dz * 0.2), to = V3(bx - ax, s.y - y, bz - az), l = to.length(); to.multiplyScalar(1 / l); let bad = false; for (const k of [0, 0.85, -0.85]) { const h = vpRay(V3(o.x + dz * k, o.y, o.z - dx * k), to, l); if (h && h.t < l - 0.6) { bad = true; break; } } if (bad) break; const g = FlyEnv.surf((ax + bx) / 2, (az + bz) / 2, Math.min(y, s.y) - 1.5).y; if (Math.min(y, s.y) - gap * 0.045 - g < 4.8) break;
-        const sc = Math.abs(da) * 2.2 + gap * 0.02 + (1 - A[1]) * 1.4 + (1 - B[1]) * 1.4 + Math.abs(up) / gap; if (sc < bs && !this.near(ax, az, bx, bz)) { bs = sc; best = { ax, az, bx, bz, dx, dz, gap, yA: y, yB: s.y }; } break;
+        const sc = Math.abs(da) * 2.2 + gap * 0.02 + (1 - qA) * 1.4 + (1 - qB) * 1.4 + Math.abs(up) / gap; if (sc < bs && !this.near(ax, az, bx, bz)) { bs = sc; best = { ax, az, bx, bz, dx, dz, gap, yA: y, yB: s.y }; } break;
       }
     } return best;
   },
@@ -51,7 +52,7 @@ const PHBridge = {
     for (const [P, L] of H) for (let i = 0, m = Math.round(4 + L * 7 * dn); i < m; i++) { const u = (i + 0.6) / m * 5, j = Math.min(4, Math.floor(u)), q = P[j].clone().lerp(P[j + 1], u - j), a = r() * 6.28, o = V3(Math.cos(a), 0.2, Math.sin(a)); leaf(q.addScaledVector(o, 0.02), V3(o.x * 0.6, -0.7, o.z * 0.6), o, 0.09 + 0.10 * r()); }
     const lm = new THREE.InstancedMesh(PHVine.leaf(), PHVine.mat(), Q.length); lm.frustumCulled = false; lm.castShadow = !lo; lm.receiveShadow = true; for (let i = 0; i < Q.length; i++) lm.setColorAt(i, C.set(PHVine.C[Math.floor(r() * PHVine.C.length)]).multiplyScalar(0.8 + 0.5 * r())); b.Q = Q; b.sm = sm; b.lm = lm; b.m = new THREE.Group(); b.m.add(sm, lm); this.leaves(b, b.g < 1 ? 0 : 9); W.scene.add(b.m); b.rad = LT / 2 + 3;
   },
-  leaves(b, g) { const M = PHVine.M, Q = b.Q; for (let i = 0; i < Q.length; i++) { const q = Q[i], k = g > 2 ? 1 : clamp((g - q[13]) * 11, 0, 1), s = q[12] * (k < 1 ? k * (1.6 - 0.6 * k) : 1); M.set(q[3] * s, q[6] * s, q[9] * s, q[0], q[4] * s, q[7] * s, q[10] * s, q[1], q[5] * s, q[8] * s, q[11] * s, q[2], 0, 0, 0, 1); b.lm.setMatrixAt(i, M); } b.lm.instanceMatrix.needsUpdate = true; if (g > 2) b.Q = null; },
+  leaves(b, g) { const M = PHVine.M, Q = b.Q; if (!Q || !b.lm) return; for (let i = 0; i < Q.length; i++) { const q = Q[i], k = g > 2 ? 1 : clamp((g - q[13]) * 11, 0, 1), s = q[12] * (k < 1 ? k * (1.6 - 0.6 * k) : 1); M.set(q[3] * s, q[6] * s, q[9] * s, q[0], q[4] * s, q[7] * s, q[10] * s, q[1], q[5] * s, q[8] * s, q[11] * s, q[2], 0, 0, 0, 1); b.lm.setMatrixAt(i, M); } b.lm.instanceMatrix.needsUpdate = true; if (g > 2) b.Q = null; },
   drop(b) { if (!b.m) return; b.m.parent && b.m.parent.remove(b.m); b.sm.geometry.dispose(); b.lm.dispose(); b.m = b.sm = b.lm = b.Q = null; },
   /* ---------- growing one ---------- */
   grow(c) {
@@ -59,7 +60,7 @@ const PHBridge = {
     this.G = { b, t: 0, d: 0.75 + c.gap / 25, cam: bs > 0.55, sn: 0 }; void side; this.cand = null; Player.vel.set(0, 0, 0); if (typeof VPM !== 'undefined') VPM.reset(); PHTrace.patch(V3(c.ax, c.yA + b.hA, c.az)); Sfx.tone({ freq: 66, to: 118, type: 'sawtooth', gain: 0.035, dur: 1.0 }); Sfx.tone({ freq: 92, to: 60, type: 'sine', gain: 0.22, dur: 0.7 }); PHRustle(0.10, 16, 1200, 4200);
   },
   pt(b, s, y = 0) { return V3(b.x0 + b.dx * s, this.h(b, clamp(s, 0, b.LT)) + y, b.z0 + b.dz * s); },
-  end(b) { b.g = 1; this.leaves(b, 9); b.sm.material = this.mats().done; this.G = null; PHTrace.patch(this.pt(b, b.s2, -0.1)); Snap.score('Bridge', 120); Sfx.tone({ freq: 74, to: 52, type: 'sine', gain: 0.24, dur: 0.3 }); PHRustle(0.09, 12); SLP.d.br = (SLP.d.br || []); this.save(); if (!SLP.d.brN) { SLP.d.brN = 1; } SLP.save(); },
+  end(b) { b.g = 1; this.leaves(b, 9); if (b.sm) b.sm.material = this.mats().done; this.G = null; PHTrace.patch(this.pt(b, b.s2, -0.1)); Snap.score('Bridge', 120); Sfx.tone({ freq: 74, to: 52, type: 'sine', gain: 0.24, dur: 0.3 }); PHRustle(0.09, 12); SLP.d.br = (SLP.d.br || []); this.save(); if (!SLP.d.brN) { SLP.d.brN = 1; } SLP.save(); },
   save() { SLP.d.br = this.L.filter(b => b.g >= 1).map(b => [b.x0, b.z0, b.dx, b.dz, b.s1, b.s2, b.LT, b.yA, b.yB, b.hA, b.hB, b.side, b.seed].map((v, i) => (i === 2 || i === 3 ? +v.toFixed(5) : +v.toFixed(2)))); },
   load(W) { for (const b of this.L) this.drop(b); this.W = W; this.G = null; this.cand = null; this.L = (SLP.d.br || []).map(a => this.fix({ x0: a[0], z0: a[1], dx: a[2], dz: a[3], s1: a[4], s2: a[5], LT: a[6], yA: a[7], yB: a[8], hA: a[9], hB: a[10], side: a[11] | 0, seed: a[12] | 0, g: 1 })); },
   /* are you somewhere you could grow one? */

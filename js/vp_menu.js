@@ -49,8 +49,7 @@ const VPPhoto = {
 {
   const up = OpenWorld.update; OpenWorld.update = function (dt) {
     if (VPPhoto.on && Game.mode === this) { const r = up.call(this, 0.0004); Player.enabled = false; VPPhoto.tick(); return r; } const r = up.apply(this, arguments); if (Game.mode !== this) return r; VPWay.tick();
-    // see yourself while you choose a suit
-    if (SLMenu.el && !SLMenu.el.hidden && SLMenu.tab === 'Suit' && Snap.body && !this.car) { const b = Snap.body.yaw || 0, t = performance.now() / 1000, a = b + 0.35 + Math.sin(t * 0.35) * 0.22 + (typeof TECH !== 'undefined' ? TECH.rot : 0), P = Player.pos, c = R.camera, d = 3.5; SLMenu.sx = 1; let D = d; const o = V3(P.x, P.y + 1.15, P.z), dr = V3(Math.sin(a), 0.03, Math.cos(a)).normalize(), hit = vpRay(o, dr, d + 0.3); if (hit) D = Math.max(1.6, hit.t - 0.3); const p = o.clone().addScaledVector(dr, D), rt = V3(Math.cos(a), 0, -Math.sin(a)), w = Math.min(0.95, innerWidth / innerHeight * 0.5) * D * 0.38; c.position.copy(p); c.lookAt(o.x - rt.x * w, o.y - 0.12, o.z - rt.z * w); R.setFov(46); c.updateMatrixWorld(); Snap.body.show(true); SOU.uKeyP.value.set(p.x + rt.x * 1.2, p.y + 1.2, p.z + rt.z * 1.2, 8); SOU.uKeyC.value.setRGB(1, 0.92, 0.8).multiplyScalar(0.55); } else if (SLMenu.sx) { SLMenu.sx = 0; Snap.cam.init = false; }
+    if (typeof PHLook !== 'undefined' && PHLook.cam) PHLook.cam();
     return r;
   };
   const fr = Game.frame; Game.frame = function () { const r = fr.apply(this, arguments); if (Input.rawPressed && Input.rawPressed('KeyP') && this.mode === OpenWorld && !UI.menuOpen && !(SLMenu.el && !SLMenu.el.hidden)) { if (VPPhoto.on) VPPhoto.exit(); else if (Player.enabled) VPPhoto.enter(); } return r; };

@@ -6,7 +6,7 @@ const PHPad = {
   // the names on the buttons: Xbox and most others, PlayStation
   N: [['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', '↑', '↓', '←', '→'], ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→']],
   // what a key on the screen is called on a controller
-  K: { 'RIGHT CLICK': 7, 'LEFT CLICK': 2, 'M1': 2, 'M2': 7, 'LMB': 2, 'RMB': 7, 'R': 7, 'E': 3, 'F': 3, 'SPACE': 0, 'C': 1, 'Q': 6, 'X': 5, 'Z': 15, 'G': 13, 'V': 11, 'SHIFT': 10, 'L SHIFT': 10, 'TAB': 9, 'P': 12, 'ENTER': 0, '↵': 0, '⌫': 1, 'ESC': 1, 'UP': 12 },
+  K: { 'RIGHT CLICK': 7, 'LEFT CLICK': 2, 'M1': 2, 'M2': 7, 'LMB': 2, 'RMB': 7, 'R': 7, 'E': 3, 'F': 3, 'SPACE': 0, 'C': 1, 'Q': 6, 'X': 5, 'Z': 15, 'G': 13, 'V': 11, 'SHIFT': 10, 'L SHIFT': 10, 'TAB': 9, 'P': 12, 'ENTER': 0, '↵': 0, 'B': 2, '⌫': 1, 'ESC': 1, 'UP': 12 },
   name(i) { return this.N[this.sony ? 1 : 0][i]; },
   /* exactly what a key does, without a keyboard */
   key(c, on) { const I = Input; if (!!this.held[c] === !!on) return; this.held[c] = !!on; if (/^Mouse/.test(c)) { I.set(c, !!on); return; } if (on) { I.rawDown[c] = true; I.raw[c] = true; I.set(c, true); } else { I.raw[c] = false; I.set(c, false); } },
@@ -34,7 +34,7 @@ const PHPad = {
   /* one of the moves in the list is marked: RB does it (hold it where holding means something), LB marks the next one. Left and right on the d-pad do the same */
   sel: 0,
   moves(B, dn) {
-    const X = PHEl, n = X.cur.M.length; if (this.el0 !== X.cur) { this.el0 = X.cur; this.sel = 0; this.kt = 0; } if (this.sel >= n) this.sel = 0; if (PHBase.edit) { for (const [i, c] of [[14, 'ArrowLeft'], [15, 'ArrowRight'], [12, 'ArrowUp'], [13, 'ArrowDown'], [2, 'Enter'], [1, 'Backspace'], [4, 'PageUp'], [5, 'PageDown'], [3, 'KeyV'], [6, 'KeyG']]) if (dn(i)) this.tap(c); return; }
+    const X = PHEl, n = X.cur.M.length; if (this.el0 !== X.cur) { this.el0 = X.cur; this.sel = 0; this.kt = 0; } if (this.sel >= n) this.sel = 0; if (PHBase.edit) { for (const [i, c] of [[14, 'ArrowLeft'], [15, 'ArrowRight'], [12, 'ArrowUp'], [13, 'ArrowDown'], [2, 'KeyB'], [1, 'Backspace'], [4, 'PageUp'], [5, 'PageDown'], [3, 'KeyV'], [6, 'KeyG']]) if (dn(i)) this.tap(c); return; }
     if (dn(5)) { X.press(this.sel); if (X.hd) X.hd.p = 1; } if (X.hd && !B[5]) X.hd.p = 0; { const s = (dn(4) || dn(15) ? 1 : 0) - (dn(14) ? 1 : 0); if (s && n) { this.sel = (this.sel + s + n) % n; X.lit(this.sel); this.kt = 0; Sfx.tone({ freq: 520 + this.sel * 60, type: 'triangle', gain: 0.05, dur: 0.05 }); } }
   },
   play(g, B, dn, L, Q, dt) {

@@ -17,7 +17,7 @@ const PHBase = {
   say(a, b, t = 4) { VPCity.say(a, b, t); },
 
   /* ---------- where ---------- */
-  flat(p) { let ok = 0; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = i % 2 ? 2.6 : 5; if (Math.abs(FlyEnv.surf(p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, p.y + 0.6).y - p.y) < 0.35) ok++; } return ok >= 9; },
+  flat(p) { let ok = 0; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = i % 2 ? 2.6 : 5; const g = PHHome.bare(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (g != null && Math.abs(g - p.y) < 0.35) ok++; } return ok >= 9; },
   why() { const P = Player.pos; if (!PHGames.free()) return ['Not right now', 'Finish what you are doing first']; if (!Player.onGround || PHRide.on) return ['Stand on a roof first', 'Then it asks you']; if (P.y < 5) return ['This is not a roof', 'Go up and stand still on the roof you want']; if (PHPerch.top(P.x, P.z, P.y + 0.3) != null || /^(dock|house)$/.test(SOMAP.kind(P.x, P.z)) || !this.flat(P)) return ['Not enough room up here', 'Find a roof that is bigger and flat']; return null; },
   claim() {
     const w = this.why(); if (w) { this.say(w[0], w[1], 5); return; } const P = Player.pos, A = this.all, first = !A.length, gift = first && !SLP.d.bstart; if (A.length >= this.PLOTS) { this.say(`You have ${this.PLOTS} plots already`, 'Give one up in the menu first', 5); return; }
@@ -70,6 +70,7 @@ const PHBase = {
 
   /* the grid lies the way the roof lies: one metre squares, and things stand in the middle of them */
   get grid() { return !!SLP.d.grid; },
+  angOf(b) { const l = vpLip(b.x, b.z, b.y, 40), q = Math.PI / 2; return l ? ((Math.atan2(l.n[0], l.n[1]) % q) + q) % q : 0; },
   ang() { const b = this.d, k = b.x + ',' + b.y + ',' + b.z; if (this.gk !== k) { this.gk = k; const l = vpLip(b.x, b.z, b.y, 40), q = Math.PI / 2; this.ga = l ? ((Math.atan2(l.n[0], l.n[1]) % q) + q) % q : 0; } return this.ga; },
   snap(x, z) { const b = this.d, a = this.ang(), c = Math.cos(a), s = Math.sin(a), X = x - b.x, Z = z - b.z, u = Math.round(X * c - Z * s), v = Math.round(X * s + Z * c); return [b.x + u * c + v * s, b.z - u * s + v * c]; },
   home(b) { if (!PHGames.free()) { this.say('Not right now', 'Finish what you are doing first', 4); return; } if (PHRide.on) PHRide.stop('hand'); let x = b.x, z = b.z; for (let i = 0; i < 20; i++) { const a = i * 2.4, r = 0.25 * i, X = b.x + Math.sin(a) * r, Z = b.z + Math.cos(a) * r; if (Math.abs(FlyEnv.surf(X, Z, b.y + 1.5).y - b.y) < 0.3 && !(b.L || []).some(q => Math.hypot(b.x + q[1] - X, b.z + q[2] - Z) < this.D[q[0]].r * 0.8 + 0.4)) { x = X; z = Z; break; } } Player.reset(V3(x, b.y + 0.15, z), Player.yaw); PHWind.burst(Player.pos, 20, 4); },

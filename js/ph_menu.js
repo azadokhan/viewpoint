@@ -4,7 +4,7 @@
 const PHMenu = {
   home: 1, sel: 0, at: '', sec: 'General',
   G: [['Quest', ['Quest']], ['Play', ['Play', 'Bounties', 'Challenges', 'Story']], ['Story', ['Story']], ['Map', ['Map', 'City', 'Photos']], ['Character', ['Suit', 'Chains', 'Gear']], ['Friends', ['Friends']], ['Settings', ['Settings', 'Updates']]],
-  N: { Play: 'Games', City: 'Progress', Suit: 'Coat' }, /* what a tab is called, where that is not its own name */
+  N: { Play: 'Games', City: 'Progress', Suit: 'Look' }, /* what a tab is called, where that is not its own name */
   groups() { const T = SLMenu.T, used = new Set(), L = []; for (const [n, P] of this.G) { if (n === 'Story' && T.includes('Play')) continue; const q = P.filter(t => T.includes(t) && !used.has(t)); if (!q.length || n === 'Play' && !T.includes('Play')) continue; q.forEach(t => used.add(t)); L.push([n, q]); } for (const t of T) if (!used.has(t)) L.splice(-1, 0, [t, [t]]); return L; },
   of(t) { return this.groups().find(g => g[1].includes(t)) || this.groups()[0]; },
   go(t) { SLMenu.tab = t; this.home = 0; Sfx.click(); SLMenu.draw(); }, back() { this.home = 1; Sfx.click(); SLMenu.draw(); },

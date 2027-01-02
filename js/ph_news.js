@@ -2,6 +2,18 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['1 January 2027', 'Ten things you asked for', [
+      'Bridges work now. Before, the game only found a place for one on very few roofs. Stand near the edge, look at the next roof and press 2',
+      'Build right where you want: cooling machines, planters, hedges and the little stair house make way for what you put there, and come back when you take it away',
+      'Floors on the ground level are not hidden under the grass any more',
+      'Moving a base: open the menu, go to Play and press Move it. Then walk to any spot, on this roof or another one, stand still and press E. Everything comes along, and nobody flies you away',
+      'While you build, Enter means Done. Click, or press B, to put something down',
+      'A new character page: face, skin, hair, eyes, glasses, a cap or a beanie, and a colour for your coat. Everybody on your server sees it at once',
+      'You see the whole body of the other players, in the clothes they really wear, also while they are building or have the menu open',
+      'Talking to somebody who has a job for you does not throw you out of the server any more',
+      'Press Control to lock the mouse or let it go, or click the button in the corner',
+      'If the mouse gets out of the game, one click takes you back in'
+    ]],
     ['1 January 2027', 'Five plots, bigger ones, and building together', [
       'A plot is almost twice as wide now. You can put 350 things on it instead of 180, and build nine floors high',
       'You can have five plots. Open the menu, go to Play and press Claim another roof. Everything on your old ones stays',
