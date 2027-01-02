@@ -2,6 +2,14 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['1 January 2027', 'Fair party games', [
+      'You can only punch in the games that are about it: Coin rain, King of the leaf, Push off and Keep the crown. A sign at the bottom tells you',
+      'After a punch your arm needs a moment, and somebody who was just hit cannot be hit again right away. Clicking like mad does not help any more',
+      'In the party everybody runs at the same speed and jumps once. No flying at people, no dash, no second jump, no climbing',
+      'No more safe spots: not behind the crates, not on the hedges and trees, not inside the pillar, not next to the hedge track',
+      'Sweepers: three hits and you are out. Hot seed: you cannot give it straight back. The crown gets heavier the longer you have it',
+      'The glass bridge could be impossible when two good panes were too far apart. Now there is always a way'
+    ]],
     ['1 January 2027', 'Ten things you asked for', [
       'Bridges work now. Before, the game only found a place for one on very few roofs. Stand near the edge, look at the next roof and press 2',
       'Build right where you want: cooling machines, planters, hedges and the little stair house make way for what you put there, and come back when you take it away',
