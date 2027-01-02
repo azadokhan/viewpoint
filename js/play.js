@@ -688,6 +688,7 @@ const _DOWN = V3(0, -1, 0), _M4 = new THREE.Matrix4();
 class Ragdoll {
   constructor(hum, impulse, baseVel, hitPart) {
     this.hum = hum; hum.root.updateMatrixWorld(true);
+    hum.root.traverse(m => { if (m.isSkinnedMesh) m.frustumCulled = false; }); // the joints live in the world from now on: the old box would hide him
     const J = hum.j, wp = o => o.getWorldPosition(V3());
     const P = this.P = {
       pelvis: wp(J.hips), chest: wp(J.chest), head: hum.headMesh.getWorldPosition(V3()),

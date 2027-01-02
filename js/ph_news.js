@@ -2,6 +2,10 @@
 /* ph_news.js: what changed, newest first. It is a page in the menu and a button on the title screen. Put new things at the top of L. */
 const PHNews = {
   L: [
+    ['2 January 2027', 'They fall down', [
+      'Somebody you beat falls over and stays on the ground. Before, the body could vanish the moment you hit it',
+      'They do not turn bright red any more when they go down'
+    ]],
     ['1 January 2027', 'Build without a limit', [
       'You can put as many things on a base as you like now. There is no number any more',
       'The fruit in Rolling fruit is as big as it looks. You cannot walk into it, and it throws you: along with it from the front, aside from the side, and up if you land on it',
